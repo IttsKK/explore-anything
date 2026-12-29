@@ -16,7 +16,9 @@ export const PROFILE_PREFIX = "exa-shot-";
  * updates or background fetches (each run unpacked updates into the temp folder).
  */
 // A hidden browser still plays through the speakers, so it is always muted: scenes can make sound.
-export const LAUNCH_FLAGS = ["--mute-audio", "--disable-features=MacAppCodeSignClone", "--disable-component-update", "--disable-background-networking", "--no-first-run", "--no-default-browser-check"];
+export const LAUNCH_FLAGS = ["--mute-audio", "--disable-features=MacAppCodeSignClone", "--disable-component-update", "--disable-background-networking", "--no-first-run", "--no-default-browser-check",
+  // CI machines have no graphics card: 3D is drawn in software there.
+  ...(process.env.CI ? ["--enable-unsafe-swiftshader"] : [])];
 
 /**
  * Watches this script from a separate process: once the script is gone, however it ended,
