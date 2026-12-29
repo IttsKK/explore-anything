@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "explore-anything": { "command": "npx", "args": ["-y", "explore-anything", "mcp"] }
+  }
+}

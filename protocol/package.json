@@ -1,0 +1,10 @@
+{
+  "name": "@explore/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared schemas and types: kits, workspace operations, questions, activity.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./concept": "./src/concept.ts" },
+  "scripts": { "check": "tsc -p ." },
+  "dependencies": { "zod": "4.6.7" }
+}

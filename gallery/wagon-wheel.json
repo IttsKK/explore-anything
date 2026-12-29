@@ -1,0 +1,120 @@
+{
+  "question": "Why do wheels look like they spin backwards on video?",
+  "shot": {
+    "press": false
+  },
+  "lesson": {
+    "title": "Why wheels spin backwards on video",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Why wheels spin backwards on video"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "The wheel and the camera",
+        "chapter": "c1",
+        "content": {
+          "text": "A video is a run of snapshots. At this speed, each spoke stops just short of where the next one was, so your eye sees a small step back. Slide the speed, or pause and go frame by frame.",
+          "notes": [],
+          "controls": [
+            "kmh"
+          ],
+          "readouts": [
+            {
+              "label": "Real turn per frame",
+              "of": "turn"
+            },
+            {
+              "label": "Turn you seem to see",
+              "of": "look"
+            }
+          ],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "kmh": {
+                  "value": 31,
+                  "min": 0,
+                  "max": 75,
+                  "step": 0.5,
+                  "label": "Car speed",
+                  "format": "0.0 km/h"
+                },
+                "turn": {
+                  "value": 0,
+                  "measured": true,
+                  "min": 0,
+                  "max": 1,
+                  "format": "0°"
+                },
+                "look": {
+                  "value": 0,
+                  "measured": true,
+                  "min": 0,
+                  "max": 1,
+                  "format": "0°"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const N = 5, GAP = 360 / N, R = 132, CY = 205, LX = 200, RX = 600;\nconst rad = a => (a - 90) * Math.PI / 180;\nfunction wheel(x, marked) {\n  exa.circle({x, y: CY, r: R, fill: \"ink\"});\n  exa.circle({x, y: CY, r: R - 20, fill: \"panel\", stroke: \"silver\", width: 6});\n  const g = exa.group({x, y: CY, rotate: 0});\n  for (let i = 0; i < N; i++) {__tick();\n    const a = rad(i * GAP);\n    exa.line({in: g, x1: 0, y1: 0, x2: Math.cos(a) * (R - 24), y2: Math.sin(a) * (R - 24), stroke: marked && i === 0 ? \"accent\" : \"grey\", width: 14});\n  }\n  exa.circle({in: g, x: 0, y: 0, r: 20, fill: \"silver\"});\n  return g;\n}\nfunction arcPts(x, r, a, b) {\n  const pts = [];\n  for (let i = 0; i <= 16; i++) {__tick(); const t = rad(a + (b - a) * i / 16); pts.push([x + Math.cos(t) * r, CY + Math.sin(t) * r]); }\n  return pts;\n}\nexa.text(\"The real wheel\", {x: LX, y: 24, size: 16, bold: true, align: \"center\"});\nexa.text(\"What the video shows\", {x: RX, y: 24, size: 16, bold: true, align: \"center\"});\nconst real = wheel(LX, true), video = wheel(RX, false);\nconst glow = exa.glow({x: 400, y: 205, r: 60, fill: \"yellow\"});\nexa.rect({x: 372, y: 186, w: 56, h: 40, r: 7, fill: \"ink\"});\nexa.rect({x: 386, y: 178, w: 20, h: 10, r: 3, fill: \"ink\"});\nexa.circle({x: 400, y: 206, r: 13, fill: \"blue\", stroke: \"silver\", width: 3});\nexa.text(\"24 frames a second\", {x: 400, y: 262, size: 12, tone: \"muted\", align: \"center\"});\nexa.text(\"slowed down 6×\", {x: 400, y: 280, size: 12, tone: \"muted\", align: \"center\"});\nconst travel = exa.path({points: arcPts(LX, R + 12, 0, 1), stroke: \"accent\", width: 5, fill: \"none\"});\nconst hops = [];\nfor (let i = 0; i < N; i++) {__tick();hops.push(exa.path({points: arcPts(RX, R + 12, 0, 1), stroke: \"warn\", width: 5, fill: \"none\"}));}\nexa.text(\"Always turning forwards\", {x: LX, y: 376, size: 15, tone: \"accent\", align: \"center\"});\nconst verdict = exa.text(\"\", {x: RX, y: 376, size: 15, bold: true, tone: \"warn\", align: \"center\"});\nconst perFrame = () => exa.v.kmh / 3.6 / 2 / 24 * 360;\nconst seen = d => d - GAP * Math.round(d / GAP);\nlet angle = 0, shot = 0, p = 0, flash = 0, paused = false, stepping = false;\nfunction snap() {\n  const hop = seen(angle - shot);\n  shot = angle % 360; angle = shot; p = 0; flash = 1;\n  video.set({rotate: shot});\n  hops.forEach((h, i) => {\n    h.show(Math.abs(hop) > 0.8);\n    h.set({points: arcPts(RX, R + 12, shot - hop + i * GAP, shot + i * GAP)});\n  });\n}\nfunction draw() {\n  real.set({rotate: angle});\n  travel.set({points: arcPts(LX, R + 12, shot, Math.max(angle, shot + 0.1))});\n  glow.set({opacity: flash});\n}\nexa.on(\"kmh\", () => {\n  const d = perFrame(), s = seen(d);\n  let w;\n  if (d < 0.5) w = \"Standing still, and it is\";\n  else if (Math.abs(s) < 1) w = \"Seems to stand still\";\n  else if (GAP / 2 - Math.abs(s) < 2) w = \"Could be either way\";\n  else w = s < 0 ? \"Seems to turn backwards\" : (d < GAP / 2 ? \"Turns forwards\" : \"Forwards, but too slowly\");\n  verdict.set({text: w});\n  exa.out({turn: d, look: s});\n});\nexa.loop(dt => {\n  flash = Math.max(0, flash - dt * 6);\n  if (!paused || stepping) {\n    const speed = stepping ? 1.2 : 4;\n    const k = Math.min(dt * speed, 1 - p);\n    p += k; angle += k * perFrame();\n    if (p >= 0.9999) { snap(); stepping = false; }\n  }\n  draw();\n});\nconst next = exa.button(\"Next frame\", () => { if (paused) stepping = true; });\nconst pb = exa.button(\"Pause\", () => {\n  paused = !paused; stepping = false;\n  pb.label(paused ? \"Play\" : \"Pause\");\n  next.enable(paused);\n}, {primary: true});\nnext.enable(false);",
+                    "params": {
+                      "kmh": {
+                        "=": "kmh"
+                      }
+                    },
+                    "ranges": {
+                      "kmh": {
+                        "min": 0,
+                        "max": 75,
+                        "step": 0.5
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            },
+            {
+              "do": "bind",
+              "binding": {
+                "from": {
+                  "component": "scene",
+                  "property": "turn"
+                },
+                "to": {
+                  "value": "turn"
+                }
+              }
+            },
+            {
+              "do": "bind",
+              "binding": {
+                "from": {
+                  "component": "scene",
+                  "property": "look"
+                },
+                "to": {
+                  "value": "look"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

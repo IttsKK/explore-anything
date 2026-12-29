@@ -1,0 +1,189 @@
+{
+  "question": "Why does a ripped QR code still scan?",
+  "shot": {
+    "press": false,
+    "whole": true
+  },
+  "lesson": {
+    "title": "Why a ripped QR code still scans",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Why a ripped QR code still scans"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Rip the code",
+        "chapter": "c1",
+        "content": {
+          "text": "A QR code carries spare bytes worked out from its message, so it can repair damage. Drag across the code to rip it, then try fewer spares or the other corner.",
+          "notes": [],
+          "controls": [
+            "level",
+            "corner"
+          ],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "rip": {
+                  "value": 9,
+                  "min": 0,
+                  "max": 24,
+                  "label": "Size of rip",
+                  "format": "0"
+                },
+                "level": {
+                  "value": 3,
+                  "min": 0,
+                  "max": 3,
+                  "label": "Spares",
+                  "control": "choice",
+                  "choices": [
+                    "Low",
+                    "Medium",
+                    "High",
+                    "Highest"
+                  ]
+                },
+                "corner": {
+                  "value": 0,
+                  "min": 0,
+                  "max": 1,
+                  "label": "Corner ripped",
+                  "control": "toggle",
+                  "choices": [
+                    "Plain one",
+                    "One with a square"
+                  ]
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const N=25,ECS=[10,16,22,28],FIX=[4,8,11,14],LB=[1,0,3,2],MSG=\"example.com/hi\";\nconst LEVELS=[\"Low\",\"Medium\",\"High\",\"Highest\"];\nconst EX=[],LG=[];for(let i=0,v=1;i<255;i++){__tick();EX[i]=v;LG[v]=i;v<<=1;if(v>255)v^=0x11d;}\nconst mul=(a,b)=>a&&b?EX[(LG[a]+LG[b])%255]:0;\nfunction build(l){\n const ec=ECS[l],nd=44-ec;let bits=\"0100\"+MSG.length.toString(2).padStart(8,\"0\");\n for(const ch of MSG){__tick();bits+=ch.charCodeAt(0).toString(2).padStart(8,\"0\");}\n bits+=\"0000\";const cw=[];for(let i=0;i<bits.length;i+=8){__tick();cw.push(parseInt(bits.slice(i,i+8),2));}\n for(let p=0;cw.length<nd;p++){__tick();cw.push(p%2?17:236);}\n let g=[1];for(let i=0;i<ec;i++){__tick();const n=g.concat(0);g.forEach((c,j)=>{n[j+1]^=mul(c,EX[i]);});g=n;}\n const r=cw.concat(Array(ec).fill(0));for(let i=0;i<nd;i++){__tick();const c=r[i];if(c)g.forEach((k,j)=>{r[i+j]^=mul(k,c);});}\n const all=cw.concat(r.slice(nd));\n const m=[],own=[],fn=[];for(let y=0;y<N;y++){__tick();m.push(Array(N).fill(0));own.push(Array(N).fill(-1));fn.push(Array(N).fill(false));}\n const put=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N){m[y][x]=v?1:0;fn[y][x]=true;}};\n for(let i=0;i<N;i++){__tick();put(6,i,i%2==0);put(i,6,i%2==0);}\n for(const [a,b] of [[3,3],[21,3],[3,21]]){__tick();for(let y=-4;y<5;y++){__tick();for(let x=-4;x<5;x++){__tick();const d=Math.max(Math.abs(x),Math.abs(y));put(a+x,b+y,d!=2&&d!=4);}}}\n for(let y=-2;y<3;y++){__tick();for(let x=-2;x<3;x++){__tick();put(18+x,18+y,Math.max(Math.abs(x),Math.abs(y))!=1);}}\n const f=LB[l]<<3;let q=f;for(let i=0;i<10;i++){__tick();q=(q<<1)^((q>>9)*0x537);}\n const w=((f<<10)|q)^0x5412,b=i=>(w>>i)&1;\n for(let i=0;i<6;i++){__tick();put(8,i,b(i));}put(8,7,b(6));put(8,8,b(7));put(7,8,b(8));\n for(let i=9;i<15;i++){__tick();put(14-i,8,b(i));}for(let i=0;i<8;i++){__tick();put(24-i,8,b(i));}\n for(let i=8;i<15;i++){__tick();put(8,10+i,b(i));}put(8,17,1);\n let k=0;for(let R=24;R>=1;R-=2){__tick();if(R==6)R=5;for(let v=0;v<N;v++){__tick();for(let j=0;j<2;j++){__tick();const x=R-j,y=((R+1)&2)==0?24-v:v;if(fn[y][x])continue;\n  const bit=k<352?(all[k>>3]>>(7-(k&7)))&1:0;own[y][x]=k<352?k>>3:-1;k++;m[y][x]=bit^((x+y)%2==0?1:0);}}}\n return {m,own,nd,all};\n}\nconst codes=[0,1,2,3].map(build);\nconst M=12.5,X0=50,Y0=38;\nconst flip=()=>exa.v.corner===\"One with a square\"||exa.v.corner===1;\nconst px=c=>X0+(flip()?25-c:c)*M, py=c=>Y0+c*M;\nfunction assess(l,rip,left){\n const {m,own}=codes[l],bad=new Set();\n for(let y=0;y<N;y++){__tick();for(let x=0;x<N;x++){__tick();\n  const cx=left?24.5-x:x+.5;\n  if(50-cx-(y+.5)<rip&&m[y][x]&&own[y][x]>=0)bad.add(own[y][x]);\n }}\n const lost=left&&rip>4;\n return {bad,lost,ok:!lost&&bad.size<=FIX[l]};\n}\nconst paper=exa.path({points:[[25,13],[387,13],[387,375],[25,375]],closed:true,fill:exa.rgb(255,255,255),stroke:\"axis\",width:1});\nconst ink=exa.path({d:\"M0 0\",fill:exa.rgb(20,20,20)});\nconst touch=exa.rect({x:25,y:13,w:362,h:362,fill:exa.rgb(255,255,255),opacity:0.01});\ntouch.drag((x,y)=>{\n const c=(x-X0)/M,cx=flip()?25-c:c,cy=(y-Y0)/M;\n exa.set(\"rip\",exa.clamp(50-cx-cy,0,24));\n});\nconst T0=430,TW=30;\nexa.text(\"What the squares spell out\",{x:T0,y:28,size:15,bold:true});\nconst tiles=[];\nfor(let i=0;i<44;i++){__tick();tiles.push(exa.rect({x:T0+(i%11)*TW,y:48+Math.floor(i/11)*TW,w:25,h:25,r:5,fill:\"accent\"}));}\nconst leg=(x,fill,s)=>{exa.rect({x,y:176,w:12,h:12,r:3,fill});return exa.text(s,{x:x+18,y:182,size:13});};\nleg(T0,\"accent\",\"message\");leg(T0+105,\"accent2\",\"spare\");leg(T0+190,\"warn\",\"damaged\");\nconst count=exa.text(\"\",{x:T0,y:226,size:15,bold:true});\nexa.rect({x:T0,y:244,w:325,h:18,r:6,fill:\"faint\"});\nconst bar=exa.rect({x:T0,y:244,w:0,h:18,r:6,fill:\"warn\"});\nconst lim=exa.line({x1:T0,y1:238,x2:T0,y2:268,stroke:\"ink\",width:2.5});\nconst limT=exa.text(\"\",{x:T0,y:280,size:13,align:\"center\"});\nconst box=exa.rect({x:T0,y:306,w:325,h:68,r:14,fill:\"okSoft\",stroke:\"ok\",width:2});\nconst say=exa.text(\"\",{x:T0+162,y:329,size:18,bold:true,align:\"center\"});\nconst why=exa.text(\"\",{x:T0+162,y:354,size:13,align:\"center\"});\nexa.on([\"rip\",\"level\",\"corner\"],({rip,level})=>{\n const l=typeof level===\"number\"?level:Math.max(0,LEVELS.indexOf(level)),C=codes[l],left=flip(),r=assess(l,rip,left);\n const pts=[[-2,-2],[27,-2]];\n if(rip<0.3)pts.push([27,27]);\n else{const n=14;for(let i=0;i<=n;i++){__tick();const k=i/n,z=i&&i<n?(i%2?0.3:-0.3):0;pts.push([27-k*(rip+4)+z,23-rip+k*(rip+4)+z]);}}\n pts.push([-2,27]);\n paper.set({points:pts.map(p=>[px(p[0]),py(p[1])])});\n let d=\"\";\n for(let y=0;y<N;y++){__tick();for(let x=0;x<N;x++){__tick();\n  const cx=left?24.5-x:x+.5;\n  if(C.m[y][x]&&50-cx-(y+.5)>=rip){const a=X0+x*M,b=Y0+y*M;d+=\"M\"+a+\" \"+b+\"h12.7v12.7h-12.7z\";}\n }}\n ink.set({d});\n tiles.forEach((t,i)=>t.set({fill:r.bad.has(i)?\"warn\":i<C.nd?\"accent\":\"accent2\"}));\n const n=r.bad.size,xl=T0+325*FIX[l]/44;\n count.set({text:n+\" of 44 bytes damaged\"});\n bar.set({w:325*n/44});\n lim.set({x1:xl,x2:xl});limT.set({x:Math.max(xl,T0+50),text:\"can repair \"+FIX[l]});\n box.set({fill:r.ok?\"okSoft\":\"warnSoft\",stroke:r.ok?\"ok\":\"warn\"});\n say.set({text:r.ok?MSG:\"Won't scan\"});\n why.set({text:r.ok?(n?\"Every damaged byte worked out again\":\"Nothing to repair\"):r.lost?\"A corner square is broken: can't find the code\":\"More damage than the spares can repair\"});\n});\nexa.probe(\"valid code words, and damage by rip size\",()=>{\n const syn=codes.map((c,l)=>{let s=0;for(let i=0;i<ECS[l];i++){__tick();let v=0;c.all.forEach(b=>{v=mul(v,EX[i])^b;});s+=v?1:0;}return s;});\n return {syndromesNonZero:syn.join(\",\"),badByRip:[0,1,2,3].map(l=>[0,6,9,12,15,18,21,24].map(r=>assess(l,r,false).bad.size+(assess(l,r,false).ok?\"Y\":\"n\")).join(\" \")).join(\" | \")};\n});",
+                    "params": {
+                      "rip": {
+                        "=": "rip"
+                      },
+                      "level": {
+                        "=": "level"
+                      },
+                      "corner": {
+                        "=": "corner"
+                      }
+                    },
+                    "ranges": {
+                      "rip": {
+                        "min": 0,
+                        "max": 24
+                      },
+                      "level": {
+                        "min": 0,
+                        "max": 3,
+                        "step": 1
+                      },
+                      "corner": {
+                        "min": 0,
+                        "max": 1,
+                        "step": 1
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "s2",
+        "title": "How spares rebuild what's gone",
+        "chapter": "c1",
+        "content": {
+          "text": "Two message numbers fix a line, and spares are more points on it, so any two dots redraw it: tap some to rip them off. QR codes use a longer curve, and two spares per damaged byte: one to find it, one to fix it.",
+          "notes": [],
+          "controls": [
+            "a",
+            "b"
+          ],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "a": {
+                  "value": 4,
+                  "min": 2,
+                  "max": 6,
+                  "step": 1,
+                  "label": "First number"
+                },
+                "b": {
+                  "value": 7,
+                  "min": 6,
+                  "max": 8,
+                  "step": 1,
+                  "label": "Second number"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "line",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const X=i=>90+i*100,Y=v=>345-v*11;\nconst alive=[true,true,true,true,true];\nconst val=i=>exa.v.a+(exa.v.b-exa.v.a)*i;\nexa.line({x1:40,y1:345,x2:545,y2:345,stroke:\"axis\"});\nconst maybes=[0,1,2,3].map(()=>exa.line({x1:0,y1:0,x2:0,y2:0,stroke:\"muted\",width:2,dash:\"6 6\"}));\nconst line=exa.line({x1:0,y1:0,x2:0,y2:0,stroke:\"accent\",width:4});\nconst dots=[],holes=[];\nfor(let i=0;i<5;i++){__tick();\n holes.push(exa.circle({x:X(i),y:0,r:15,fill:\"surface\",stroke:\"warn\",width:2.5,dash:\"4 4\"}));\n dots.push(exa.circle({x:X(i),y:0,r:15,fill:i<2?\"accent\":\"accent2\"}));\n exa.text(i<2?\"message\":\"spare\",{x:X(i),y:366,size:13,align:\"center\"});\n const flip=()=>{alive[i]=!alive[i];draw();};\n dots[i].click(flip);holes[i].click(flip);\n}\nexa.text(\"Message read back\",{x:675,y:70,size:15,bold:true,align:\"center\"});\nconst boxes=[0,1].map(i=>exa.rect({x:600+i*80,y:95,w:70,h:70,r:12,fill:\"okSoft\",stroke:\"ok\",width:2}));\nconst nums=[0,1].map(i=>exa.text(\"\",{x:635+i*80,y:130,size:28,bold:true,align:\"center\"}));\nconst left=exa.text(\"\",{x:675,y:200,size:15,align:\"center\"});\nconst note=exa.text(\"\",{x:675,y:225,size:13,align:\"center\"});\nfunction draw(){\n const keep=[0,1,2,3,4].filter(i=>alive[i]),ok=keep.length>=2;\n dots.forEach((d,i)=>{d.set({y:Y(val(i))});holes[i].set({y:Y(val(i))});d.show(alive[i]);holes[i].show(!alive[i]&&ok);});\n let got=[null,null];\n line.show(ok);\n if(ok){\n  const p=keep[0],q=keep[keep.length-1],s=(val(q)-val(p))/(q-p),at=i=>val(p)+s*(i-p);\n  got=[at(0),at(1)];\n  line.set({x1:X(-0.4),y1:Y(at(-0.4)),x2:X(4.4),y2:Y(at(4.4))});\n }\n maybes.forEach((m,j)=>{\n  m.show(keep.length===1);\n  if(keep.length===1){const p=keep[0],s=[-45,-15,15,45][j],y=Y(val(p));\n   m.set({x1:X(p)-60,y1:y+s,x2:X(p)+60,y2:y-s});}\n });\n nums.forEach((n,i)=>n.set({text:ok?String(Math.round(got[i])):\"?\"}));\n boxes.forEach(b=>b.set({fill:ok?\"okSoft\":\"warnSoft\",stroke:ok?\"ok\":\"warn\"}));\n left.set({text:keep.length+(keep.length===1?\" dot left\":\" dots left\")});\n note.set({text:ok?\"Only one line fits them\":keep.length?\"Many lines fit one dot\":\"Nothing to go on\"});\n}\nexa.on([\"a\",\"b\"],draw);\nexa.button(\"Put the dots back\",()=>{alive.fill(true);draw();});",
+                    "params": {
+                      "a": {
+                        "=": "a"
+                      },
+                      "b": {
+                        "=": "b"
+                      }
+                    },
+                    "ranges": {
+                      "a": {
+                        "min": 2,
+                        "max": 6,
+                        "step": 1
+                      },
+                      "b": {
+                        "min": 6,
+                        "max": 8,
+                        "step": 1
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            },
+            {
+              "do": "remove",
+              "ids": [
+                "scene"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "question": "Why does popcorn pop?",
+  "shot": {
+    "wait": 3.5
+  },
+  "lesson": {
+    "title": "Why popcorn pops",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Why popcorn pops"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Heat a kernel until it bursts",
+        "chapter": "c1",
+        "content": {
+          "text": "Heat turns water inside into steam, and the hull traps it until it bursts at about 180°C. Try a cooler pan, or crack the hull first.",
+          "notes": [],
+          "controls": [
+            "pan"
+          ],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "pan": {
+                  "value": 220,
+                  "min": 120,
+                  "max": 250,
+                  "label": "Pan temperature",
+                  "format": "0°C"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const CX=290, CY=242, LIMIT=9.84, N=44;\nconst cream=exa.rgb(250,226,160), foamC=exa.rgb(255,250,236), foamE=exa.rgb(226,204,158), hullC=exa.rgb(176,104,30);\nconst R=a=>86+38*Math.exp(-Math.pow((Math.PI-Math.abs(a))/0.5,2));\nconst GAP=-1.1;\nconst heat=exa.glow({x:CX,y:352,r:150,fill:\"hot\",opacity:0.4});\nexa.rect({x:90,y:334,w:400,h:16,r:6,fill:\"grey\"});\nexa.rect({x:480,y:336,w:80,h:10,r:5,fill:\"brown\"});\nconst pts=[];\nfor(let i=0;i<72;i++){__tick();const a=-Math.PI+i*Math.PI/36;pts.push([CX+R(a)*Math.cos(a),CY+R(a)*Math.sin(a)]);}\nconst kernel=exa.path({points:pts,closed:true,smooth:true,fill:cream,stroke:hullC,width:9});\nconst gr=R(GAP);\nconst crack=exa.line({x1:CX+(gr-7)*Math.cos(GAP),y1:CY+(gr-7)*Math.sin(GAP),x2:CX+(gr+7)*Math.cos(GAP),y2:CY+(gr+7)*Math.sin(GAP),stroke:\"surface\",width:14});\nconst rnd=exa.random(7);\nconst dots=[];\nfor(let i=0;i<N;i++){__tick();dots.push({c:exa.circle({x:CX,y:CY,r:5,fill:\"accent\",stroke:\"accent\",width:1.5})});}\nconst lobes=[];\nfor(let i=0;i<24;i++){__tick();const a=i*2.4,d=i===23?0:22+78*Math.sqrt((23-i)/23);lobes.push({a,d,r:34+rnd()*14,c:exa.circle({x:CX,y:CY,r:1,fill:foamC,stroke:foamE,width:2})});}\nconst bits=[];\nfor(let i=0;i<4;i++){__tick();bits.push(exa.path({points:[[0,0],[16,-7],[30,2],[15,5]],closed:true,smooth:true,fill:hullC}));}\nexa.circle({x:30,y:30,r:5,fill:\"accent\"});\nexa.text(\"water\",{x:44,y:30});\nexa.circle({x:30,y:54,r:5,fill:\"surface\",stroke:\"accent\",width:1.5});\nexa.text(\"steam\",{x:44,y:54});\nconst BX=640,B0=335,py=p=>B0-p*23;\nconst tText=exa.text(\"20°C\",{x:BX+25,y:28,size:22,bold:true,align:\"center\"});\nexa.rect({x:BX,y:py(12),w:50,h:B0-py(12),r:8,fill:\"panel\",stroke:\"axis\",width:1.5});\nconst bar=exa.rect({x:BX+3,y:py(1),w:44,h:B0-py(1),r:5,fill:\"warn\"});\nexa.line({x1:BX-12,y1:py(LIMIT),x2:BX+62,y2:py(LIMIT),stroke:\"ink\",width:2});\nexa.text(\"hull bursts\",{x:BX+68,y:py(LIMIT)});\nexa.text(\"Pressure inside\",{x:BX+25,y:356,align:\"center\"});\nconst pText=exa.text(\"\",{x:BX+25,y:376,align:\"center\",tone:\"muted\"});\nlet T=20,cracked=false,popped=false,popT=0,said=false;\nfunction pressure(t){const mm=t<100?Math.pow(10,8.07131-1730.63/(233.426+t)):Math.pow(10,8.14019-1810.94/(244.485+t));return Math.max(1,mm/760);}\nfunction reset(){\n  T=20;popped=false;popT=0;said=false;\n  kernel.show(true);crack.show(cracked);\n  lobes.forEach(l=>l.c.show(false));bits.forEach(b=>b.show(false));\n  dots.forEach((d,i)=>{const a=i*2.4,r=70*Math.sqrt((i+0.5)/N),v=rnd()*6.28;d.hx=d.x=CX+r*Math.cos(a);d.hy=d.y=CY+r*Math.sin(a);d.vx=Math.cos(v);d.vy=Math.sin(v);d.out=false;d.gone=false;d.c.set({x:d.x,y:d.y,opacity:1});d.c.show(true);});\n  exa.status(cracked?\"Cracked hull: heating up\":\"Heating up\");\n}\nfunction pop(){\n  popped=true;popT=0;kernel.show(false);crack.show(false);\n  lobes.forEach(l=>l.c.show(true));bits.forEach(b=>b.show(true));\n  dots.forEach(d=>{const a=Math.atan2(d.y-CY,d.x-CX);d.vx=Math.cos(a)*260;d.vy=Math.sin(a)*260-60;});\n  exa.status(\"Pop! The steam expands and puffs the soft starch into foam\");\n}\nexa.loop(dt=>{\n  dt=Math.min(dt,0.05);\n  heat.set({opacity:0.25+0.5*(exa.v.pan-120)/130});\n  if(!popped)T+=(exa.v.pan-T)*0.35*dt;\n  const P=popped||cracked?1:pressure(T);\n  bar.set({y:py(Math.min(P,12)),h:B0-py(Math.min(P,12))});\n  tText.set({text:Math.round(T)+\"°C\"});\n  pText.set({text:P<1.05?\"same as outside air\":exa.format(P,1)+\"× outside air\"});\n  if(popped){\n    popT+=dt;const k=1-Math.pow(1-Math.min(1,popT/0.45),3),cy=exa.lerp(CY,192,k);\n    lobes.forEach(l=>l.c.set({x:CX+l.d*k*Math.cos(l.a),y:cy+l.d*k*Math.sin(l.a),r:Math.max(1,l.r*k)}));\n    bits.forEach((b,i)=>{const a=0.5+i*0.7;b.set({x:CX-15+30*k*Math.cos(a),y:cy+38*k*Math.sin(a)});});\n    dots.forEach(d=>{d.x+=d.vx*dt;d.y+=d.vy*dt;const o=Math.max(0,1-popT/0.9);d.c.set({x:d.x,y:d.y,opacity:o,fill:\"surface\"});if(o===0)d.c.show(false);});\n    return;\n  }\n  const share=cracked?exa.clamp((T-95)/50,0,1):exa.clamp((P-1)/(LIMIT-1),0,1)*0.6;\n  const speed=60+T*0.8;\n  dots.forEach((d,i)=>{\n    if(d.gone)return;\n    const steam=(i*17%N)/N<share;\n    if(d.out){\n      d.y-=70*dt;d.x+=12*dt;const o=exa.clamp((d.y-25)/110,0,1);\n      d.c.set({x:d.x,y:d.y,opacity:o});\n      if(o<=0){d.gone=true;d.c.show(false);}\n      return;\n    }\n    if(steam){\n      if(cracked){\n        const gx=CX+(gr+8)*Math.cos(GAP),gy=CY+(gr+8)*Math.sin(GAP),dx=gx-d.x,dy=gy-d.y,m=Math.hypot(dx,dy)||1;\n        d.x+=dx/m*speed*dt;d.y+=dy/m*speed*dt;if(m<10)d.out=true;\n      }else{\n        d.x+=d.vx*speed*dt;d.y+=d.vy*speed*dt;\n        const a=Math.atan2(d.y-CY,d.x-CX),r=Math.hypot(d.x-CX,d.y-CY),m=R(a)-12;\n        if(r>m){d.x=CX+m*Math.cos(a);d.y=CY+m*Math.sin(a);const b=a+Math.PI+(rnd()-0.5)*2;d.vx=Math.cos(b);d.vy=Math.sin(b);}\n      }\n    }else{const j=T/90;d.x=d.hx+(rnd()-0.5)*j;d.y=d.hy+(rnd()-0.5)*j;}\n    d.c.set({x:d.x,y:d.y,fill:steam?\"surface\":\"accent\"});\n  });\n  if(!cracked&&P>=LIMIT)pop();\n  else if(!said&&cracked&&dots.every(d=>d.gone)){said=true;exa.status(\"The steam leaked out, so pressure never built: no pop\");}\n  else if(!said&&!cracked&&exa.v.pan<180&&exa.v.pan-T<1.5){said=true;exa.status(\"Too cool: the hull is stronger than the steam\");}\n});\nexa.on(\"pan\",()=>{said=false;if(popped)reset();});\nexa.button(\"New kernel\",()=>{cracked=false;reset();},{primary:true});\nexa.button(\"New kernel, cracked hull\",()=>{cracked=true;reset();});\nreset();",
+                    "params": {
+                      "pan": {
+                        "=": "pan"
+                      }
+                    },
+                    "ranges": {
+                      "pan": {
+                        "min": 120,
+                        "max": 250
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

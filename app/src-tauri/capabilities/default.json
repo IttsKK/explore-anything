@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions for workspace windows.",
+  "windows": [
+    "ws-*",
+    "home"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "window-state:default"
+  ]
+}

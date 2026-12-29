@@ -1,0 +1,11 @@
+{
+  "name": "explore-anything",
+  "owner": { "name": "IttsKK" },
+  "plugins": [
+    {
+      "name": "explore-anything",
+      "source": "./plugin",
+      "description": "Ask how something works and Claude opens an interactive picture you can play with."
+    }
+  ]
+}

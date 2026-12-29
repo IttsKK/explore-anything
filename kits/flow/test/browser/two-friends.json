@@ -1,0 +1,36 @@
+{
+  "title": "Splitting $20 between two friends",
+  "plan": ["Move the money between them"],
+  "steps": [
+    {
+      "text": "You have **$20** for Ana and Ben. Pull either column up or down, or drag the divider on the bar: whatever one friend gains, the other loses, and the two always add up to $20.",
+      "readouts": [{ "label": "Ana gets", "of": "ana" }, { "label": "Ben gets", "of": "ben" }],
+      "changes": [
+        {
+          "do": "define",
+          "values": { "p": { "value": 50, "min": 0, "max": 100, "label": "Ana's share", "format": "0\"%\"" } },
+          "formulas": { "ana": { "expr": "20*p/100", "label": "Ana gets", "format": "$0.00" }, "ben": { "expr": "20-ana", "label": "Ben gets", "format": "$0.00" } }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "split",
+              "kind": "flow.distribution",
+              "state": {
+                "label": "Money",
+                "pool": 20,
+                "format": "$0.00",
+                "recipients": [
+                  { "id": "ana", "label": "Ana", "share": { "=": "p" } },
+                  { "id": "ben", "label": "Ben", "share": { "=": "100-p" } }
+                ]
+              },
+              "display": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

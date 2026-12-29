@@ -1,0 +1,334 @@
+{
+  "title": "Where sine waves come from",
+  "plan": [
+    "Round the circle",
+    "Unroll it",
+    "Call the height"
+  ],
+  "steps": [
+    {
+      "text": "A point goes round a circle of radius 1. Its **height** at any angle is the sine of that angle: sin {th} = {sin(th)}.\n\nPress play, or turn it yourself.",
+      "controls": [
+        "th"
+      ],
+      "readouts": [
+        {
+          "label": "Angle",
+          "of": "th"
+        },
+        {
+          "label": "Height, sin θ",
+          "of": "y",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Turn the point to its lowest.",
+        "reach": {
+          "of": "y",
+          "to": -1,
+          "within": 0.02
+        },
+        "snap": {
+          "th": "3*pi/2"
+        },
+        "feedback": "Lowest at {th}, three quarters of a turn: the height is −1."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "th": {
+              "value": 0.6,
+              "min": 0,
+              "max": 6.28,
+              "step": 0.01,
+              "label": "Angle",
+              "format": "0.00",
+              "play": {
+                "seconds": 6,
+                "loop": true
+              }
+            },
+            "g": {
+              "value": 0,
+              "min": -1,
+              "max": 1,
+              "step": 0.01,
+              "label": "Your guess",
+              "format": "0.00"
+            }
+          },
+          "formulas": {
+            "x": "cos(th)",
+            "y": {
+              "expr": "sin(th)",
+              "format": "0.00"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "wave",
+              "kind": "math.plot",
+              "state": {
+                "curves": [
+                  {
+                    "x": "-1.6 + cos(t)",
+                    "y": "sin(t)",
+                    "tone": "ink",
+                    "label": ""
+                  }
+                ],
+                "points": [
+                  {
+                    "id": "P",
+                    "label": "",
+                    "tone": "accent",
+                    "x": {
+                      "=": "x - 1.6"
+                    },
+                    "y": {
+                      "=": "y"
+                    }
+                  }
+                ],
+                "segments": [
+                  {
+                    "from": {
+                      "x": -1.6,
+                      "y": 0
+                    },
+                    "to": {
+                      "x": {
+                        "=": "x - 1.6"
+                      },
+                      "y": {
+                        "=": "y"
+                      }
+                    },
+                    "tone": "ink"
+                  }
+                ],
+                "xRange": [
+                  -2.8,
+                  6.5
+                ],
+                "yRange": [
+                  -1.3,
+                  1.3
+                ]
+              },
+              "display": {
+                "equalAxes": true,
+                "axisNumbers": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Now carry each height to the right, one unit of angle per unit along. As the point turns, its heights trace out a **wave**.",
+      "controls": [
+        "th"
+      ],
+      "readouts": [
+        {
+          "label": "Angle",
+          "of": "th"
+        },
+        {
+          "label": "Height, sin θ",
+          "of": "y",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Half a turn round (angle π), where will the wave be?",
+        "options": [
+          {
+            "label": "Back at 0",
+            "correct": true,
+            "feedback": "Half a turn puts the point level with the centre again: height 0. The wave crosses the axis at π."
+          },
+          {
+            "label": "At its top",
+            "feedback": "Here's the top: it comes a quarter turn in, at π/2. Half a turn goes on past it, back down to the centre's level.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "th": "pi/2"
+                }
+              }
+            ]
+          },
+          {
+            "label": "At its bottom",
+            "feedback": "Here's the bottom: three quarters of a turn, at 3π/2. Half a turn stops short of it, level with the centre.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "th": "3*pi/2"
+                }
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "th": "pi"
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "th": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "wave",
+              "state": {
+                "points": [
+                  {
+                    "id": "P",
+                    "label": "",
+                    "tone": "accent",
+                    "x": {
+                      "=": "x - 1.6"
+                    },
+                    "y": {
+                      "=": "y"
+                    }
+                  },
+                  {
+                    "id": "Q",
+                    "label": "",
+                    "tone": "accent",
+                    "x": {
+                      "=": "th"
+                    },
+                    "y": {
+                      "=": "y"
+                    },
+                    "trace": true
+                  }
+                ],
+                "segments": [
+                  {
+                    "from": {
+                      "x": -1.6,
+                      "y": 0
+                    },
+                    "to": {
+                      "x": {
+                        "=": "x - 1.6"
+                      },
+                      "y": {
+                        "=": "y"
+                      }
+                    },
+                    "tone": "ink"
+                  },
+                  {
+                    "from": {
+                      "x": {
+                        "=": "x - 1.6"
+                      },
+                      "y": {
+                        "=": "y"
+                      }
+                    },
+                    "to": {
+                      "x": {
+                        "=": "th"
+                      },
+                      "y": {
+                        "=": "y"
+                      }
+                    },
+                    "style": "dashed"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "The whole wave is there now, from 0 to a full turn. Any angle's height can be read off it.",
+      "controls": [
+        "g",
+        "th"
+      ],
+      "task": {
+        "type": "estimate",
+        "prompt": "Guess the height at angle 2.",
+        "guess": "g",
+        "answer": "sin(2)",
+        "within": 0.08,
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "th": 2
+            }
+          }
+        ],
+        "feedback": "sin 2 = **{sin(2)}**: a little past the top, which came at π/2 ≈ 1.57."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "th": 0.6
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "wave",
+              "state": {
+                "functions": [
+                  {
+                    "expr": "sin(x)",
+                    "domain": [
+                      0,
+                      6.283
+                    ],
+                    "dashed": true,
+                    "label": "y = sin θ"
+                  }
+                ],
+                "guides": [
+                  {
+                    "y": {
+                      "=": "g"
+                    },
+                    "label": "Your guess"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

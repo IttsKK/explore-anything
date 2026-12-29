@@ -1,0 +1,872 @@
+{
+  "title": "Reading a knitting chart",
+  "plan": [
+    "Where you start",
+    "Row by row",
+    "Fewer stitches"
+  ],
+  "steps": [
+    {
+      "text": "A knitting chart is a map of your stitches: one square per stitch, one row of squares per row of knitting. The key says what each symbol means.\n\nThe chart is drawn the way the fabric grows, from the bottom up.",
+      "task": {
+        "type": "choice",
+        "prompt": "Which square do you knit first?",
+        "options": [
+          {
+            "label": "Top left, like reading a page",
+            "feedback": "That's where a page starts, but fabric grows up from the cast-on, so the top row is knitted last.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "pick": 1
+                }
+              }
+            ]
+          },
+          {
+            "label": "Bottom right",
+            "correct": true,
+            "feedback": "Yes. Row 1 is at the bottom, and you knit it from right to left, the way stitches come off the needle.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "pick": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "pick": {
+              "value": 0,
+              "min": 0,
+              "max": 2,
+              "step": 1,
+              "label": "Corner"
+            },
+            "st": {
+              "value": 0,
+              "min": 0,
+              "max": 96,
+              "step": 1,
+              "label": "Stitches",
+              "format": "0",
+              "play": {
+                "seconds": 14
+              }
+            },
+            "g": {
+              "value": 6,
+              "min": 0,
+              "max": 14,
+              "step": 1,
+              "label": "Your guess",
+              "format": "0"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "knit",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  130,
+                  64
+                ],
+                "shapes": [
+                  {
+                    "kind": "grid",
+                    "id": "chart",
+                    "x": 8,
+                    "y": 8,
+                    "cell": 6,
+                    "rows": 8,
+                    "cols": 12,
+                    "cells": [
+                      "x....oo....x",
+                      "x....oo....x",
+                      "x....oo....x",
+                      "/....oo..../",
+                      ".....oo.....",
+                      ".....oo.....",
+                      ".o.o.o.o.o.o",
+                      "o.o.o.o.o.o."
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    },
+                    "numbers": "both",
+                    "from": "bottom-right",
+                    "snake": true,
+                    "row": {
+                      "=": "pick == 0 ? 0 : pick == 1 ? 8 : 1"
+                    },
+                    "col": {
+                      "=": "pick == 0 ? 0 : pick == 1 ? 12 : 1"
+                    }
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key0",
+                    "x": 94,
+                    "y": 12,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "."
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName0",
+                    "x": 103,
+                    "y": 15,
+                    "text": "knit",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key1",
+                    "x": 94,
+                    "y": 22,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "o"
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName1",
+                    "x": 103,
+                    "y": 25,
+                    "text": "purl",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key2",
+                    "x": 94,
+                    "y": 32,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "/"
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName2",
+                    "x": 103,
+                    "y": 35,
+                    "text": "k2tog",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key3",
+                    "x": 94,
+                    "y": 42,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "x"
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName3",
+                    "x": 103,
+                    "y": 45,
+                    "text": "no stitch",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "count",
+                    "x": 44,
+                    "y": 2,
+                    "text": "{} stitches worked",
+                    "value": {
+                      "=": "st"
+                    },
+                    "size": "small",
+                    "opacity": {
+                      "=": "st > 0"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Press play and follow the stitches. Row 1 runs right to left. Then you turn your work, so row 2 comes back the other way: the chart reads back and forth like a snake.",
+      "controls": [
+        "st"
+      ],
+      "readouts": [
+        {
+          "label": "Stitches",
+          "of": "st",
+          "tone": "accent"
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "st": 0,
+            "pick": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "knit",
+              "state": {
+                "frame": [
+                  130,
+                  64
+                ],
+                "shapes": [
+                  {
+                    "kind": "grid",
+                    "id": "chart",
+                    "x": 8,
+                    "y": 8,
+                    "cell": 6,
+                    "rows": 8,
+                    "cols": 12,
+                    "cells": [
+                      "x....oo....x",
+                      "x....oo....x",
+                      "x....oo....x",
+                      "/....oo..../",
+                      ".....oo.....",
+                      ".....oo.....",
+                      ".o.o.o.o.o.o",
+                      "o.o.o.o.o.o."
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    },
+                    "numbers": "both",
+                    "from": "bottom-right",
+                    "snake": true,
+                    "shown": {
+                      "=": "st"
+                    },
+                    "row": {
+                      "=": "st == 0 ? 1 : floor((st - 1) / 12) + 1"
+                    }
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key0",
+                    "x": 94,
+                    "y": 12,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "."
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName0",
+                    "x": 103,
+                    "y": 15,
+                    "text": "knit",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key1",
+                    "x": 94,
+                    "y": 22,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "o"
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName1",
+                    "x": 103,
+                    "y": 25,
+                    "text": "purl",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key2",
+                    "x": 94,
+                    "y": 32,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "/"
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName2",
+                    "x": 103,
+                    "y": 35,
+                    "text": "k2tog",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key3",
+                    "x": 94,
+                    "y": 42,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "x"
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName3",
+                    "x": 103,
+                    "y": 45,
+                    "text": "no stitch",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "count",
+                    "x": 44,
+                    "y": 2,
+                    "text": "{} stitches worked",
+                    "value": {
+                      "=": "st"
+                    },
+                    "size": "small",
+                    "opacity": {
+                      "=": "st > 0"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "A slash is **knit two together**: two stitches become one. Above it, the chart greys out squares that no longer exist.\n\nThe dashed box on row 6 is your guess.",
+      "controls": [
+        "g"
+      ],
+      "task": {
+        "type": "estimate",
+        "prompt": "Row 5 starts with 12 stitches. How many are on your needle after it?",
+        "guess": "g",
+        "answer": "10",
+        "within": 0.5,
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "st": 60
+            }
+          }
+        ],
+        "feedback": "Two slashes each turn two stitches into one: 12 − 2 = 10. Row 6 shows 10 squares between grey ends, against your {g}."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "st": 48
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "knit",
+              "state": {
+                "frame": [
+                  130,
+                  64
+                ],
+                "shapes": [
+                  {
+                    "kind": "grid",
+                    "id": "chart",
+                    "x": 8,
+                    "y": 8,
+                    "cell": 6,
+                    "rows": 8,
+                    "cols": 12,
+                    "cells": [
+                      "x....oo....x",
+                      "x....oo....x",
+                      "x....oo....x",
+                      "/....oo..../",
+                      ".....oo.....",
+                      ".....oo.....",
+                      ".o.o.o.o.o.o",
+                      "o.o.o.o.o.o."
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    },
+                    "numbers": "both",
+                    "from": "bottom-right",
+                    "snake": true,
+                    "shown": {
+                      "=": "st"
+                    },
+                    "row": 5
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "guess",
+                    "x": {
+                      "=": "44 - 3 * g"
+                    },
+                    "y": 20,
+                    "w": {
+                      "=": "6 * g"
+                    },
+                    "h": 6,
+                    "corners": "square",
+                    "fill": "none",
+                    "line": "dashed",
+                    "weight": "bold",
+                    "tone": "accent",
+                    "label": "your guess"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key0",
+                    "x": 94,
+                    "y": 12,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "."
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName0",
+                    "x": 103,
+                    "y": 15,
+                    "text": "knit",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key1",
+                    "x": 94,
+                    "y": 22,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "o"
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName1",
+                    "x": 103,
+                    "y": 25,
+                    "text": "purl",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key2",
+                    "x": 94,
+                    "y": 32,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "/"
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName2",
+                    "x": 103,
+                    "y": 35,
+                    "text": "k2tog",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "key3",
+                    "x": 94,
+                    "y": 42,
+                    "cell": 6,
+                    "rows": 1,
+                    "cols": 1,
+                    "cells": [
+                      "x"
+                    ],
+                    "key": {
+                      ".": {
+                        "mark": "none",
+                        "label": "knit"
+                      },
+                      "o": {
+                        "mark": "dot",
+                        "label": "purl"
+                      },
+                      "/": {
+                        "mark": "slash",
+                        "label": "knit two together"
+                      },
+                      "x": {
+                        "mark": "fill",
+                        "tone": "muted",
+                        "label": "no stitch"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "keyName3",
+                    "x": 103,
+                    "y": 45,
+                    "text": "no stitch",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "count",
+                    "x": 44,
+                    "y": 2,
+                    "text": "{} stitches worked",
+                    "value": {
+                      "=": "st"
+                    },
+                    "size": "small",
+                    "opacity": {
+                      "=": "st > 0"
+                    }
+                  }
+                ],
+                "focus": [
+                  "key2"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

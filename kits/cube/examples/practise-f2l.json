@@ -1,0 +1,15 @@
+{
+  "title": "Spot it, name it, put it in",
+  "figures": true,
+  "plan": ["What makes a pair", "Find the partner", "Which case is it?", "Put clashing pairs in"],
+  "steps": [
+    { "text": "A pair is a white corner and the one edge that shares its other two colours.", "changes": [{ "do": "add", "items": [{ "id": "look", "kind": "cube.look", "state": { "start": "R U2 R' F' U F", "beats": [
+      { "title": "Two pieces, one gap", "say": "This corner is white, green and orange. Only one edge has the same green and orange, so they belong together.", "light": ["white green orange", "green orange"] },
+      { "title": "Forget the rest", "say": "Look only for the two colours that aren't white. They're all you need to find the partner.", "light": ["white green orange", "green orange"], "hide": true },
+      { "title": "Watch them meet", "say": "Opening the gap moves one without the other. That's how they're brought together.", "light": ["white green orange", "green orange"], "hide": true, "moves": "F' U' F" }
+    ] } }] }] },
+    { "text": "On a mixed cube now. Look for the corner's two colours that aren't white.", "changes": [{ "do": "remove", "ids": ["look"] }, { "do": "add", "items": [{ "id": "spot", "kind": "cube.drill", "state": { "ask": "spot", "rounds": 5 } }] }] },
+    { "text": "What you do next depends on how the two are sitting. Name it before you turn anything.", "changes": [{ "do": "remove", "ids": ["spot"] }, { "do": "add", "items": [{ "id": "name", "kind": "cube.drill", "state": { "ask": "name", "cases": ["ready", "clash", "whiteUp"], "rounds": 5 } }] }] },
+    { "text": "These two touch the wrong way round. The first we do together, the second has a hint, and the rest are yours.", "changes": [{ "do": "remove", "ids": ["name"] }, { "do": "add", "items": [{ "id": "drill", "kind": "cube.drill", "state": { "topic": "f2l", "cases": ["clash"], "rounds": 5 } }] }] }
+  ]
+}

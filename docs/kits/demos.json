@@ -1,0 +1,8 @@
+{
+  "questions": [
+    {"id":"league","domain":"Combinatorics","question":"My 6 soccer teams play every other team once on 3 fields. We have one time slot each Saturday. If we grow to 18 teams, why do we need more than three times as many Saturdays? Show me how the games fit.","outcome":"Trace one team’s opponents, show why counting both endpoints counts a game twice, then grow from 15 to 153 games. Distinguish 17 full rounds from 51 Saturdays by fitting each set of 9 games into 3 slots on 3 fields.","reject":"Static totals, double counting, repeating the same slider through every step, or implying 153 games require 153 matchdays."},
+    {"id":"moonshot","domain":"Physics","question":"If gravity still pulls on astronauts, why doesn't the space station fall to Earth?","outcome":"Vary launch speed and follow the curved fall from impact to orbit.","reject":"Weightlessness explained as zero gravity or a straight trajectory."},
+    {"id":"bakery","domain":"Economics","question":"I spend $100 at a neighborhood bakery. How can that create more than $100 of local spending?","outcome":"Trace one payment across several recipients. Change the fraction spent locally and replay. Separate cumulative spending from money held.","reject":"Creating money, counting savings twice or assuming everyone spends everything."},
+    {"id":"average","domain":"Economics","question":"Two friends have $20 between them. Can you show me how they can average $10 each even if one has almost all the money? Let me move the money between them.","outcome":"Drag money directly between two people. One gains exactly what the other loses while the average stays at $10.","reject":"Changing the total, or only showing a formula without a movable split."}
+  ]
+}

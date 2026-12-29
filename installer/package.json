@@ -1,0 +1,55 @@
+{
+  "name": "explore-anything",
+  "version": "0.1.0",
+  "mcpName": "io.github.IttsKK/explore-anything",
+  "description": "Your AI can teach you anything. Ask how something works and it opens an interactive picture you can play with. Works with Claude Code, Codex and other MCP agents.",
+  "license": "MIT",
+  "homepage": "https://ittskk.github.io/explore-anything",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IttsKK/explore-anything.git",
+    "directory": "installer"
+  },
+  "bugs": "https://github.com/IttsKK/explore-anything/issues",
+  "type": "module",
+  "bin": {
+    "explore-anything": "dist/cli.mjs"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "INSTALL.md",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.20"
+  },
+  "scripts": {
+    "check": "tsc -p .",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.9.0",
+    "add-mcp": "2.8.0",
+    "skills": "1.11.0"
+  },
+  "devDependencies": {
+    "@explore/server": "workspace:*",
+    "@explore/protocol": "workspace:*",
+    "esbuild": "0.28.2",
+    "@explore/app": "workspace:*"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "claude-code",
+    "codex",
+    "ai-agents",
+    "learning",
+    "education",
+    "interactive",
+    "visualization",
+    "simulation",
+    "explainer"
+  ]
+}

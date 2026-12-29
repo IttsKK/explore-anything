@@ -1,0 +1,27 @@
+{
+  "title": "Solve your cube",
+  "figures": true,
+  "plan": [
+    "Your cube"
+  ],
+  "steps": [
+    {
+      "text": "Show it your cube, then follow one turn at a time. Space goes to the next turn; a turn on screen by hand works too.",
+      "changes": [
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "cube",
+              "kind": "cube.guide",
+              "state": {
+                "goal": "learn",
+                "start": "mine"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

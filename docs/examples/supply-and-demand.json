@@ -1,0 +1,774 @@
+{
+  "title": "Supply and demand",
+  "plan": [
+    "Buyers want more when it's cheap",
+    "Sellers bring more when it pays",
+    "Too many, or too few?",
+    "Find where they meet",
+    "When demand changes",
+    "Check yourself"
+  ],
+  "steps": [
+    {
+      "text": "The **demand curve** shows how many apples buyers want at each price.\n\nDrag the price down and watch the dot slide along it.",
+      "controls": [
+        "p"
+      ],
+      "readouts": [
+        {
+          "label": "Buyers want",
+          "of": "qd",
+          "tone": "accent"
+        }
+      ],
+      "notes": [
+        {
+          "tag": "Right now",
+          "text": "At {p}, buyers want **{qd} apples**."
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "p": {
+              "value": 6,
+              "min": 1,
+              "max": 8,
+              "step": 0.05,
+              "label": "Price",
+              "format": "$0.00"
+            },
+            "s": {
+              "value": 0,
+              "min": -40,
+              "max": 50,
+              "step": 1,
+              "label": "Demand",
+              "format": "+0"
+            },
+            "t": {
+              "value": 0,
+              "min": -40,
+              "max": 40,
+              "step": 1,
+              "label": "Supply",
+              "format": "+0"
+            }
+          },
+          "formulas": {
+            "qd": {
+              "expr": "max(0, 100 + s - 10*p)",
+              "format": "0"
+            },
+            "qs": {
+              "expr": "max(0, 10*p + t)",
+              "format": "0"
+            },
+            "gap": {
+              "expr": "abs(qs - qd)",
+              "format": "0"
+            },
+            "eqP": {
+              "expr": "(100 + s - t) / 20",
+              "format": "$0.00"
+            },
+            "eqQ": {
+              "expr": "10*eqP + t",
+              "format": "0"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "market",
+              "kind": "math.plot",
+              "state": {
+                "functions": [
+                  {
+                    "expr": "(100 + s - x) / 10",
+                    "label": "Demand",
+                    "tone": "accent"
+                  }
+                ],
+                "params": {
+                  "s": {
+                    "value": {
+                      "=": "s"
+                    },
+                    "min": -40,
+                    "max": 50
+                  },
+                  "t": {
+                    "value": {
+                      "=": "t"
+                    },
+                    "min": -40,
+                    "max": 40
+                  }
+                },
+                "points": [
+                  {
+                    "id": "D",
+                    "label": "",
+                    "tone": "accent",
+                    "x": {
+                      "=": "qd"
+                    },
+                    "y": {
+                      "=": "p"
+                    }
+                  }
+                ],
+                "guides": [
+                  {
+                    "y": {
+                      "=": "p"
+                    }
+                  }
+                ],
+                "xRange": [
+                  0,
+                  120
+                ],
+                "yRange": [
+                  0,
+                  10
+                ],
+                "xLabel": "Apples",
+                "yLabel": "Price"
+              },
+              "display": {
+                "sliders": false
+              }
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "do": "draw",
+          "target": "market.fn0"
+        },
+        {
+          "do": "appear",
+          "target": "D"
+        },
+        {
+          "do": "appear",
+          "target": "guide0",
+          "with": true
+        },
+        {
+          "do": "move",
+          "target": "p",
+          "from": 8,
+          "for": 1.4
+        }
+      ]
+    },
+    {
+      "text": "The **supply curve** slopes the other way: a higher price makes growing apples worth more, so sellers bring more.",
+      "controls": [
+        "p"
+      ],
+      "readouts": [
+        {
+          "label": "Buyers want",
+          "of": "qd",
+          "tone": "accent"
+        },
+        {
+          "label": "Sellers bring",
+          "of": "qs"
+        }
+      ],
+      "notes": [
+        {
+          "tag": "Right now",
+          "text": "At {p}, sellers bring **{qs}** and buyers want **{qd}**."
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "p": 6
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "market",
+              "state": {
+                "functions": [
+                  {
+                    "expr": "(100 + s - x) / 10",
+                    "label": "Demand",
+                    "tone": "accent"
+                  },
+                  {
+                    "expr": "(x - t) / 10",
+                    "label": "Supply"
+                  }
+                ],
+                "points": [
+                  {
+                    "id": "D",
+                    "label": "",
+                    "tone": "accent",
+                    "x": {
+                      "=": "qd"
+                    },
+                    "y": {
+                      "=": "p"
+                    }
+                  },
+                  {
+                    "id": "S",
+                    "label": "",
+                    "tone": "ink",
+                    "x": {
+                      "=": "qs"
+                    },
+                    "y": {
+                      "=": "p"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "do": "draw",
+          "target": "fn1"
+        },
+        {
+          "do": "appear",
+          "target": "S"
+        }
+      ]
+    },
+    {
+      "text": "When the two don't match, the market can't stay put.",
+      "controls": [
+        "p"
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "At a high price like this one, will sellers bring too many apples, or too few?",
+        "options": [
+          {
+            "label": "Too many",
+            "correct": true,
+            "feedback": "Sellers bring {qs}, but buyers want only {qd}. Now drag the price."
+          },
+          {
+            "label": "Too few",
+            "feedback": "Too few is what a low price does: at {p}, buyers want {qd} but sellers bring only {qs}. At the high price it's the other way round.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "p": 2.5
+                }
+              },
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "market",
+                    "state": {
+                      "points": [
+                        {
+                          "id": "D",
+                          "label": "",
+                          "tone": "accent",
+                          "x": {
+                            "=": "qd"
+                          },
+                          "y": {
+                            "=": "p"
+                          }
+                        },
+                        {
+                          "id": "S",
+                          "label": "",
+                          "tone": "ink",
+                          "x": {
+                            "=": "qs"
+                          },
+                          "y": {
+                            "=": "p"
+                          }
+                        }
+                      ],
+                      "segments": [
+                        {
+                          "from": {
+                            "x": {
+                              "=": "qd"
+                            },
+                            "y": {
+                              "=": "p"
+                            }
+                          },
+                          "to": {
+                            "x": {
+                              "=": "qs"
+                            },
+                            "y": {
+                              "=": "p"
+                            }
+                          },
+                          "tone": "warn",
+                          "style": "band"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "p": 7.5
+            }
+          },
+          {
+            "do": "update",
+            "patches": [
+              {
+                "id": "market",
+                "state": {
+                  "points": [
+                    {
+                      "id": "D",
+                      "label": "",
+                      "tone": "accent",
+                      "x": {
+                        "=": "qd"
+                      },
+                      "y": {
+                        "=": "p"
+                      }
+                    },
+                    {
+                      "id": "S",
+                      "label": "",
+                      "tone": "ink",
+                      "x": {
+                        "=": "qs"
+                      },
+                      "y": {
+                        "=": "p"
+                      }
+                    }
+                  ],
+                  "segments": [
+                    {
+                      "from": {
+                        "x": {
+                          "=": "qd"
+                        },
+                        "y": {
+                          "=": "p"
+                        }
+                      },
+                      "to": {
+                        "x": {
+                          "=": "qs"
+                        },
+                        "y": {
+                          "=": "p"
+                        }
+                      },
+                      "tone": "warn",
+                      "style": "band"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "notes": [
+        {
+          "when": "gap < 1",
+          "tag": "Balanced",
+          "tone": "ok",
+          "text": "Every apple brought is bought."
+        },
+        {
+          "when": "qs > qd",
+          "tag": "Surplus",
+          "tone": "warn",
+          "text": "**{gap} apples** go unsold at {p}, so sellers cut the price."
+        },
+        {
+          "tag": "Shortage",
+          "tone": "warn",
+          "text": "Buyers want **{gap} more apples** than there are, so the price gets bid up."
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "p": 7.5
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "market",
+              "state": {
+                "points": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Prices keep moving until the gap closes.",
+      "controls": [
+        "p"
+      ],
+      "readouts": [
+        {
+          "label": "Buyers want",
+          "of": "qd",
+          "tone": "accent"
+        },
+        {
+          "label": "Sellers bring",
+          "of": "qs"
+        },
+        {
+          "label": "Gap",
+          "of": "gap",
+          "tone": "warn"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Drag the price until nothing is left over.",
+        "reach": {
+          "of": "qs - qd",
+          "to": 0,
+          "within": 2.5
+        },
+        "snap": {
+          "p": "eqP"
+        },
+        "feedback": "At {eqP}, buyers want exactly the **{eqQ} apples** sellers bring. Prices settle here."
+      },
+      "notes": [
+        {
+          "when": "gap < 1",
+          "tag": "Balanced",
+          "tone": "ok",
+          "text": "Every apple brought is bought."
+        },
+        {
+          "when": "qs > qd",
+          "tag": "Surplus",
+          "tone": "warn",
+          "text": "**{gap} apples** go unsold at {p}, so sellers cut the price."
+        },
+        {
+          "tag": "Shortage",
+          "tone": "warn",
+          "text": "Buyers want **{gap} more apples** than there are, so the price gets bid up."
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "p": 8
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "market",
+              "state": {
+                "points": [
+                  {
+                    "id": "D",
+                    "label": "",
+                    "tone": "accent",
+                    "x": {
+                      "=": "qd"
+                    },
+                    "y": {
+                      "=": "p"
+                    }
+                  },
+                  {
+                    "id": "S",
+                    "label": "",
+                    "tone": "ink",
+                    "x": {
+                      "=": "qs"
+                    },
+                    "y": {
+                      "=": "p"
+                    }
+                  }
+                ],
+                "segments": [
+                  {
+                    "from": {
+                      "x": {
+                        "=": "qd"
+                      },
+                      "y": {
+                        "=": "p"
+                      }
+                    },
+                    "to": {
+                      "x": {
+                        "=": "qs"
+                      },
+                      "y": {
+                        "=": "p"
+                      }
+                    },
+                    "tone": "warn",
+                    "style": "band"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "do": "appear",
+          "target": "D"
+        },
+        {
+          "do": "appear",
+          "target": "S",
+          "with": true
+        },
+        {
+          "do": "draw",
+          "target": "segment0"
+        }
+      ]
+    },
+    {
+      "text": "Suppose apples become popular. At every price buyers want more, so the whole **demand curve** moves right.",
+      "controls": [
+        "s"
+      ],
+      "readouts": [
+        {
+          "label": "Price settles at",
+          "of": "eqP",
+          "tone": "ok"
+        },
+        {
+          "label": "Apples sold",
+          "of": "eqQ"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Make apples popular enough that the price settles at $7.",
+        "reach": {
+          "of": "eqP",
+          "to": 7,
+          "within": 0.06
+        },
+        "snap": {
+          "s": 40
+        },
+        "feedback": "Demand rose, so the price climbed to {eqP} and **{eqQ} apples** sell."
+      },
+      "notes": [
+        {
+          "when": "eqP > 5.001",
+          "tag": "The new balance",
+          "text": "The price rises to **{eqP}**, and **{eqQ}** apples sell."
+        },
+        {
+          "when": "eqP < 4.999",
+          "tag": "The new balance",
+          "text": "The price falls to **{eqP}**, and only **{eqQ}** apples sell."
+        },
+        {
+          "tag": "Right now",
+          "text": "The usual market: **{eqP}** and {eqQ} apples."
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "p": 5,
+            "s": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "market",
+              "state": {
+                "functions": [
+                  {
+                    "expr": "(100 - x) / 10",
+                    "tone": "accent",
+                    "dashed": true
+                  },
+                  {
+                    "expr": "(100 + s - x) / 10",
+                    "label": "Demand",
+                    "tone": "accent"
+                  },
+                  {
+                    "expr": "(x - t) / 10",
+                    "label": "Supply"
+                  }
+                ],
+                "points": [
+                  {
+                    "id": "E",
+                    "label": "",
+                    "tone": "ok",
+                    "x": {
+                      "=": "eqQ"
+                    },
+                    "y": {
+                      "=": "eqP"
+                    }
+                  }
+                ],
+                "guides": [],
+                "segments": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Last summer, a drought destroyed half the apple harvest.",
+      "readouts": [
+        {
+          "label": "Price settles at",
+          "of": "eqP",
+          "tone": "ok"
+        },
+        {
+          "label": "Apples sold",
+          "of": "eqQ"
+        }
+      ],
+      "task": {
+        "type": "choice",
+        "prompt": "Which curve moved, and which way?",
+        "options": [
+          {
+            "label": "Demand shifted left",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "s": -40,
+                  "t": 0
+                }
+              }
+            ],
+            "feedback": "Buyers didn't change their minds. There were just fewer apples to sell."
+          },
+          {
+            "label": "Supply shifted left",
+            "correct": true,
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "s": 0,
+                  "t": -40
+                }
+              }
+            ],
+            "feedback": "Fewer apples at every price, so the price climbs to **{eqP}** and only **{eqQ}** sell."
+          },
+          {
+            "label": "Supply shifted right",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "s": 0,
+                  "t": 40
+                }
+              }
+            ],
+            "feedback": "That's a bumper harvest. A drought leaves fewer apples, not more."
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "s": 0,
+            "t": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "market",
+              "state": {
+                "functions": [
+                  {
+                    "expr": "(100 - x) / 10",
+                    "tone": "accent",
+                    "dashed": true
+                  },
+                  {
+                    "expr": "x / 10",
+                    "dashed": true
+                  },
+                  {
+                    "expr": "(100 + s - x) / 10",
+                    "label": "Demand",
+                    "tone": "accent"
+                  },
+                  {
+                    "expr": "(x - t) / 10",
+                    "label": "Supply"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

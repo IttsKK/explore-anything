@@ -1,0 +1,44 @@
+{
+  "question": "How does the 27 card trick work?",
+  "lesson": {
+    "title": "The 27 card trick",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "The 27 card trick"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Three deals trap your card",
+        "chapter": "c1",
+        "content": {
+          "text": "Each time you name a row, only a third of the highlighted cards survive. Tap a card to remember, then choose where its row goes in the pile.",
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const W = 66, H = 98, X = c => 47 + c*80, Y = r => 62 + r*112;\nconst head = exa.text(\"Tap any card to remember it\", {x: 47, y: 30, size: 20, bold: true});\nconst side = exa.text(\"\", {x: 753, y: 30, size: 16, tone: \"muted\", align: \"right\"});\nlet cards = [], pick = null, round = 0, busy = false, places = [], seed = 3;\nconst names = [\"top\", \"middle\", \"bottom\"];\nconst wait = s => exa.tween(s, () => {});\nfunction paint(c) {\n  const mine = c === pick;\n  c.box.set({fill: c.live ? \"accentSoft\" : \"panel\", stroke: mine ? \"accent\" : \"axis\", width: mine ? 5 : 1.5});\n  const tone = c.live ? (c.red ? \"red\" : \"ink\") : \"faint\";\n  c.a.set({tone}); c.b.set({tone});\n}\nconst count = () => cards.filter(c => c.live).length;\nconst rowOf = c => Math.floor(c.i / 9);\nfunction setButtons() {\n  btns.forEach(b => b.enable(!busy && !!pick && round < 3));\n  again.enable(!busy && !!pick);\n}\nfunction narrow() {\n  const r = rowOf(pick);\n  cards.forEach(c => { c.live = c.live && rowOf(c) === r; paint(c); });\n  const n = count();\n  head.set({text: n === 1 ? \"Only 1 card it can be\" : n + \" cards it could be\"});\n  side.set({text: \"Deal \" + (round + 1) + \" of 3\"});\n  exa.status(\"You say: it's in the \" + names[r] + \" row. Now, where in the pile should that row go?\");\n}\nfunction choose(c) {\n  if (busy || pick) return;\n  pick = c;\n  narrow(); setButtons();\n}\nfunction fresh() {\n  cards.forEach(c => c.g.remove());\n  cards = []; pick = null; round = 0; places = []; busy = false;\n  const rnd = exa.random(seed++), deck = [];\n  [\"♠\", \"♥\", \"♣\", \"♦\"].forEach(s => [\"A\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\",\"J\",\"Q\",\"K\"].forEach(v => deck.push([v, s])));\n  for (let i = 51; i > 0; i--) {__tick(); const j = Math.floor(rnd()*(i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }\n  for (let i = 0; i < 27; i++) {__tick();\n    const x = X(i % 9), y = Y(Math.floor(i / 9)), g = exa.group({x, y});\n    const c = {g, i, x, y, live: true, red: deck[i][1] === \"♥\" || deck[i][1] === \"♦\"};\n    c.box = exa.rect({in: g, x: 0, y: 0, w: W, h: H, r: 8, fill: \"surface\", stroke: \"axis\", width: 1.5});\n    c.a = exa.text(deck[i][0], {in: g, x: W/2, y: 32, size: 24, bold: true, align: \"center\"});\n    c.b = exa.text(deck[i][1], {in: g, x: W/2, y: 68, size: 30, align: \"center\"});\n    [c.box, c.a, c.b].forEach(p => p.click(() => choose(c)));\n    cards.push(c); paint(c);\n  }\n  head.set({text: \"Tap any card to remember it\"}); side.set({text: \"\"}); exa.status(\"\");\n  setButtons();\n}\nasync function move(secs, slot, stagger) {\n  const from = cards.map(c => [c.x, c.y]), order = cards.map(c => c.i);\n  cards.forEach(c => { c.i = slot(c.i); });\n  await exa.tween(secs, k => cards.forEach((c, n) => {\n    const q = stagger ? exa.clamp(k*4 - order[n]/9, 0, 1) : k;\n    c.x = exa.lerp(from[n][0], X(c.i % 9), q);\n    c.y = exa.lerp(from[n][1], Y(rowOf(c)), q);\n    c.g.set({x: c.x, y: c.y});\n  }));\n}\nasync function gather(p) {\n  if (busy || !pick || round > 2) return;\n  busy = true; setButtons();\n  places.push(p);\n  const r = rowOf(pick), rest = [0, 1, 2].filter(n => n !== r), to = {};\n  to[r] = p;\n  [0, 1, 2].filter(n => n !== p).forEach((n, k) => { to[rest[k]] = n; });\n  exa.status(\"Gather the rows: yours goes \" + (p === 0 ? \"on top\" : p === 1 ? \"in the middle\" : \"at the bottom\"));\n  await move(0.9, i => to[Math.floor(i/9)]*9 + i % 9);\n  await wait(0.5);\n  round++;\n  if (round < 3) {\n    exa.status(\"Deal again, one card to each row in turn. Watch the highlighted cards split up.\");\n    await move(2.6, i => (i % 3)*9 + Math.floor(i/3), true);\n    head.set({text: count() + \" possible cards, \" + count()/3 + \" in each row\"});\n    side.set({text: \"Deal \" + (round + 1) + \" of 3\"});\n    await wait(1.8);\n    narrow();\n  } else {\n    exa.status(\"Count from the top of the pile\");\n    side.set({text: \"\"});\n    const sorted = [...cards].sort((a, b) => a.i - b.i);\n    for (let n = 0; n <= pick.i; n++) {__tick();\n      head.set({text: \"Count: \" + (n + 1)});\n      sorted[n].g.set({y: sorted[n].y - 8});\n      await wait(0.13);\n      if (n < pick.i) sorted[n].g.set({y: sorted[n].y});\n    }\n    head.set({text: \"Card number \" + (pick.i + 1) + \" is yours\"});\n    const s = places.map((q, k) => q * [1, 3, 9][k]);\n    side.set({text: \"Cards above it: \" + s.join(\" + \") + \" = \" + (s[0] + s[1] + s[2])});\n    exa.status(\"Top adds 0, middle adds 1, bottom adds 2. The second deal counts 3 times, the third 9 times.\");\n  }\n  busy = false; setButtons();\n}\nconst btns = [\"Row on top\", \"Row in middle\", \"Row at bottom\"].map((s, p) => exa.button(s, () => gather(p), {primary: p === 1}));\nconst again = exa.button(\"New card\", () => { if (!busy) fresh(); });\nfresh();\nexa.probe(\"final position for every start and all 27 choices\", () => {\n  let bad = 0;\n  for (let s = 0; s < 27; s++) {__tick();for (let m = 0; m < 27; m++) {__tick();\n    const ps = [m % 3, Math.floor(m/3) % 3, Math.floor(m/9)];\n    let i = s;\n    ps.forEach(p => { i = (i % 3)*9 + Math.floor(i/3); i = p*9 + i % 9; });\n    if (i !== m) bad++;\n  }}\n  return {bad};\n});",
+                    "params": {},
+                    "ranges": {},
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

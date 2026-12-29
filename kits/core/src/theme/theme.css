@@ -1,0 +1,202 @@
+/*
+ * Explore Anything theme: clean, rounded and friendly. Soft surfaces, one confident accent,
+ * generous radii. Follows the OS light/dark setting; set data-theme="light" or
+ * "dark" on the .exa root to override. Components use only these tokens.
+ */
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+@import "./colours.css";
+
+.exa {
+  --exa-f-ui: "Figtree Variable", system-ui, sans-serif;
+  --exa-f-math: "Newsreader Variable", Georgia, serif;
+  --exa-f-num: "Figtree Variable", system-ui, sans-serif;
+  --exa-radius: 12px;
+  --exa-radius-lg: 18px;
+  --exa-ease: cubic-bezier(0.45, 0, 0.2, 1);
+  --exa-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --exa-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  /* Stroke weights: main shapes, secondary lines, axes and grid. */
+  --exa-stroke: 2.75px;
+  --exa-stroke-2: 2px;
+  --exa-stroke-1: 1.25px;
+
+  /* light */
+  --exa-surface: #ffffff; /* the window */
+  --exa-on-accent: #ffffff; /* words on a filled accent, warn or ok */
+  --exa-stock: #f4f5f7; /* panels that hold a visual */
+  --exa-raised: #ffffff; /* popovers, thumbs */
+  --exa-hover: #eceef2;
+  --exa-grid: #e4e6ea;
+  --exa-rule: #e7e9ed;
+  --exa-axis: #b4b9c2;
+  --exa-ink: #1d2027; /* main strokes */
+  --exa-text: #1d2027;
+  --exa-body: #3d424c; /* running text */
+  --exa-muted: #6c727e;
+  --exa-faint: #c5c9d0;
+  --exa-accent: #3b6cf6;
+  --exa-accent-soft: #e6edfe;
+  /* A second, neutral accent: the other kind of thing beside accent (a response to a
+     request, a second species or force). Plum, darker than muted so it stays apart from
+     accent, muted and cool for deuteranopes too. */
+  --exa-accent-2: #843b78;
+  --exa-accent-2-soft: #efe6ed;
+  --exa-ok: #18a058;
+  --exa-ok-soft: #e3f5eb;
+  --exa-warn: #e07a2e;
+  --exa-warn-soft: #fcefe3;
+  /* Temperature, cold to hot (heatColour mixes between them): each 3:1 or more on the stage. */
+  --exa-cold: #116bb5;
+  --exa-cool: #028a9b;
+  --exa-warm: #c76b00;
+  --exa-hot: #d33c30;
+  --exa-accent-press: #2c55cc;
+  --exa-deep: #1d2027;
+  --exa-shadow: 0 1px 2px rgba(20, 24, 33, 0.06), 0 8px 24px rgba(20, 24, 33, 0.08);
+
+  background: var(--exa-surface);
+  color: var(--exa-text);
+  font-family: var(--exa-f-ui);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+
+.exa[data-theme="dark"] {
+  --exa-surface: #1c1d21;
+  --exa-stock: #25262b;
+  --exa-raised: #2e3035;
+  --exa-hover: #32343a;
+  --exa-grid: #33353b;
+  --exa-rule: #303238;
+  --exa-axis: #5a5e68;
+  --exa-ink: #eceef2;
+  --exa-text: #eceef2;
+  --exa-body: #c9cdd5;
+  --exa-muted: #9aa0ab;
+  --exa-faint: #4c5059;
+  --exa-accent: #6f95ff;
+  --exa-accent-soft: #273250;
+  --exa-accent-2: #bc5e9b;
+  --exa-accent-2-soft: #392937;
+  --exa-ok: #3ccf7a;
+  --exa-ok-soft: #1f3a2b;
+  --exa-warn: #f0a062;
+  --exa-warn-soft: #3d2c1f;
+  /* Cold is lighter and less violet than accent, so the two stay apart. */
+  --exa-cold: #66c2fb;
+  --exa-cool: #4fd5d1;
+  --exa-warm: #f4a34b;
+  --exa-hot: #f66d62;
+  --exa-accent-press: #4f74db;
+  --exa-deep: #0f1012;
+  --exa-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  .exa:not([data-theme="light"]) {
+    --exa-surface: #1c1d21;
+    --exa-stock: #25262b;
+    --exa-raised: #2e3035;
+    --exa-hover: #32343a;
+    --exa-grid: #33353b;
+    --exa-rule: #303238;
+    --exa-axis: #5a5e68;
+    --exa-ink: #eceef2;
+    --exa-text: #eceef2;
+    --exa-body: #c9cdd5;
+    --exa-muted: #9aa0ab;
+    --exa-faint: #4c5059;
+    --exa-accent: #6f95ff;
+    --exa-accent-soft: #273250;
+    --exa-accent-2: #bc5e9b;
+    --exa-accent-2-soft: #392937;
+    --exa-ok: #3ccf7a;
+    --exa-ok-soft: #1f3a2b;
+    --exa-warn: #f0a062;
+    --exa-warn-soft: #3d2c1f;
+    --exa-cold: #66c2fb;
+    --exa-cool: #4fd5d1;
+    --exa-warm: #f4a34b;
+    --exa-hot: #f66d62;
+    --exa-accent-press: #4f74db;
+    --exa-deep: #0f1012;
+    --exa-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+
+.exa .num {
+  font-family: var(--exa-f-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.exa .math {
+  font-family: var(--exa-f-math);
+  font-style: italic;
+}
+
+.exa button {
+  font: inherit;
+  color: inherit;
+}
+
+.exa :focus-visible {
+  outline: 2px solid var(--exa-accent);
+  outline-offset: 2px;
+}
+
+/*
+ * Tap targets (style.md, "Tap targets"): whatever a person presses or drags takes the
+ * press over at least --exa-hit px each way: 24 in a desktop window, 44 in a narrow one
+ * (a phone) or under a finger. `.exa-hit` on a small control grows the area that takes
+ * the press to that, centred, without changing how it looks. SVG handles use minHit
+ * (kit-core). Checked by scripts/taps.mjs.
+ */
+.exa {
+  --exa-hit: 24px;
+}
+@media (max-width: 619px), (pointer: coarse) {
+  .exa {
+    --exa-hit: 44px;
+  }
+}
+:where(.exa .exa-hit) {
+  position: relative;
+}
+.exa .exa-hit::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--exa-hit)) / 2)) min(0px, calc((100% - var(--exa-hit)) / 2));
+}
+
+/*
+ * It's a workspace, not a web page: nothing selects, nothing drags as an
+ * image, no tap flashes. Text inputs opt back in where needed.
+ */
+.exa,
+.exa * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.exa svg,
+.exa img {
+  -webkit-user-drag: none;
+}
+
+.exa input,
+.exa textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+html.exa-grabbing,
+html.exa-grabbing * {
+  cursor: grabbing !important;
+}

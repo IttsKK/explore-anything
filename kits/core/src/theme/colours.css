@@ -1,0 +1,110 @@
+/*
+ * Hues and tone classes, imported by theme.css.
+ *
+ * Hues are real-world colours (a red apple, green leaves, skin, copper), for drawings of
+ * real things; tones are meaning (theme.css). Each hue is muted rather than neon and 3:1 or
+ * more on the stage (--exa-stock) in both themes; kits/core/test/colours.test.ts checks it.
+ * Picked in OKLCH: one hue angle per name, lightness solved for contrast, so the set reads as
+ * one family. Real-world order holds in both themes (skin-light is lighter than skin-deep).
+ */
+
+.exa {
+  --exa-hue-red: #c84c44;
+  --exa-hue-orange: #cd6a1d;
+  --exa-hue-yellow: #a88802;
+  --exa-hue-green: #4a8f4e;
+  --exa-hue-teal: #238a85;
+  --exa-hue-blue: #3478bf;
+  --exa-hue-purple: #825aac;
+  --exa-hue-pink: #bc5d85;
+  --exa-hue-black: #26262b;
+  --exa-hue-brown: #80502e;
+  --exa-hue-grey: #72767d;
+  --exa-hue-gold: #ae8221;
+  --exa-hue-silver: #858f9a;
+  --exa-hue-copper: #be6a43;
+  --exa-hue-skin-light: #aa876a;
+  --exa-hue-skin-mid: #a77651;
+  --exa-hue-skin-deep: #7b4e37;
+  /* For large fills in live scenes, where the hue above would look like mud. */
+  --exa-hue-yellow-bright: #f1c02f;
+  --exa-hue-gold-bright: #d8a032;
+}
+
+.exa[data-theme="dark"] {
+  --exa-hue-yellow-bright: #eed071;
+  --exa-hue-gold-bright: #e6bc6c;
+  --exa-hue-red: #e17a6f;
+  --exa-hue-orange: #fca169;
+  --exa-hue-yellow: #eed071;
+  --exa-hue-green: #80c783;
+  --exa-hue-teal: #68c6c0;
+  --exa-hue-blue: #71aae9;
+  --exa-hue-purple: #b18fd8;
+  --exa-hue-pink: #e691b2;
+  --exa-hue-black: #4b4b53;
+  --exa-hue-brown: #aa7d60;
+  --exa-hue-grey: #969ba2;
+  --exa-hue-gold: #e6bc6c;
+  --exa-hue-silver: #bdc7d1;
+  --exa-hue-copper: #dd8d69;
+  --exa-hue-skin-light: #f3d1b4;
+  --exa-hue-skin-mid: #d2a27e;
+  --exa-hue-skin-deep: #9b735e;
+}
+
+@media (prefers-color-scheme: dark) {
+  .exa:not([data-theme="light"]) {
+    --exa-hue-yellow-bright: #eed071;
+    --exa-hue-gold-bright: #e6bc6c;
+    --exa-hue-red: #e17a6f;
+    --exa-hue-orange: #fca169;
+    --exa-hue-yellow: #eed071;
+    --exa-hue-green: #80c783;
+    --exa-hue-teal: #68c6c0;
+    --exa-hue-blue: #71aae9;
+    --exa-hue-purple: #b18fd8;
+    --exa-hue-pink: #e691b2;
+    --exa-hue-black: #4b4b53;
+    --exa-hue-brown: #aa7d60;
+    --exa-hue-grey: #969ba2;
+    --exa-hue-gold: #e6bc6c;
+    --exa-hue-silver: #bdc7d1;
+    --exa-hue-copper: #dd8d69;
+    --exa-hue-skin-light: #f3d1b4;
+    --exa-hue-skin-mid: #d2a27e;
+    --exa-hue-skin-deep: #9b735e;
+  }
+}
+
+/*
+ * `--tone` for a part, by class: `t-<tone>` or `hue-<hue>`. Defined once here so every kit
+ * gets a new tone or hue without its own copy; a kit's view draws with var(--tone).
+ */
+.exa .t-ink { --tone: var(--exa-ink); }
+.exa .t-accent { --tone: var(--exa-accent); }
+.exa .t-accent-2 { --tone: var(--exa-accent-2); }
+.exa .t-muted { --tone: var(--exa-muted); }
+.exa .t-ok { --tone: var(--exa-ok); }
+.exa .t-warn { --tone: var(--exa-warn); }
+.exa .t-hot { --tone: var(--exa-hot); }
+.exa .t-warm { --tone: var(--exa-warm); }
+.exa .t-cool { --tone: var(--exa-cool); }
+.exa .t-cold { --tone: var(--exa-cold); }
+.exa .hue-red { --tone: var(--exa-hue-red); }
+.exa .hue-orange { --tone: var(--exa-hue-orange); }
+.exa .hue-yellow { --tone: var(--exa-hue-yellow); }
+.exa .hue-green { --tone: var(--exa-hue-green); }
+.exa .hue-teal { --tone: var(--exa-hue-teal); }
+.exa .hue-blue { --tone: var(--exa-hue-blue); }
+.exa .hue-purple { --tone: var(--exa-hue-purple); }
+.exa .hue-pink { --tone: var(--exa-hue-pink); }
+.exa .hue-black { --tone: var(--exa-hue-black); }
+.exa .hue-brown { --tone: var(--exa-hue-brown); }
+.exa .hue-grey { --tone: var(--exa-hue-grey); }
+.exa .hue-gold { --tone: var(--exa-hue-gold); }
+.exa .hue-silver { --tone: var(--exa-hue-silver); }
+.exa .hue-copper { --tone: var(--exa-hue-copper); }
+.exa .hue-skin-light { --tone: var(--exa-hue-skin-light); }
+.exa .hue-skin-mid { --tone: var(--exa-hue-skin-mid); }
+.exa .hue-skin-deep { --tone: var(--exa-hue-skin-deep); }

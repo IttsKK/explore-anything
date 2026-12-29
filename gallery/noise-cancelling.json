@@ -1,0 +1,110 @@
+{
+  "question": "How does noise cancelling work?",
+  "shot": {
+    "press": false
+  },
+  "lesson": {
+    "title": "How noise cancelling works",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "How noise cancelling works"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Cancel a wave with its mirror image",
+        "chapter": "c1",
+        "content": {
+          "text": "Headphones play a flipped copy of the noise: when one pushes the air, the other pulls, so a low hum nearly vanishes. Turn it off and on to compare, then raise the pitch to see it struggle.",
+          "notes": [],
+          "controls": [
+            "pitch",
+            "late"
+          ],
+          "readouts": [
+            {
+              "label": "Wave left at eardrum",
+              "of": "left"
+            }
+          ],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "pitch": {
+                  "value": 150,
+                  "min": 80,
+                  "max": 1000,
+                  "label": "Noise pitch",
+                  "format": "0 Hz"
+                },
+                "late": {
+                  "value": 0.1,
+                  "min": 0,
+                  "max": 0.5,
+                  "label": "Copy arrives late by",
+                  "format": "0.00 ms"
+                },
+                "left": {
+                  "value": 0,
+                  "measured": true,
+                  "min": 0,
+                  "max": 1,
+                  "format": "0'%'"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const xr=490, xl=16, px=23.7, A=28;\nlet on=true, gain=1, ph=0;\nexa.text(\"Noise coming in\",{x:xl,y:30,size:15,bold:true,tone:\"warn\"});\nexa.text(\"Flipped copy from the headphones\",{x:xl,y:140,size:15,bold:true,tone:\"accent\"});\nexa.text(\"What reaches your eardrum: the two added\",{x:xl,y:243,size:15,bold:true,tone:\"ok\"});\n[75,185,315].forEach(y=>exa.line({x1:xl,y1:y,x2:xr,y2:y,stroke:\"grid\",width:1}));\nconst mk=(s,w)=>exa.path({points:[[xl,0],[xr,0]],stroke:s,width:w,fill:\"none\"});\nconst p1=mk(\"warn\",3), p2=mk(\"accent\",3), p3=mk(\"ok\",4);\nexa.rect({x:692,y:20,w:96,h:360,r:22,fill:\"skinMid\",solid:true});\nexa.rect({x:686,y:178,w:92,h:44,r:8,fill:\"skinDeep\"});\nexa.rect({x:570,y:45,w:122,h:48,r:16,fill:\"brown\",solid:true});\nexa.rect({x:570,y:307,w:122,h:48,r:16,fill:\"brown\",solid:true});\nexa.rect({x:530,y:45,w:46,h:310,r:20,fill:\"grey\",solid:true});\nexa.circle({x:530,y:90,r:9,fill:\"gold\",solid:true});\nexa.text(\"Mic\",{x:530,y:27,size:14,align:\"center\"});\nexa.text(\"Speaker\",{x:612,y:374,size:14,align:\"center\"});\nconst cone=exa.group({x:0,y:0});\nexa.path({in:cone,points:[[578,180],[600,150],[600,250],[578,220]],closed:true,fill:\"silver\",solid:true});\nconst dots=[], rnd=exa.random(4);\nfor(let i=0;i<30;i++){__tick(); const x=628+(i%10)*9.5, y=187+Math.floor(i/10)*13+(rnd()-0.5)*5; dots.push([x,exa.circle({x,y,r:3,fill:\"surface\",stroke:\"ink\",width:1})]); }\nconst drum=exa.path({points:[[748,180],[748,200],[748,220]],smooth:true,stroke:\"ok\",width:5,fill:\"none\"});\nconst a1=exa.arrow({x1:646,y1:125,x2:680,y2:125,tone:\"warn\",width:6});\nconst a2=exa.arrow({x1:646,y1:275,x2:612,y2:275,tone:\"accent\",width:6});\nconst left=()=>{ const d=2*Math.PI*exa.v.pitch*exa.v.late/1000; return Math.sqrt(Math.max(0,1+gain*gain-2*gain*Math.cos(d))); };\nconst tone=exa.sound.tone(150,{wave:\"soft\",volume:0.3});\nfunction draw(){\n  const w=2*Math.PI*exa.v.pitch/1000, lag=w*exa.v.late;\n  const n=q=>Math.sin(q), s=q=>-gain*Math.sin(q-lag);\n  const P1=[],P2=[],P3=[];\n  for(let x=xl;x<=xr;x+=2){__tick(); const q=ph+w*(xr-x)/px, a=n(q), b=s(q); P1.push([x,75-A*a]); P2.push([x,185-A*b]); P3.push([x,315-A*(a+b)]); }\n  p1.set({points:P1}); p2.set({points:P2}); p3.set({points:P3});\n  const a=n(ph), b=s(ph), t=a+b;\n  a1.show(Math.abs(a)>0.2); a1.set({x2:646+36*a});\n  a2.show(Math.abs(b)>0.2); a2.set({x2:646+36*b});\n  cone.set({x:5*b});\n  dots.forEach(([x,d])=>d.set({x:x+8*t}));\n  drum.set({points:[[748,180],[748+12*t,200],[748,220]]});\n  exa.out({left:left()*100});\n  if(tone.on) tone.set({hz:exa.v.pitch,volume:Math.min(0.8,0.4*left())});\n}\nexa.loop(dt=>{ ph+=2*Math.PI*exa.v.pitch/1000*5*Math.min(dt,0.05); draw(); });\nconst b=exa.button(\"Turn cancelling off\",async()=>{ on=!on; b.label(on?\"Turn cancelling off\":\"Turn cancelling on\"); const g=gain, to=on?1:0; await exa.tween(0.5,k=>{gain=exa.lerp(g,to,k);}); },{primary:true});\nconst h=exa.button(\"Hear it\",()=>{ if(tone.on){tone.stop();h.label(\"Hear it\");} else {tone.start();h.label(\"Stop sound\");} });",
+                    "params": {
+                      "pitch": {
+                        "=": "pitch"
+                      },
+                      "late": {
+                        "=": "late"
+                      }
+                    },
+                    "ranges": {
+                      "pitch": {
+                        "min": 80,
+                        "max": 1000
+                      },
+                      "late": {
+                        "min": 0,
+                        "max": 0.5
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            },
+            {
+              "do": "bind",
+              "binding": {
+                "from": {
+                  "component": "scene",
+                  "property": "left"
+                },
+                "to": {
+                  "value": "left"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

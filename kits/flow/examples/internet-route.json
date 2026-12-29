@@ -1,0 +1,359 @@
+{
+  "title": "How the internet routes a message",
+  "plan": [
+    "Cut a cable",
+    "The one cable that matters",
+    "Cheapest, not shortest"
+  ],
+  "steps": [
+    {
+      "text": "Your message travels as **packets**. Routers send them the cheapest way; numbers are link costs. Predict, then press play and click a ring to cut it.",
+      "controls": [
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Route cost",
+          "of": "cost",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Cut the R2–R4 cable. What happens?",
+        "options": [
+          {
+            "label": "They stop arriving",
+            "feedback": "Watch: the packets already on that cable are lost, but the routers find another way and the next ones arrive.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "c1": 0,
+                  "t": "t + 6"
+                }
+              }
+            ]
+          },
+          {
+            "label": "They find another way",
+            "correct": true,
+            "feedback": "The ones on the cut cable are lost, and the rest go round by R3 and R5. The internet was built to survive broken links."
+          },
+          {
+            "label": "They wait until it's fixed",
+            "feedback": "Routers don't wait: they work out a new cheapest path straight away, and the packets go round.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "c1": 0,
+                  "t": "t + 6"
+                }
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "c1": 0,
+              "t": "t + 6"
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 60,
+              "step": 0.01,
+              "label": "Sending",
+              "format": "0",
+              "play": {
+                "seconds": 40,
+                "loop": true
+              }
+            },
+            "c1": {
+              "value": 1,
+              "min": 0,
+              "max": 1,
+              "control": "toggle",
+              "choices": [
+                "Cut",
+                "Working"
+              ],
+              "label": "R2–R4"
+            },
+            "c2": {
+              "value": 1,
+              "min": 0,
+              "max": 1,
+              "control": "toggle",
+              "choices": [
+                "Cut",
+                "Working"
+              ],
+              "label": "R1–R2"
+            },
+            "c3": {
+              "value": 1,
+              "min": 0,
+              "max": 1,
+              "control": "toggle",
+              "choices": [
+                "Cut",
+                "Working"
+              ],
+              "label": "R6–Server"
+            },
+            "w": {
+              "value": 1,
+              "min": 1,
+              "max": 6,
+              "step": 0.5,
+              "label": "R2–R4 cost",
+              "format": "0.0"
+            }
+          },
+          "formulas": {
+            "cost": {
+              "expr": "c3 == 0 ? 0 : (c1 == 1 and c2 == 1 ? min(4 + w, 7) : 7)",
+              "format": "0"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "net",
+              "kind": "flow.chart",
+              "state": {
+                "nodes": [
+                  {
+                    "id": "home",
+                    "label": "Home",
+                    "shape": "pill"
+                  },
+                  {
+                    "id": "r1",
+                    "label": "R1",
+                    "shape": "circle"
+                  },
+                  {
+                    "id": "r2",
+                    "label": "R2",
+                    "shape": "circle"
+                  },
+                  {
+                    "id": "r3",
+                    "label": "R3",
+                    "shape": "circle"
+                  },
+                  {
+                    "id": "r4",
+                    "label": "R4",
+                    "shape": "circle"
+                  },
+                  {
+                    "id": "r5",
+                    "label": "R5",
+                    "shape": "circle"
+                  },
+                  {
+                    "id": "r6",
+                    "label": "R6",
+                    "shape": "circle"
+                  },
+                  {
+                    "id": "server",
+                    "label": "Server",
+                    "shape": "pill"
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "home",
+                    "to": "r1",
+                    "style": "line"
+                  },
+                  {
+                    "from": "r1",
+                    "to": "r2",
+                    "style": "line",
+                    "up": {
+                      "=": "c2"
+                    }
+                  },
+                  {
+                    "from": "r1",
+                    "to": "r3",
+                    "style": "line",
+                    "cost": 2
+                  },
+                  {
+                    "from": "r2",
+                    "to": "r4",
+                    "style": "line",
+                    "up": {
+                      "=": "c1"
+                    },
+                    "cost": {
+                      "=": "w"
+                    }
+                  },
+                  {
+                    "from": "r3",
+                    "to": "r5",
+                    "style": "line",
+                    "cost": 2
+                  },
+                  {
+                    "from": "r4",
+                    "to": "r6",
+                    "style": "line"
+                  },
+                  {
+                    "from": "r5",
+                    "to": "r6",
+                    "style": "line"
+                  },
+                  {
+                    "from": "r6",
+                    "to": "server",
+                    "style": "line",
+                    "up": {
+                      "=": "c3"
+                    }
+                  }
+                ],
+                "tokens": [
+                  {
+                    "id": "pkt",
+                    "from": "home",
+                    "to": "server",
+                    "at": {
+                      "=": "t"
+                    },
+                    "repeat": true,
+                    "gap": 1.5
+                  }
+                ]
+              },
+              "display": {
+                "costs": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Every cable you've tried, the packets found a way round. But not every cable has a way round.\n\nPredict, then try cutting cables.",
+      "controls": [
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Route cost",
+          "of": "cost",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Which one cut stops the messages?",
+        "options": [
+          {
+            "label": "R2–R4",
+            "feedback": "The packets go round by R3 and R5 instead.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "c1": 0,
+                  "t": "t + 6"
+                }
+              }
+            ]
+          },
+          {
+            "label": "R1–R2",
+            "feedback": "R1 sends them to R3 instead, and on they go.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "c2": 0,
+                  "t": "t + 6"
+                }
+              }
+            ]
+          },
+          {
+            "label": "R6–Server",
+            "correct": true,
+            "feedback": "It's the only cable into the server: cut it and no path is left. Real networks add a second link for this."
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "c3": 0,
+              "t": "t + 4"
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "c1": 1,
+            "c2": 1,
+            "c3": 1
+          }
+        }
+      ]
+    },
+    {
+      "text": "Routers pick the **cheapest** path, not the one with fewest hops. A link's cost might stand for its delay, or how busy it is.\n\nRight now the packets go via R4 for a cost of {cost}. The way via R5 costs 7.",
+      "controls": [
+        "w",
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Route cost",
+          "of": "cost",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Make the packets go through R5 by raising the cost of the R2–R4 link.",
+        "when": "w > 3",
+        "feedback": "Once R2–R4 costs more than 3, going via R4 costs more than 7, so the routers switch to R5."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "c1": 1,
+            "c2": 1,
+            "c3": 1,
+            "w": 1
+          }
+        }
+      ]
+    }
+  ]
+}

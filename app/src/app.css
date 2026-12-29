@@ -1,0 +1,25 @@
+/* The window is transparent: the workspace draws its own rounded card. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+}
+
+/* In a plain browser (dev), sit the card on a desktop-like backdrop so it reads as a window. */
+html.browser body {
+  background: #d4d6db;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+@media (prefers-color-scheme: dark) {
+  html.browser body {
+    background: #0b0c0e;
+  }
+}

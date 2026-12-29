@@ -1,0 +1,204 @@
+{
+  "question": "How does a car engine work?",
+  "shot": {
+    "wait": 0.8
+  },
+  "lesson": {
+    "title": "How a car engine works",
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "How a car engine works"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "A burn that turns a wheel",
+        "chapter": "c1",
+        "content": {
+          "text": "This is one cylinder of a gasoline engine, cut open. Air and fuel (blue dots) are squeezed above the piston. Press **Light the spark**.\n\nThe burning gas gets very hot, so its pressure jumps and shoves the piston down. The rod passes that shove to the **crankshaft**, turning a straight push into spin.",
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "stage": {
+                  "value": 1,
+                  "min": 1,
+                  "max": 4,
+                  "step": 1,
+                  "label": "Stage"
+                },
+                "gas": {
+                  "value": 10,
+                  "min": 0,
+                  "max": 100,
+                  "label": "Gas pedal",
+                  "format": "0'%'"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const cx=200, cy=300, R=42, L=110, HEAD=116, N=24, rad=Math.PI/180;\nconst rnd=exa.random(7);\nlet phi=360, running=false, dragging=false, speed=120, fill=1, busy=false, lit=false;\n// ---------- big cutaway ----------\nconst A=exa.group({});\nexa.circle({in:A,x:cx,y:cy,r:66,fill:\"surface\",stroke:\"grey\",width:5});\nexa.rect({in:A,x:143,y:52,w:114,h:64,r:6,fill:\"grey\"});\nexa.rect({in:A,x:155,y:HEAD,w:90,h:146,fill:\"surface\"});\nexa.rect({in:A,x:143,y:HEAD,w:12,h:140,fill:\"grey\"});\nexa.rect({in:A,x:245,y:HEAD,w:12,h:140,fill:\"grey\"});\nconst inP=[[40,80],[150,80],[178,112]], exP=[[222,112],[250,80],[345,80]];\nexa.path({in:A,points:inP,stroke:\"panel\",width:22});\nexa.path({in:A,points:exP,stroke:\"panel\",width:22});\nconst plate=exa.line({in:A,x1:95,y1:70,x2:95,y2:90,stroke:\"ink\",width:4});\nconst flame=exa.glow({in:A,x:cx,y:130,r:50,fill:\"orange\"});\nconst dots=[];\nfor(let i=0;i<N;i++) {__tick();dots.push({c:exa.circle({in:A,x:0,y:0,r:3.5,fill:\"cold\"}),u:rnd(),v:rnd(),e:130*(i+0.5)/N,w:rnd()*6});}\nfunction valve(x){return {x,s:exa.line({in:A,x1:x,y1:38,x2:x,y2:112,stroke:\"ink\",width:3}),h:exa.rect({in:A,x:x-14,y:111,w:28,h:5,r:2,fill:\"ink\"})};}\nconst vi=valve(178), ve=valve(222);\nexa.rect({in:A,x:195,y:34,w:10,h:36,r:2,fill:\"surface\",stroke:\"axis\",width:1});\nexa.rect({in:A,x:197,y:70,w:6,h:46,fill:\"gold\"});\nconst spark=exa.glow({in:A,x:cx,y:119,r:20,fill:\"yellow\"});\nconst web=exa.path({in:A,points:[[0,0],[1,1]],stroke:\"brown\",width:24});\nconst rod=exa.line({in:A,x1:0,y1:0,x2:1,y2:1,stroke:\"copper\",width:12});\nconst piston=exa.rect({in:A,x:156,y:0,w:88,h:44,r:4,fill:\"silver\",stroke:\"grey\",width:1.5});\nconst ring1=exa.line({in:A,x1:157,y1:0,x2:243,y2:0,stroke:\"grey\",width:2});\nconst pin=exa.circle({in:A,x:cx,y:0,r:6,fill:\"ink\"});\nconst cpin=exa.circle({in:A,x:0,y:0,r:8,fill:\"ink\"});\nexa.circle({in:A,x:cx,y:cy,r:9,fill:\"ink\"});\nconst push=exa.arrow({in:A,x1:cx,y1:0,x2:cx,y2:20,tone:\"accent\"});\nexa.text(\"Air + fuel\",{in:A,x:40,y:56,size:13});\nexa.text(\"Exhaust\",{in:A,x:290,y:56,size:13});\n// part names, step 1\nconst nm=exa.group({});\nexa.text(\"Spark plug\",{in:nm,x:cx,y:20,size:13,align:\"center\"});\nconst nP=exa.text(\"Piston\",{in:nm,x:290,y:0,size:13}), nR=exa.text(\"Rod\",{in:nm,x:290,y:0,size:13});\nconst lP=exa.line({in:nm,x1:240,y1:0,x2:284,y2:0,stroke:\"axis\"}), lR=exa.line({in:nm,x1:210,y1:0,x2:284,y2:0,stroke:\"axis\"});\nexa.text(\"Crankshaft\",{in:nm,x:290,y:340,size:13});\nexa.line({in:nm,x1:212,y1:304,x2:284,y2:338,stroke:\"axis\"});\n// stroke list, step 2\nconst S=exa.group({});\nconst names=[\"Intake\",\"Compression\",\"Power\",\"Exhaust\"];\nconst rows=names.map((n,i)=>({b:exa.rect({in:S,x:330,y:140+i*52,w:150,h:42,r:8,fill:\"surface\",stroke:\"axis\",width:1}),t:exa.text((i+1)+\". \"+n,{in:S,x:344,y:161+i*52,size:15,bold:true})}));\nconst along=(P,k)=>{const a=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]),b=Math.hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]);let d=k*(a+b);return d<a?[exa.lerp(P[0][0],P[1][0],d/a),exa.lerp(P[0][1],P[1][1],d/a)]:[exa.lerp(P[1][0],P[2][0],(d-a)/b),exa.lerp(P[1][1],P[2][1],(d-a)/b)];};\nfunction drawBig(t){\n  const p=phi, th=p*rad, sx=cx+R*Math.sin(th), sy=cy-R*Math.cos(th);\n  const py=cy-(R*Math.cos(th)+Math.sqrt(L*L-R*R*Math.sin(th)**2)), top=py-22;\n  piston.set({y:top}); ring1.set({y1:top+8,y2:top+8}); pin.set({y:py}); cpin.set({x:sx,y:sy});\n  rod.set({x1:cx,y1:py,x2:sx,y2:sy});\n  web.set({points:[[cx-(sx-cx)*0.8,cy-(sy-cy)*0.8],[sx,sy]]});\n  nP.set({y:py});lP.set({y1:py,y2:py});const my=(py+sy)/2;nR.set({y:my});lR.set({x1:(cx+sx)/2+6,y1:my,y2:my});\n  const li=p<180?9*Math.sin(p*rad):0, le=p>=540?9*Math.sin((p-540)*rad):0;\n  [[vi,li],[ve,le]].forEach(([v,l])=>{v.s.set({y1:38+l,y2:112+l});v.h.set({y:111+l});});\n  const burn=lit||p>360.5, pow=burn&&p>=360&&p<540, gap=top-HEAD;\n  const press=pow?Math.pow(10/gap,1.3)*fill:0;\n  flame.show(pow); if(pow) flame.set({y:HEAD+gap/2,r:30+gap*0.5,opacity:exa.clamp((0.25+0.75*(540-p)/180)*(0.35+0.65*fill),0,1)});\n  spark.show(burn&&p>=360&&p<385);\n  push.show(pow&&p<530); if(pow) push.set({y1:top+2,y2:top+2+16+46*Math.pow(press,0.4)*(0.4+0.6*fill)});\n  const count=Math.round(N*fill);\n  dots.forEach((d,i)=>{\n    if((i*7)%N>=count){d.c.show(false);return;}\n    let x=exa.lerp(162,238,d.u)+Math.sin(t*5+d.w)*2, y=exa.lerp(HEAD+5,Math.max(HEAD+5,top-5),d.v), vis=true;\n    if(p<180){const k=(p-d.e)/50; if(k<0)vis=false; else if(k<1)[x,y]=along(inP,k);}\n    if(p>=540){const k=(p-540-d.e)/50; if(k>=1)vis=false; else if(k>0)[x,y]=along(exP,k);}\n    d.c.show(vis); d.c.set({x,y,fill:p<360||!burn?\"cold\":p<540?\"hot\":\"muted\"});\n  });\n  const s=Math.min(3,Math.floor(p/180));\n  rows.forEach((r,i)=>r.b.set({fill:i===s?\"accentSoft\":\"surface\",stroke:i===s?\"accent\":\"axis\"}));\n  return s;\n}\n// ---------- four cylinders ----------\nconst B=exa.group({}), xs=[60,155,250,345], off=[0,540,180,360], SY=205;\nlet n=1, om=240, hist=[];\nexa.line({in:B,x1:30,y1:SY,x2:470,y2:SY,stroke:\"brown\",width:8});\nconst cyl=xs.map((x,i)=>{\n  const o={x};\n  exa.text(String(i+1),{in:B,x:x+32,y:62,size:14,bold:true,align:\"center\"});\n  exa.rect({in:B,x:x-6,y:76,w:76,h:20,r:4,fill:\"grey\"});\n  exa.rect({in:B,x:x-6,y:96,w:6,h:88,fill:\"grey\"}); exa.rect({in:B,x:x+64,y:96,w:6,h:88,fill:\"grey\"});\n  o.g=exa.rect({in:B,x,y:96,w:64,h:20,fill:\"cold\"});\n  o.r=exa.line({in:B,x1:x+32,y1:0,x2:x+32,y2:1,stroke:\"copper\",width:8});\n  o.p=exa.rect({in:B,x:x+1,y:0,w:62,h:24,r:3,fill:\"silver\",stroke:\"grey\",width:1});\n  o.w=exa.path({in:B,points:[[x+18,SY],[x+18,SY-20],[x+46,SY-20],[x+46,SY]],stroke:\"brown\",width:8});\n  return o;});\nexa.rect({in:B,x:440,y:152,w:22,h:106,r:4,fill:\"grey\"});\nconst ridges=[...Array(12)].map(()=>exa.line({in:B,x1:441,y1:0,x2:461,y2:0,stroke:\"ink\",width:2}));\nexa.text(\"Flywheel\",{in:B,x:451,y:138,size:13,align:\"center\"});\nexa.text(\"Crankshaft speed\",{in:B,x:30,y:278,size:13});\nexa.line({in:B,x1:30,y1:385,x2:470,y2:385,stroke:\"axis\"});\nconst trace=exa.path({in:B,points:[[30,340],[31,340]],stroke:\"accent\",width:2.5});\nconst cylPhase=(i,p)=>((p-off[i])%720+720)%720;\nfunction torque(p,k){let T=0;for(let i=0;i<k;i++){__tick();const f=cylPhase(i,p);if(f>=360&&f<540)T+=Math.sin((f-360)*rad);else if(f>=180&&f<360)T-=0.25*Math.sin((f-180)*rad);}return T*4/k;}\nfunction stepSpeed(o,p,k,dt){return Math.max(40,o+(75*torque(p,k)-0.15*o)*dt);}\nfunction drawFour(){\n  cyl.forEach((o,i)=>{\n    const f=cylPhase(i,phi), c=24*Math.cos(f*rad), py=SY-c-62, top=py-12;\n    o.p.set({y:top}); o.r.set({y1:py,y2:SY-c}); o.w.set({points:[[o.x+18,SY],[o.x+18,SY-c],[o.x+46,SY-c],[o.x+46,SY]]});\n    o.g.set({h:Math.max(1,top-96),fill:i>=n?\"surface\":f<360?\"cold\":f<540?\"hot\":\"muted\"});\n  });\n  ridges.forEach((r,i)=>{const a=(phi+i*30)*rad,y=SY-50*Math.cos(a);r.show(Math.sin(a)>0);r.set({y1:y,y2:y});});\n  if(hist.length>1) trace.set({points:hist.map((h,i)=>[30+i*440/299,385-h*0.24])});\n}\n// ---------- controls ----------\nconst bS=exa.button(\"Light the spark\",async()=>{\n  if(busy)return;\n  if(lit){lit=false;phi=360;bS.label(\"Light the spark\");exa.status(\"\");return;}\n  busy=true;lit=true;bS.enable(false);\n  await exa.tween(2.4,k=>{if(exa.v.stage===1)phi=360+179.5*k;});\n  busy=false;bS.enable(true);bS.label(\"Set it up again\");\n  if(exa.v.stage===1)exa.status(\"One burn gave the crankshaft half a turn\");\n},{primary:true});\nconst bR=exa.button(\"Pause\",()=>{running=!running;bR.label(running?\"Pause\":\"Run\");},{primary:true});\nconst bC=exa.button(\"Fire all 4\",()=>{n=n===1?4:1;bC.label(n===1?\"Fire all 4\":\"Fire only 1\");say3();},{primary:true});\nfunction say3(){exa.status(n===1?\"Only cylinder 1 is burning fuel\":\"All four take turns: 1, 3, 4, 2\");}\nconst grab=exa.circle({in:A,x:cx,y:cy,r:66,fill:\"surface\",opacity:0.01});\nlet last=null;\ngrab.drag((x,y)=>{\n  if(exa.v.stage!==2)return;\n  const a=Math.atan2(x-cx,cy-y)/rad;\n  if(last!==null){let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;phi=((phi+d)%720+720)%720;}\n  last=a;dragging=true;\n},()=>{last=null;dragging=false;});\nexa.on(\"stage\",s=>{\n  A.show(s!==3);B.show(s===3);nm.show(s===1);S.show(s===2);plate.show(s===4);\n  bS.show(s===1);bR.show(s===2);bC.show(s===3);\n  exa.status(\"\");fill=1;lit=s!==1;\n  if(s===1){phi=360;bS.label(\"Light the spark\");}\n  if(s===2){phi=0;running=true;bR.label(\"Pause\");}\n  if(s===3){n=1;om=240;hist=[];phi=0;bC.label(\"Fire all 4\");say3();}\n  if(s===4){phi=0;speed=120;}\n});\nlet acc=0;\nexa.loop((dt,t)=>{\n  dt=Math.min(dt,0.05);const s=exa.v.stage;\n  if(s===2&&running&&!dragging)phi=(phi+120*dt)%720;\n  if(s===3){om=stepSpeed(om,phi,n,dt);phi=(phi+om*dt)%720;acc+=dt;while(acc>=0.03){__tick();acc-=0.03;hist.push(om);if(hist.length>300)hist.shift();}drawFour();return;}\n  if(s===4){\n    const g=exa.v.gas/100;\n    plate.set({x1:95-10*Math.sin(g*1.45),x2:95+10*Math.sin(g*1.45),y1:80-10*Math.cos(g*1.45),y2:80+10*Math.cos(g*1.45)});\n    if(phi<20||phi>700)fill=0.2+0.8*g;\n    speed+=(560*fill-speed)*0.8*dt;\n    phi=(phi+speed*dt)%720;\n  }\n  drawBig(t);\n});\nexa.probe(\"speed swing with 1 vs 4 firing\",()=>{const r={};[1,4].forEach(k=>{let o=240,p=0,lo=1e9,hi=0;for(let i=0;i<6000;i++){__tick();o=stepSpeed(o,p,k,0.01);p=(p+o*0.01)%720;if(i>4000){lo=Math.min(lo,o);hi=Math.max(hi,o);}}r[\"lo\"+k]=Math.round(lo);r[\"hi\"+k]=Math.round(hi);});return r;});",
+                    "params": {
+                      "stage": {
+                        "=": "stage"
+                      },
+                      "gas": {
+                        "=": "gas"
+                      }
+                    },
+                    "ranges": {
+                      "stage": {
+                        "min": 1,
+                        "max": 4,
+                        "step": 1
+                      },
+                      "gas": {
+                        "min": 0,
+                        "max": 100
+                      }
+                    }
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "s2",
+        "title": "Four strokes, one push",
+        "chapter": "c1",
+        "content": {
+          "text": "To burn again, the cylinder must empty and refill. The full cycle takes four piston trips, or **strokes**. Pause, then drag around the crankshaft to turn it by hand. The arrow shows when burning gas pushes.",
+          "task": {
+            "type": "choice",
+            "prompt": "With one cylinder, what carries the piston through the other three strokes?",
+            "options": [
+              {
+                "label": "The crankshaft's momentum",
+                "correct": true,
+                "feedback": "Yes. The heavy spinning parts store energy from the power stroke and spend it on the other three."
+              },
+              {
+                "label": "Smaller sparks",
+                "correct": false,
+                "feedback": "There is one burn per cycle. Watch for the arrow: it shows up in only one of the four strokes."
+              },
+              {
+                "label": "The valves",
+                "correct": false,
+                "feedback": "Valves only open and close the ports. They let gas in and out but don't drive the piston."
+              }
+            ]
+          },
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "set",
+              "values": {
+                "stage": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s3",
+        "title": "Why one cylinder isn't enough",
+        "chapter": "c1",
+        "content": {
+          "text": "Side view: four pistons, one crankshaft. With only cylinder 1 burning (red), the speed lurches. Press **Fire all 4**: the same total push, now shared in turns. The heavy flywheel smooths the rest.",
+          "task": {
+            "type": "choice",
+            "prompt": "A full cycle takes two crankshaft turns. With all 4 firing, how often is there a burn?",
+            "options": [
+              {
+                "label": "Every half turn",
+                "correct": true,
+                "feedback": "Right. Four burns spread over two turns: one starts as another ends."
+              },
+              {
+                "label": "Every full turn",
+                "correct": false,
+                "feedback": "That would be only two burns in two turns. All four cylinders fire in that time."
+              },
+              {
+                "label": "All at once",
+                "correct": false,
+                "feedback": "That would lurch like one big cylinder. Watch the red move between cylinders."
+              }
+            ]
+          },
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "set",
+              "values": {
+                "stage": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s4",
+        "title": "What the gas pedal does",
+        "chapter": "c1",
+        "content": {
+          "text": "The pedal opens a flap in the intake pipe, the **throttle**. Slide it up: more air gets in, and the engine's computer adds fuel to match. More mix means a harder push. (Shown in slow motion.)",
+          "task": {
+            "type": "choice",
+            "prompt": "The air filter is badly clogged and you floor the pedal. What happens?",
+            "options": [
+              {
+                "label": "Weaker push than normal",
+                "correct": true,
+                "feedback": "Yes. Less air gets in, so less fuel can burn."
+              },
+              {
+                "label": "Full power as usual",
+                "correct": false,
+                "feedback": "The flap is open, but air can't get through the filter to fill the cylinder."
+              },
+              {
+                "label": "Extra power",
+                "correct": false,
+                "feedback": "The burn needs air. Less air means a smaller burn."
+              }
+            ]
+          },
+          "notes": [],
+          "controls": [
+            "gas"
+          ],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "set",
+              "values": {
+                "stage": 4
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

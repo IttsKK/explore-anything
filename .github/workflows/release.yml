@@ -1,0 +1,76 @@
+# Push a tag like v0.1.0 (docs/releasing.md). The Mac app is signed, notarized and attached to a
+# draft release, the release goes public, then npm, whose package downloads the app from it.
+# If anything fails, nothing after it happens.
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/release-check.mjs --tag "$GITHUB_REF_NAME"
+      - run: pnpm check && pnpm test
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Explore Anything $GITHUB_REF_NAME" --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
+
+  mac:
+    needs: check
+    runs-on: macos-latest
+    permissions: { contents: write }
+    strategy: { matrix: { include: [{ target: aarch64-apple-darwin, arch: arm64 }, { target: x86_64-apple-darwin, arch: x64 }] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with: { targets: "${{ matrix.target }}" }
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with: { workspaces: app/src-tauri, key: "${{ matrix.target }}" }
+      - run: pnpm install --frozen-lockfile
+      - name: Notary key
+        run: printf %s "$KEY" > "$RUNNER_TEMP/notary.p8"
+        env: { KEY: "${{ secrets.APPLE_API_KEY_P8 }}" }
+      - run: pnpm --filter @explore/app tauri build --bundles app --target ${{ matrix.target }}
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_PATH: ${{ runner.temp }}/notary.p8
+      - name: Check it opens on a Mac that has never seen it, then attach it
+        run: |
+          app="app/src-tauri/target/${{ matrix.target }}/release/bundle/macos/Explore Anything.app"
+          codesign --verify --deep --strict "$app"
+          spctl --assess --type execute --verbose "$app"
+          ditto -c -k --keepParent "$app" "Explore-Anything-macos-${{ matrix.arch }}.zip"
+          gh release upload "$GITHUB_REF_NAME" "Explore-Anything-macos-${{ matrix.arch }}.zip" --clobber
+        env: { GH_TOKEN: "${{ github.token }}" }
+
+  publish:
+    needs: mac
+    runs-on: ubuntu-latest
+    permissions: { contents: write, id-token: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm, registry-url: "https://registry.npmjs.org" }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter explore-anything... build
+      - run: node scripts/install-check.mjs
+      # The release is public before npm: a person who installs in between must find the app.
+      - run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+        env: { GH_TOKEN: "${{ github.token }}" }
+      # Signs in as this workflow (npm trusted publishing): no token to leak.
+      - run: npm publish
+        working-directory: installer

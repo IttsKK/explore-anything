@@ -1,0 +1,710 @@
+{
+  "title": "How a fridge keeps food cold",
+  "plan": [
+    "A loop that carries heat",
+    "Where the heat goes"
+  ],
+  "steps": [
+    {
+      "text": "A fridge pumps a fluid, the **refrigerant**, round a loop. In the icy evaporator it soaks up your food's heat. Clue: heat only flows warmer to colder.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Where does the heat leave?",
+        "options": [
+          {
+            "label": "At the compressor",
+            "feedback": "Here's heat leaving at the compressor. Squeezing makes the gas hot, but it carries the heat on to the condenser coils.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "t": 4
+                }
+              },
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "fridge",
+                    "state": {
+                      "edges": [
+                        {
+                          "from": "comp",
+                          "to": "cond"
+                        },
+                        {
+                          "from": "cond",
+                          "to": "valve"
+                        },
+                        {
+                          "from": "valve",
+                          "to": "evap"
+                        },
+                        {
+                          "from": "evap",
+                          "to": "comp"
+                        },
+                        {
+                          "from": "food",
+                          "to": "evap"
+                        },
+                        {
+                          "from": "comp",
+                          "to": "kitchen"
+                        }
+                      ],
+                      "tokens": [
+                        {
+                          "id": "fluid",
+                          "route": [
+                            "comp",
+                            "cond",
+                            "valve",
+                            "evap",
+                            "comp"
+                          ],
+                          "at": {
+                            "=": "t"
+                          },
+                          "shape": "dot",
+                          "count": 6,
+                          "repeat": true,
+                          "labels": [
+                            "hot gas",
+                            "warm liquid",
+                            "icy spray",
+                            "cold gas"
+                          ]
+                        },
+                        {
+                          "id": "heatIn",
+                          "route": [
+                            "food",
+                            "evap"
+                          ],
+                          "at": {
+                            "=": "t"
+                          },
+                          "shape": "dot",
+                          "tone": "warn",
+                          "count": 3,
+                          "gap": 0.34,
+                          "repeat": true,
+                          "label": "heat"
+                        },
+                        {
+                          "id": "heatOut",
+                          "route": [
+                            "comp",
+                            "kitchen"
+                          ],
+                          "at": {
+                            "=": "t"
+                          },
+                          "shape": "dot",
+                          "tone": "warn",
+                          "count": 3,
+                          "gap": 0.34,
+                          "repeat": true,
+                          "label": "heat"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "At the condenser",
+            "correct": true,
+            "feedback": "At 45°C the condenser is hotter than the 22°C kitchen, so heat flows out. That's why a fridge's back is warm."
+          },
+          {
+            "label": "At the expansion valve",
+            "feedback": "The valve is -25°C, colder than the 22°C kitchen, so no heat flows out. It makes the fluid icy for the next lap.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "t": 4
+                }
+              },
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "fridge",
+                    "state": {
+                      "edges": [
+                        {
+                          "from": "comp",
+                          "to": "cond"
+                        },
+                        {
+                          "from": "cond",
+                          "to": "valve"
+                        },
+                        {
+                          "from": "valve",
+                          "to": "evap"
+                        },
+                        {
+                          "from": "evap",
+                          "to": "comp"
+                        },
+                        {
+                          "from": "food",
+                          "to": "evap"
+                        },
+                        {
+                          "from": "valve",
+                          "to": "kitchen"
+                        }
+                      ],
+                      "tokens": [
+                        {
+                          "id": "fluid",
+                          "route": [
+                            "comp",
+                            "cond",
+                            "valve",
+                            "evap",
+                            "comp"
+                          ],
+                          "at": {
+                            "=": "t"
+                          },
+                          "shape": "dot",
+                          "count": 6,
+                          "repeat": true,
+                          "labels": [
+                            "hot gas",
+                            "warm liquid",
+                            "icy spray",
+                            "cold gas"
+                          ]
+                        },
+                        {
+                          "id": "heatIn",
+                          "route": [
+                            "food",
+                            "evap"
+                          ],
+                          "at": {
+                            "=": "t"
+                          },
+                          "shape": "dot",
+                          "tone": "warn",
+                          "count": 3,
+                          "gap": 0.34,
+                          "repeat": true,
+                          "label": "heat"
+                        },
+                        {
+                          "id": "heatOut",
+                          "route": [
+                            "valve",
+                            "kitchen"
+                          ],
+                          "at": {
+                            "=": "t"
+                          },
+                          "shape": "dot",
+                          "tone": "warn",
+                          "count": 3,
+                          "gap": 0.34,
+                          "repeat": true,
+                          "label": "heat"
+                        }
+                      ],
+                      "nodes": [
+                        {
+                          "id": "comp",
+                          "label": "Compressor",
+                          "sub": "squeezes the gas"
+                        },
+                        {
+                          "id": "cond",
+                          "label": "Condenser",
+                          "sub": "coils at the back",
+                          "value": 45,
+                          "format": "0°C"
+                        },
+                        {
+                          "id": "valve",
+                          "label": "Expansion valve",
+                          "shape": "diamond",
+                          "value": -25,
+                          "format": "0°C"
+                        },
+                        {
+                          "id": "evap",
+                          "label": "Evaporator",
+                          "sub": "inside the fridge",
+                          "value": -20,
+                          "format": "0°C"
+                        },
+                        {
+                          "id": "food",
+                          "label": "Your food",
+                          "shape": "pill",
+                          "tone": "muted",
+                          "value": {
+                            "=": "temp"
+                          },
+                          "format": "0°C"
+                        },
+                        {
+                          "id": "kitchen",
+                          "label": "Kitchen air",
+                          "shape": "pill",
+                          "tone": "muted",
+                          "value": 22,
+                          "format": "0°C"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "out": 1,
+              "t": 8
+            }
+          },
+          {
+            "do": "update",
+            "patches": [
+              {
+                "id": "fridge",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "comp",
+                      "label": "Compressor",
+                      "sub": "squeezes the gas"
+                    },
+                    {
+                      "id": "cond",
+                      "label": "Condenser",
+                      "sub": "coils at the back",
+                      "value": 45,
+                      "format": "0°C"
+                    },
+                    {
+                      "id": "valve",
+                      "label": "Expansion valve",
+                      "shape": "diamond"
+                    },
+                    {
+                      "id": "evap",
+                      "label": "Evaporator",
+                      "sub": "inside the fridge",
+                      "value": -20,
+                      "format": "0°C"
+                    },
+                    {
+                      "id": "food",
+                      "label": "Your food",
+                      "shape": "pill",
+                      "tone": "muted",
+                      "value": {
+                        "=": "temp"
+                      },
+                      "format": "0°C"
+                    },
+                    {
+                      "id": "kitchen",
+                      "label": "Kitchen air",
+                      "shape": "pill",
+                      "tone": "muted",
+                      "value": 22,
+                      "format": "0°C"
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "comp",
+                      "to": "cond"
+                    },
+                    {
+                      "from": "cond",
+                      "to": "valve"
+                    },
+                    {
+                      "from": "valve",
+                      "to": "evap"
+                    },
+                    {
+                      "from": "evap",
+                      "to": "comp"
+                    },
+                    {
+                      "from": "food",
+                      "to": "evap"
+                    },
+                    {
+                      "from": "cond",
+                      "to": "kitchen"
+                    }
+                  ],
+                  "tokens": [
+                    {
+                      "id": "fluid",
+                      "route": [
+                        "comp",
+                        "cond",
+                        "valve",
+                        "evap",
+                        "comp"
+                      ],
+                      "at": {
+                        "=": "t"
+                      },
+                      "shape": "dot",
+                      "count": 6,
+                      "repeat": true,
+                      "labels": [
+                        "hot gas",
+                        "warm liquid",
+                        "icy spray",
+                        "cold gas"
+                      ]
+                    },
+                    {
+                      "id": "heatIn",
+                      "route": [
+                        "food",
+                        "evap"
+                      ],
+                      "at": {
+                        "=": "t"
+                      },
+                      "shape": "dot",
+                      "tone": "warn",
+                      "count": 3,
+                      "gap": 0.34,
+                      "repeat": true,
+                      "label": "heat"
+                    },
+                    {
+                      "id": "heatOut",
+                      "route": [
+                        "cond",
+                        "kitchen"
+                      ],
+                      "at": {
+                        "=": "out ? t : -1"
+                      },
+                      "shape": "dot",
+                      "tone": "warn",
+                      "count": 3,
+                      "gap": 0.34,
+                      "repeat": true,
+                      "label": "heat"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 40,
+              "step": 0.01,
+              "label": "Running",
+              "format": "0",
+              "play": {
+                "seconds": 30
+              }
+            },
+            "out": {
+              "value": 0,
+              "min": 0,
+              "max": 1,
+              "label": "Heat out"
+            }
+          },
+          "formulas": {
+            "temp": {
+              "expr": "3 + 17 * exp(-t / 8)",
+              "format": "0°C"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "fridge",
+              "kind": "flow.chart",
+              "state": {
+                "layout": "ring",
+                "nodes": [
+                  {
+                    "id": "comp",
+                    "label": "Compressor",
+                    "sub": "squeezes the gas"
+                  },
+                  {
+                    "id": "cond",
+                    "label": "Condenser",
+                    "sub": "coils at the back",
+                    "value": 45,
+                    "format": "0°C"
+                  },
+                  {
+                    "id": "valve",
+                    "label": "Expansion valve",
+                    "shape": "diamond"
+                  },
+                  {
+                    "id": "evap",
+                    "label": "Evaporator",
+                    "sub": "inside the fridge",
+                    "value": -20,
+                    "format": "0°C"
+                  },
+                  {
+                    "id": "food",
+                    "label": "Your food",
+                    "shape": "pill",
+                    "tone": "muted",
+                    "value": {
+                      "=": "temp"
+                    },
+                    "format": "0°C"
+                  },
+                  {
+                    "id": "kitchen",
+                    "label": "Kitchen air",
+                    "shape": "pill",
+                    "tone": "muted",
+                    "value": 22,
+                    "format": "0°C"
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "comp",
+                    "to": "cond"
+                  },
+                  {
+                    "from": "cond",
+                    "to": "valve"
+                  },
+                  {
+                    "from": "valve",
+                    "to": "evap"
+                  },
+                  {
+                    "from": "evap",
+                    "to": "comp"
+                  },
+                  {
+                    "from": "food",
+                    "to": "evap"
+                  },
+                  {
+                    "from": "cond",
+                    "to": "kitchen"
+                  }
+                ],
+                "tokens": [
+                  {
+                    "id": "fluid",
+                    "route": [
+                      "comp",
+                      "cond",
+                      "valve",
+                      "evap",
+                      "comp"
+                    ],
+                    "at": {
+                      "=": "t"
+                    },
+                    "shape": "dot",
+                    "count": 6,
+                    "repeat": true,
+                    "labels": [
+                      "hot gas",
+                      "warm liquid",
+                      "icy spray",
+                      "cold gas"
+                    ]
+                  },
+                  {
+                    "id": "heatIn",
+                    "route": [
+                      "food",
+                      "evap"
+                    ],
+                    "at": {
+                      "=": "t"
+                    },
+                    "shape": "dot",
+                    "tone": "warn",
+                    "count": 3,
+                    "gap": 0.34,
+                    "repeat": true,
+                    "label": "heat"
+                  },
+                  {
+                    "id": "heatOut",
+                    "route": [
+                      "cond",
+                      "kitchen"
+                    ],
+                    "at": {
+                      "=": "out ? t : -1"
+                    },
+                    "shape": "dot",
+                    "tone": "warn",
+                    "count": 3,
+                    "gap": 0.34,
+                    "repeat": true,
+                    "label": "heat"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "do": "appear",
+          "target": "comp",
+          "for": 0.3
+        },
+        {
+          "do": "draw",
+          "target": "comp-cond",
+          "for": 0.4
+        },
+        {
+          "do": "appear",
+          "target": "cond",
+          "for": 0.3
+        },
+        {
+          "do": "draw",
+          "target": "cond-valve",
+          "for": 0.4
+        },
+        {
+          "do": "appear",
+          "target": "valve",
+          "for": 0.3
+        },
+        {
+          "do": "draw",
+          "target": "valve-evap",
+          "for": 0.4
+        },
+        {
+          "do": "appear",
+          "target": "evap",
+          "for": 0.3
+        },
+        {
+          "do": "draw",
+          "target": "evap-comp",
+          "for": 0.4
+        },
+        {
+          "do": "appear",
+          "target": "fluid",
+          "with": true
+        },
+        {
+          "do": "appear",
+          "target": "food",
+          "for": 0.3
+        },
+        {
+          "do": "appear",
+          "target": "kitchen",
+          "for": 0.3,
+          "with": true
+        },
+        {
+          "do": "draw",
+          "target": "food-evap",
+          "for": 0.4
+        },
+        {
+          "do": "draw",
+          "target": "cond-kitchen",
+          "for": 0.4,
+          "with": true
+        },
+        {
+          "do": "appear",
+          "target": "heatIn",
+          "with": true
+        }
+      ]
+    },
+    {
+      "text": "Heat goes in at the evaporator and out at the condenser. The compressor's work pushes it **uphill**, from the cold inside to the warmer kitchen.\n\nRun the fridge until your food is cold.",
+      "controls": [
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Your food",
+          "of": "temp",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Run the fridge until your food is below 5°C.",
+        "when": "temp < 5",
+        "feedback": "Cold inside, and the kitchen a little warmer: the heat didn't vanish, it was moved."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "t": 0,
+            "out": 1
+          }
+        }
+      ],
+      "beats": [
+        {
+          "do": "highlight",
+          "target": "evap"
+        },
+        {
+          "do": "highlight",
+          "target": "cond"
+        },
+        {
+          "do": "appear",
+          "target": "heatOut",
+          "with": true
+        }
+      ]
+    }
+  ]
+}

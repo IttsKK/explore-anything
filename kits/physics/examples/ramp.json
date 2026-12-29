@@ -1,0 +1,504 @@
+{
+  "title": "When does a box start to slide?",
+  "plan": [
+    "Tilt the ramp",
+    "Give it a shove",
+    "How fast at the bottom?",
+    "Box or ball?"
+  ],
+  "steps": [
+    {
+      "text": "A box rests on a wooden ramp. Its weight (W) pulls straight down; the ramp pushes back (N), and friction (f) grips it along the slope.\n\nDrag the ramp's high end to tilt it, and watch the friction arrow.",
+      "controls": [
+        "a"
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Tilt the ramp until the box just starts to slide.",
+        "when": {
+          "component": "ramp",
+          "property": "bodies.box.moved",
+          "op": "eq",
+          "value": 1
+        },
+        "feedback": "At {a} the pull down the slope is more than friction can hold, so the box slides. The dashed line shows where it goes; press play to watch."
+      },
+      "notes": [
+        {
+          "tag": "Holding",
+          "text": "Friction grows to match the pull down the slope, up to a limit: about half the push of the ramp, for wood."
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "a": {
+              "value": 15,
+              "min": 5,
+              "max": 45,
+              "step": 1,
+              "label": "Ramp angle",
+              "format": "0°"
+            },
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 3,
+              "step": 0.01,
+              "label": "Time",
+              "format": "0.00 s",
+              "play": {}
+            },
+            "slide": {
+              "value": 0.5,
+              "min": 0.1,
+              "max": 0.5,
+              "step": 0.05,
+              "label": "Sliding friction",
+              "format": "0.00"
+            },
+            "bottom": {
+              "value": 0,
+              "min": 0,
+              "max": 20,
+              "step": 0.01,
+              "label": "Speed at the bottom",
+              "format": "0.0 m/s"
+            },
+            "guess": {
+              "value": 1,
+              "min": 0,
+              "max": 8,
+              "step": 0.1,
+              "label": "Your guess",
+              "format": "0.0 m/s"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "ramp",
+              "kind": "physics.world",
+              "state": {
+                "time": {
+                  "=": "t"
+                },
+                "until": 3,
+                "surfaces": [
+                  {
+                    "id": "ramp",
+                    "from": [
+                      0,
+                      0
+                    ],
+                    "angle": {
+                      "=": "a"
+                    },
+                    "length": 3,
+                    "friction": 0.5,
+                    "sliding": {
+                      "=": "slide"
+                    },
+                    "label": "wood",
+                    "drag": "angle"
+                  }
+                ],
+                "bodies": [
+                  {
+                    "id": "box",
+                    "shape": "block",
+                    "size": 0.3,
+                    "mass": 1,
+                    "on": "ramp",
+                    "at": 2.4,
+                    "label": "box",
+                    "arrows": [
+                      "weight",
+                      "normal",
+                      "friction"
+                    ]
+                  }
+                ],
+                "view": {
+                  "x": [
+                    -0.6,
+                    3.4
+                  ],
+                  "y": [
+                    -0.2,
+                    2.6
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "ramp",
+              "property": "bodies.box.bottomSpeed"
+            },
+            "to": {
+              "value": "bottom"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "text": "Wood grips hardest before anything moves. Sliding, friction is weaker: 0.3 of the ramp's push, not 0.5. At 20° the box can't start alone, so shove it.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Shoved at 1 m/s, what does it do?",
+        "options": [
+          {
+            "label": "It slows down and stops",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "ramp",
+                    "state": {
+                      "ghost": {
+                        "label": "if it kept its grip",
+                        "path": "ahead",
+                        "surfaces": {
+                          "ramp": {
+                            "sliding": 0.5
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "feedback": "The dashed box stops about 0.4 m down: that's full grip (0.5). Sliding, it meets only 0.3, too weak to hold it on 20°."
+          },
+          {
+            "label": "Slides on, faster and faster",
+            "correct": true,
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "ramp",
+                    "state": {
+                      "ghost": {
+                        "label": "keeps going",
+                        "path": "ahead"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "feedback": "Speeding up all the way down (the graph): sliding friction is weaker than the slope's pull. The flat floor stops it."
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "t": 2.2
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "a": 20,
+            "t": 0,
+            "slide": 0.3
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "ramp",
+              "state": {
+                "bodies": [
+                  {
+                    "id": "box",
+                    "shape": "block",
+                    "size": 0.3,
+                    "mass": 1,
+                    "on": "ramp",
+                    "at": 2.4,
+                    "vx": {
+                      "=": "-cos(a*pi/180)"
+                    },
+                    "vy": {
+                      "=": "-sin(a*pi/180)"
+                    },
+                    "label": "box",
+                    "arrows": [
+                      "weight",
+                      "normal",
+                      "friction"
+                    ],
+                    "trail": "dots"
+                  }
+                ],
+                "graph": {
+                  "plot": [
+                    {
+                      "of": "box.speed",
+                      "label": "box speed"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Steeper is faster. Here the ramp is 35° and the box starts from rest, 2.4 m up the slope. The graph will show its speed as it goes.",
+      "controls": [
+        "guess"
+      ],
+      "task": {
+        "type": "estimate",
+        "prompt": "How fast will the box be going when it reaches the bottom of the ramp? Set your guess on the graph.",
+        "guess": "guess",
+        "answer": "bottom",
+        "within": 0.5,
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "t": 1.18
+            }
+          }
+        ],
+        "feedback": "**{bottom}** at the bottom. Without friction it would be going faster still: friction takes some of the energy on the way down."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "a": 35,
+            "t": 0,
+            "slide": 0.3
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "ramp",
+              "state": {
+                "bodies": [
+                  {
+                    "id": "box",
+                    "shape": "block",
+                    "size": 0.3,
+                    "mass": 1,
+                    "on": "ramp",
+                    "at": 2.4,
+                    "label": "box",
+                    "arrows": [
+                      "weight",
+                      "normal",
+                      "friction"
+                    ],
+                    "trail": "dots"
+                  }
+                ],
+                "ghost": null,
+                "graph": {
+                  "plot": [
+                    {
+                      "of": "box.speed",
+                      "label": "box speed"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "value": {
+                        "=": "guess"
+                      },
+                      "label": "your guess"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "A race down two ramps, both 30° and 8 m long: a box on ice, where nothing grips, and a ball on rubber, which grips it so it rolls.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "choice",
+        "prompt": "Which gets to the bottom first?",
+        "options": [
+          {
+            "label": "The rolling ball",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "t": 2.2
+                }
+              }
+            ],
+            "feedback": "Watch: the box gets down first. Some of the ball's energy goes into spinning, so less is left for speed. The box on ice puts all of it into speed."
+          },
+          {
+            "label": "The box on ice",
+            "correct": true,
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "t": 2.2
+                }
+              }
+            ],
+            "feedback": "Right. The ball's energy is shared between moving and spinning, so it gets down at about 85% of the box's speed."
+          },
+          {
+            "label": "They tie",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "t": 2.2
+                }
+              }
+            ],
+            "feedback": "Watch: the box pulls ahead and gets down first. The ball spends some of its energy spinning; the box on ice spends it all on speed."
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 2.2,
+              "step": 0.01,
+              "label": "Time",
+              "format": "0.00 s",
+              "play": {}
+            }
+          }
+        },
+        {
+          "do": "set",
+          "values": {
+            "a": 30,
+            "t": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "ramp",
+              "state": {
+                "until": 2.2,
+                "ghost": null,
+                "surfaces": [
+                  {
+                    "id": "ramp",
+                    "from": [
+                      0,
+                      0
+                    ],
+                    "angle": {
+                      "=": "a"
+                    },
+                    "length": 8,
+                    "friction": 0,
+                    "label": "ice"
+                  },
+                  {
+                    "id": "rubber",
+                    "from": [
+                      14.46,
+                      0
+                    ],
+                    "to": [
+                      7.53,
+                      4.0
+                    ],
+                    "friction": 0.9,
+                    "label": "rubber"
+                  }
+                ],
+                "bodies": [
+                  {
+                    "id": "box",
+                    "shape": "block",
+                    "size": 0.5,
+                    "mass": 1,
+                    "on": "ramp",
+                    "at": 7.7,
+                    "label": "box",
+                    "trail": "dots"
+                  },
+                  {
+                    "id": "ball",
+                    "shape": "ball",
+                    "size": 0.5,
+                    "mass": 1,
+                    "on": "rubber",
+                    "at": 7.7,
+                    "label": "ball",
+                    "tone": "ink",
+                    "trail": "dots"
+                  }
+                ],
+                "graph": {
+                  "plot": [
+                    {
+                      "of": "box.speed",
+                      "label": "box"
+                    },
+                    {
+                      "of": "ball.speed",
+                      "label": "ball"
+                    }
+                  ]
+                },
+                "view": {
+                  "x": [
+                    -2.6,
+                    16.66
+                  ],
+                  "y": [
+                    -0.4,
+                    4.8
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

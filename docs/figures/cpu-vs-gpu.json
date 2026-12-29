@@ -1,0 +1,390 @@
+{
+  "title": "CPU vs GPU",
+  "figures": true,
+  "plan": [
+    "A CPU",
+    "A GPU",
+    "The same job"
+  ],
+  "steps": [
+    {
+      "text": "A **CPU** has a few big, fast cores that each work through a task step by step, with much of the chip spent on cache and control.",
+      "changes": [
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "cpu",
+              "kind": "sketch.drawing",
+              "region": {
+                "col": 1,
+                "row": 1,
+                "cols": 2,
+                "rows": 3
+              },
+              "state": {
+                "frame": [
+                  100,
+                  75
+                ],
+                "shapes": [
+                  {
+                    "kind": "rect",
+                    "id": "die",
+                    "x": 2,
+                    "y": 2,
+                    "w": 96,
+                    "h": 71,
+                    "tone": "muted",
+                    "fill": "soft"
+                  },
+                  {
+                    "kind": "text",
+                    "x": 50,
+                    "y": 9,
+                    "text": "CPU",
+                    "size": "large"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "core00",
+                    "x": 7,
+                    "y": 16,
+                    "w": 19,
+                    "h": 17,
+                    "tone": "accent",
+                    "fill": "soft",
+                    "label": "Core"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "core01",
+                    "x": 29,
+                    "y": 16,
+                    "w": 19,
+                    "h": 17,
+                    "tone": "accent",
+                    "fill": "soft",
+                    "label": "Core"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "core02",
+                    "x": 51,
+                    "y": 16,
+                    "w": 19,
+                    "h": 17,
+                    "tone": "accent",
+                    "fill": "soft",
+                    "label": "Core"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "core03",
+                    "x": 73,
+                    "y": 16,
+                    "w": 19,
+                    "h": 17,
+                    "tone": "accent",
+                    "fill": "soft",
+                    "label": "Core"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "core10",
+                    "x": 7,
+                    "y": 36,
+                    "w": 19,
+                    "h": 17,
+                    "tone": "accent",
+                    "fill": "soft",
+                    "label": "Core"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "core11",
+                    "x": 29,
+                    "y": 36,
+                    "w": 19,
+                    "h": 17,
+                    "tone": "accent",
+                    "fill": "soft",
+                    "label": "Core"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "core12",
+                    "x": 51,
+                    "y": 36,
+                    "w": 19,
+                    "h": 17,
+                    "tone": "accent",
+                    "fill": "soft",
+                    "label": "Core"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "core13",
+                    "x": 73,
+                    "y": 36,
+                    "w": 19,
+                    "h": 17,
+                    "tone": "accent",
+                    "fill": "soft",
+                    "label": "Core"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "cache",
+                    "x": 7,
+                    "y": 57,
+                    "w": 85,
+                    "h": 11,
+                    "tone": "ink",
+                    "fill": "soft",
+                    "label": "Big cache and control"
+                  }
+                ],
+                "note": "Desktop CPUs have about 4 to 24 cores"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "A **GPU** spends its chip on hundreds of small, simpler cores that all run the same instruction on different data at once.",
+      "changes": [
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "cpu",
+              "state": {
+                "focus": []
+              }
+            }
+          ]
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "gpu",
+              "kind": "sketch.drawing",
+              "region": {
+                "col": 3,
+                "row": 1,
+                "cols": 2,
+                "rows": 3
+              },
+              "state": {
+                "frame": [
+                  100,
+                  75
+                ],
+                "shapes": [
+                  {
+                    "kind": "rect",
+                    "id": "die",
+                    "x": 2,
+                    "y": 2,
+                    "w": 96,
+                    "h": 71,
+                    "tone": "muted",
+                    "fill": "soft"
+                  },
+                  {
+                    "kind": "text",
+                    "x": 50,
+                    "y": 9,
+                    "text": "GPU",
+                    "size": "large"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "cores",
+                    "x": 6,
+                    "y": 16,
+                    "cell": 2.75,
+                    "rows": 13,
+                    "cols": 32,
+                    "tone": "accent",
+                    "checker": true
+                  },
+                  {
+                    "kind": "text",
+                    "x": 50,
+                    "y": 55.5,
+                    "text": "416 small cores",
+                    "size": "small",
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "cache",
+                    "x": 7,
+                    "y": 59,
+                    "w": 85,
+                    "h": 11,
+                    "tone": "ink",
+                    "fill": "soft",
+                    "label": "Small cache"
+                  }
+                ],
+                "note": "A real GPU has thousands of cores"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Shading 512 pixels: each GPU core is slower, but 416 work at once, so the GPU finishes long before the CPU's 8 cores. Press play.",
+      "controls": [
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "CPU done",
+          "of": "cpuDone",
+          "format": "0"
+        },
+        {
+          "label": "GPU done",
+          "of": "gpuDone",
+          "format": "0",
+          "tone": "accent"
+        }
+      ],
+      "notes": [
+        {
+          "when": "gpuDone < 512",
+          "text": "Each tick, a CPU core shades a pixel; a GPU core needs 4 ticks for one."
+        },
+        {
+          "when": "cpuDone < 512",
+          "tag": "GPU done",
+          "tone": "ok",
+          "text": "The GPU finished at tick 8. The CPU is still going."
+        },
+        {
+          "tag": "Both done",
+          "text": "The CPU took 64 ticks, 8 times as long. For one long step-by-step task, the CPU would win."
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 64,
+              "label": "Time",
+              "format": "0 ticks",
+              "play": {
+                "seconds": 6
+              }
+            }
+          },
+          "formulas": {
+            "cpuDone": "min(512, 8 * floor(t))",
+            "gpuDone": "min(512, 416 * floor(t / 4))"
+          }
+        },
+        {
+          "do": "remove",
+          "ids": [
+            "cpu",
+            "gpu"
+          ]
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "race",
+              "kind": "sketch.drawing",
+              "region": {
+                "col": 1,
+                "row": 1,
+                "cols": 4,
+                "rows": 3
+              },
+              "state": {
+                "frame": [
+                  200,
+                  68
+                ],
+                "shapes": [
+                  {
+                    "kind": "text",
+                    "x": 50,
+                    "y": 6,
+                    "text": "CPU: 8 fast cores",
+                    "size": "normal"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "cpuDoneGrid",
+                    "x": 6,
+                    "y": 13,
+                    "cell": 2.75,
+                    "rows": 16,
+                    "cols": 32,
+                    "shown": {
+                      "=": "cpuDone"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "x": 50,
+                    "y": 63,
+                    "text": "{} of 512 pixels",
+                    "value": {
+                      "=": "cpuDone"
+                    },
+                    "size": "small",
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "text",
+                    "x": 150,
+                    "y": 6,
+                    "text": "GPU: 416 slower cores",
+                    "size": "normal"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "gpuDoneGrid",
+                    "x": 106,
+                    "y": 13,
+                    "cell": 2.75,
+                    "rows": 16,
+                    "cols": 32,
+                    "shown": {
+                      "=": "gpuDone"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "x": 150,
+                    "y": 63,
+                    "text": "{} of 512 pixels",
+                    "value": {
+                      "=": "gpuDone"
+                    },
+                    "size": "small",
+                    "tone": "accent"
+                  }
+                ],
+                "note": "Simplified: real speed depends on the task"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

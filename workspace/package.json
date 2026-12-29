@@ -1,0 +1,32 @@
+{
+  "name": "@explore/workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Host-agnostic workspace renderer: runs in the Tauri window today, inline hosts later.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "svelte": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./serve": "./src/runtime/serve.ts"
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@explore/engine": "workspace:*",
+    "@explore/kit-core": "workspace:*",
+    "@explore/protocol": "workspace:*",
+    "gifenc": "1.0.3",
+    "mediabunny": "1.66.8",
+    "modern-screenshot": "4.7.0"
+  },
+  "peerDependencies": {
+    "svelte": "^5.61.0"
+  },
+  "devDependencies": {
+    "svelte": "5.61.0",
+    "svelte-check": "4.8.0"
+  }
+}

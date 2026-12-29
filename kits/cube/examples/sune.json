@@ -1,0 +1,72 @@
+{
+  "title": "The Sune: one of the most useful moves in cubing",
+  "plan": [
+    "What it moves",
+    "Now on your cube"
+  ],
+  "steps": [
+    {
+      "text": "Seven turns that twist **three corners** of the top and disturb nothing below it.\n\nStart from a solved cube and go one turn at a time. Watch the bottom two layers: they come apart, then come back together by the end.",
+      "changes": [
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "cube",
+              "kind": "cube.guide",
+              "state": {
+                "goal": "technique",
+                "from": "solved",
+                "start": "solved",
+                "name": "Sune",
+                "why": "Three corners turned, one left alone, and both lower layers back as they were.",
+                "parts": [
+                  {
+                    "title": "Take a pair out",
+                    "why": "The right side comes up, the top turns out of the way, and the right side goes back. One corner and its edge have moved to the top.",
+                    "moves": "R U R'"
+                  },
+                  {
+                    "title": "Swing it round",
+                    "why": "The top turns once more and the right side comes up to meet it: the pair is lined up again, but from the other side.",
+                    "moves": "U R"
+                  },
+                  {
+                    "title": "Put it back",
+                    "why": "A half turn on top, then the right side down. The pair goes home, and the top corners have each turned a little.",
+                    "moves": "U2 R'"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Your turn. Show it your cube, however scrambled it is, and it brings you to the spot where a Sune finishes the whole thing.\n\nThen do the seven turns yourself.",
+      "changes": [
+        {
+          "do": "remove",
+          "ids": [
+            "cube"
+          ]
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "mine",
+              "kind": "cube.guide",
+              "state": {
+                "goal": "technique",
+                "technique": "sune",
+                "start": "mine"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

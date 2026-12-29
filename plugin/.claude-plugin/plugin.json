@@ -1,0 +1,9 @@
+{
+  "name": "explore-anything",
+  "version": "0.1.0",
+  "description": "Ask how something works and Claude opens an interactive picture you can play with.",
+  "author": { "name": "IttsKK" },
+  "homepage": "https://ittskk.github.io/explore-anything",
+  "repository": "https://github.com/IttsKK/explore-anything",
+  "license": "MIT"
+}

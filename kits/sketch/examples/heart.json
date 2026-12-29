@@ -1,0 +1,683 @@
+{
+  "title": "How your heart pumps",
+  "plan": [
+    "Four rooms",
+    "Which way does it go?",
+    "One beat",
+    "Catch the valves"
+  ],
+  "steps": [
+    {
+      "text": "Your heart is two pumps side by side. Each has a small room on top, an **atrium**, to collect blood, and a bigger one below, a **ventricle**, to push it out.\n\nThe right side sends blood to your lungs; the left sends it round your body.",
+      "task": {
+        "type": "choice",
+        "prompt": "Which room pushes blood all the way round your body?",
+        "options": [
+          {
+            "label": "Left ventricle",
+            "correct": true,
+            "feedback": "Yes: the strongest room, with the thickest wall, because it pumps farthest."
+          },
+          {
+            "label": "Right ventricle",
+            "feedback": "That one only pumps to the lungs, next door. Follow the arrow labelled to body.",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "heart",
+                    "state": {
+                      "focus": [
+                        "rv"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "Left atrium",
+            "feedback": "The atria only push blood one room down. Look for the room the to body arrow leaves from.",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "heart",
+                    "state": {
+                      "focus": [
+                        "la"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "beat": {
+              "value": 0,
+              "min": 0,
+              "max": 1,
+              "step": 0.005,
+              "label": "Beat",
+              "format": "0.00",
+              "play": {
+                "seconds": 1.6,
+                "loop": true
+              }
+            },
+            "wrong": {
+              "value": 0,
+              "min": 0,
+              "max": 1,
+              "step": 1,
+              "label": "Wrong path"
+            },
+            "stay": {
+              "value": 0,
+              "min": 0,
+              "max": 1,
+              "step": 0.01,
+              "label": "Stays put"
+            }
+          },
+          "formulas": {
+            "sa": "beat < 0.3 ? sin(pi * beat / 0.3) : 0",
+            "sv": "beat > 0.36 and beat < 0.82 ? sin(pi * (beat - 0.36) / 0.46) : 0",
+            "shut": "min(1, max(0, (beat - 0.3) / 0.06)) * min(1, max(0, (0.9 - beat) / 0.06))",
+            "va": "(70 - 70 * shut) * pi / 180",
+            "vc": "cos(va)",
+            "vs": "sin(va)",
+            "rx0": "beat < 0.3 ? 30 + beat / 0.3 : beat < 0.4 ? 31 : beat < 0.55 ? 31 + 14.5 * (beat - 0.4) / 0.15 : beat < 0.8 ? 45.5 : 10 + 20 * (beat - 0.8) / 0.2",
+            "ry0": "beat < 0.3 ? 33 + 25 * beat / 0.3 : beat < 0.4 ? 58 : beat < 0.55 ? 58 - 16 * (beat - 0.4) / 0.15 : beat < 0.8 ? 42 - 36 * (beat - 0.55) / 0.25 : 10 + 23 * (beat - 0.8) / 0.2",
+            "ro0": "beat < 0.72 ? 1 : beat < 0.8 ? (0.8 - beat) / 0.08 : beat < 0.86 ? (beat - 0.8) / 0.06 : 1",
+            "rx": "rx0 + stay * (31 - rx0)",
+            "ry": "ry0 + stay * (58 - ry0)",
+            "ro": "ro0 + stay * (1 - ro0)"
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "heart",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  100,
+                  90
+                ],
+                "shapes": [
+                  {
+                    "kind": "line",
+                    "id": "septum",
+                    "from": [
+                      50,
+                      8
+                    ],
+                    "to": [
+                      50,
+                      86
+                    ],
+                    "tone": "muted",
+                    "weight": "fine",
+                    "line": "dashed"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "fromBody",
+                    "from": [
+                      4,
+                      4
+                    ],
+                    "to": [
+                      17,
+                      17
+                    ],
+                    "bend": 0.25,
+                    "label": "from body",
+                    "hue": "blue"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "toLungs",
+                    "from": [
+                      45.5,
+                      36
+                    ],
+                    "to": [
+                      45.5,
+                      3
+                    ],
+                    "label": "to lungs",
+                    "hue": "blue"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "fromLungs",
+                    "from": [
+                      96,
+                      4
+                    ],
+                    "to": [
+                      83,
+                      17
+                    ],
+                    "bend": -0.25,
+                    "label": "from lungs",
+                    "hue": "red"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "toBody",
+                    "from": [
+                      54.5,
+                      36
+                    ],
+                    "to": [
+                      54.5,
+                      3
+                    ],
+                    "label": "to body",
+                    "hue": "red"
+                  },
+                  {
+                    "kind": "group",
+                    "id": "ra",
+                    "x": 30,
+                    "y": 26,
+                    "scale": {
+                      "=": "1 - 0.14 * sa"
+                    },
+                    "children": [
+                      {
+                        "kind": "path",
+                        "id": "raWall",
+                        "points": [
+                          [
+                            -14,
+                            -2
+                          ],
+                          [
+                            -9,
+                            -11
+                          ],
+                          [
+                            2,
+                            -13
+                          ],
+                          [
+                            12,
+                            -8
+                          ],
+                          [
+                            14,
+                            3
+                          ],
+                          [
+                            8,
+                            10
+                          ],
+                          [
+                            -4,
+                            11
+                          ],
+                          [
+                            -12,
+                            7
+                          ]
+                        ],
+                        "closed": true,
+                        "smooth": true,
+                        "label": "Right atrium"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "group",
+                    "id": "la",
+                    "x": 70,
+                    "y": 26,
+                    "scale": {
+                      "=": "1 - 0.14 * sa"
+                    },
+                    "children": [
+                      {
+                        "kind": "path",
+                        "id": "laWall",
+                        "points": [
+                          [
+                            14,
+                            -2
+                          ],
+                          [
+                            9,
+                            -11
+                          ],
+                          [
+                            -2,
+                            -13
+                          ],
+                          [
+                            -12,
+                            -8
+                          ],
+                          [
+                            -14,
+                            3
+                          ],
+                          [
+                            -8,
+                            10
+                          ],
+                          [
+                            4,
+                            11
+                          ],
+                          [
+                            12,
+                            7
+                          ]
+                        ],
+                        "closed": true,
+                        "smooth": true,
+                        "label": "Left atrium"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "group",
+                    "id": "rv",
+                    "x": 32,
+                    "y": 60,
+                    "scale": {
+                      "=": "1 - 0.14 * sv"
+                    },
+                    "children": [
+                      {
+                        "kind": "path",
+                        "id": "rvWall",
+                        "points": [
+                          [
+                            -15,
+                            -11
+                          ],
+                          [
+                            0,
+                            -13
+                          ],
+                          [
+                            13,
+                            -11
+                          ],
+                          [
+                            15,
+                            3
+                          ],
+                          [
+                            11,
+                            15
+                          ],
+                          [
+                            4,
+                            23
+                          ],
+                          [
+                            -6,
+                            16
+                          ],
+                          [
+                            -15,
+                            3
+                          ]
+                        ],
+                        "closed": true,
+                        "smooth": true,
+                        "label": "Right ventricle"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "group",
+                    "id": "lv",
+                    "x": 68,
+                    "y": 60,
+                    "scale": {
+                      "=": "1 - 0.14 * sv"
+                    },
+                    "children": [
+                      {
+                        "kind": "path",
+                        "id": "lvWall",
+                        "points": [
+                          [
+                            15,
+                            -11
+                          ],
+                          [
+                            0,
+                            -13
+                          ],
+                          [
+                            -13,
+                            -11
+                          ],
+                          [
+                            -15,
+                            3
+                          ],
+                          [
+                            -11,
+                            15
+                          ],
+                          [
+                            -4,
+                            23
+                          ],
+                          [
+                            6,
+                            16
+                          ],
+                          [
+                            15,
+                            3
+                          ]
+                        ],
+                        "closed": true,
+                        "smooth": true,
+                        "label": "Left ventricle"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "id": "tri1",
+                    "from": [
+                      21,
+                      42
+                    ],
+                    "to": [
+                      {
+                        "=": "21 + 1 * 9.5 * vc"
+                      },
+                      {
+                        "=": "42 + 9.5 * vs"
+                      }
+                    ],
+                    "weight": "bold",
+                    "tone": "ink"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "tri2",
+                    "from": [
+                      41,
+                      42
+                    ],
+                    "to": [
+                      {
+                        "=": "41 + -1 * 9.5 * vc"
+                      },
+                      {
+                        "=": "42 + 9.5 * vs"
+                      }
+                    ],
+                    "weight": "bold",
+                    "tone": "ink"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "mit1",
+                    "from": [
+                      59,
+                      42
+                    ],
+                    "to": [
+                      {
+                        "=": "59 + 1 * 9.5 * vc"
+                      },
+                      {
+                        "=": "42 + 9.5 * vs"
+                      }
+                    ],
+                    "weight": "bold",
+                    "tone": "ink"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "mit2",
+                    "from": [
+                      79,
+                      42
+                    ],
+                    "to": [
+                      {
+                        "=": "79 + -1 * 9.5 * vc"
+                      },
+                      {
+                        "=": "42 + 9.5 * vs"
+                      }
+                    ],
+                    "weight": "bold",
+                    "tone": "ink"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "back",
+                    "from": [
+                      31,
+                      54
+                    ],
+                    "to": [
+                      31,
+                      31
+                    ],
+                    "tone": "warn",
+                    "line": "dashed",
+                    "weight": "bold",
+                    "opacity": {
+                      "=": "wrong"
+                    }
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "bloodR",
+                    "x": {
+                      "=": "rx"
+                    },
+                    "y": {
+                      "=": "ry"
+                    },
+                    "r": 2.6,
+                    "fill": "solid",
+                    "line": "none",
+                    "tone": "accent",
+                    "opacity": {
+                      "=": "ro"
+                    }
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "bloodL",
+                    "x": {
+                      "=": "100 - rx"
+                    },
+                    "y": {
+                      "=": "ry"
+                    },
+                    "r": 2.6,
+                    "fill": "solid",
+                    "line": "none",
+                    "tone": "accent",
+                    "opacity": {
+                      "=": "ro"
+                    }
+                  }
+                ],
+                "focus": [],
+                "note": "Simplified: real chambers aren't this shape"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "The valves are flaps: blood opens them going down, but not coming back up.\n\nThe ventricles are full. Now they squeeze.",
+      "task": {
+        "type": "predict",
+        "prompt": "Where does the blood go?",
+        "options": [
+          {
+            "label": "Up and out, to lungs and body",
+            "correct": true,
+            "feedback": "Yes. The flaps slam shut under the pressure, so the only way out is up the big arteries."
+          },
+          {
+            "label": "Back up into the top rooms",
+            "feedback": "It tries to, but that push is what slams the flaps shut. Watch them close against it.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "wrong": 1,
+                  "beat": 0.42
+                }
+              }
+            ]
+          },
+          {
+            "label": "Nowhere: it stays put",
+            "feedback": "Here the walls squeeze and blood stays put, which can't happen: blood can't be squashed. With flaps shut, it goes up.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "stay": 1,
+                  "beat": 0.56
+                }
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "beat": 0.7,
+              "wrong": 0,
+              "stay": 0
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "beat": 0.34,
+            "wrong": 0,
+            "stay": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "heart",
+              "state": {
+                "focus": [
+                  "tri1",
+                  "tri2",
+                  "mit1",
+                  "mit2"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Press play. The top rooms squeeze first and push blood down through the open flaps. Then the bottom rooms squeeze: the flaps snap shut and the blood leaves for your lungs and body.\n\nDrag the beat to slow it down and watch each part in turn.",
+      "controls": [
+        "beat"
+      ],
+      "readouts": [
+        {
+          "label": "Through the beat",
+          "of": "beat",
+          "tone": "accent"
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "beat": 0,
+            "wrong": 0,
+            "stay": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "heart",
+              "state": {
+                "focus": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "That closing is the \"lub\" of your heartbeat: the flaps between the rooms slapping shut. The \"dub\" is the flaps in the arteries closing a moment later.",
+      "controls": [
+        "beat"
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Stop the beat just as the flaps between the rooms close.",
+        "when": "shut > 0.4 and shut < 1",
+        "snap": {
+          "beat": 0.33
+        },
+        "feedback": "There: the lower rooms start to squeeze and the flaps slap shut. That's the lub."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "beat": 0.05
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "heart",
+              "state": {
+                "focus": [
+                  "tri1",
+                  "tri2",
+                  "mit1",
+                  "mit2"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

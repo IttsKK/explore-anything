@@ -1,0 +1,31 @@
+{
+  "name": "@explore/kit-sketch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/manifest.ts",
+    "./ui": {
+      "svelte": "./src/ui.ts",
+      "default": "./src/ui.ts"
+    }
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@explore/kit-core": "workspace:*",
+    "@explore/protocol": "workspace:*",
+    "d3-shape": "^3.2.1",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "svelte": "^5.61.0"
+  },
+  "devDependencies": {
+    "@explore/engine": "workspace:*",
+    "@types/d3-shape": "^3.2.0",
+    "svelte": "5.61.0",
+    "svelte-check": "4.8.0"
+  }
+}

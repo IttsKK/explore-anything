@@ -1,0 +1,564 @@
+{
+  "title": "Where to put the subject",
+  "plan": [
+    "Dead centre",
+    "The thirds",
+    "A dramatic sky"
+  ],
+  "steps": [
+    {
+      "text": "Here's a photo: a person, some land and the sky. Everything sits dead in the middle: the person in the centre, the horizon cutting the frame in half.\n\nDrag the person around and notice how the picture feels as they move off centre.",
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "sx": {
+              "value": 75,
+              "min": 6,
+              "max": 144,
+              "step": 0.5,
+              "label": "Subject x"
+            },
+            "sy": {
+              "value": 50,
+              "min": 14,
+              "max": 78,
+              "step": 0.5,
+              "label": "Subject y"
+            },
+            "hy": {
+              "value": 50,
+              "min": 8,
+              "max": 92,
+              "step": 0.5,
+              "label": "Horizon"
+            }
+          },
+          "formulas": {
+            "onThird": "(abs(sx - 50) < 5 and abs(sy - 33.3) < 5) or (abs(sx - 50) < 5 and abs(sy - 66.7) < 5) or (abs(sx - 100) < 5 and abs(sy - 33.3) < 5) or (abs(sx - 100) < 5 and abs(sy - 66.7) < 5)"
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "photo",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  150,
+                  100
+                ],
+                "shapes": [
+                  {
+                    "kind": "rect",
+                    "id": "sky",
+                    "x": 0,
+                    "y": 0,
+                    "w": 150,
+                    "h": {
+                      "=": "hy"
+                    },
+                    "corners": "square",
+                    "tone": "accent",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "land",
+                    "x": 0,
+                    "y": {
+                      "=": "hy"
+                    },
+                    "w": 150,
+                    "h": {
+                      "=": "100 - hy"
+                    },
+                    "corners": "square",
+                    "tone": "muted",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "horizonLine",
+                    "from": [
+                      0,
+                      {
+                        "=": "hy"
+                      }
+                    ],
+                    "to": [
+                      150,
+                      {
+                        "=": "hy"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "frame",
+                    "x": 0,
+                    "y": 0,
+                    "w": 150,
+                    "h": 100,
+                    "corners": "square",
+                    "fill": "none",
+                    "weight": "bold"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "skyWord",
+                    "x": 75,
+                    "y": {
+                      "=": "min(hy / 2, 26)"
+                    },
+                    "text": "Sky"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "horizonWord",
+                    "x": 146,
+                    "y": {
+                      "=": "hy - 6.5"
+                    },
+                    "text": "Horizon",
+                    "align": "end"
+                  },
+                  {
+                    "kind": "handle",
+                    "id": "horizon",
+                    "x": 143,
+                    "y": {
+                      "=": "hy"
+                    }
+                  },
+                  {
+                    "kind": "handle",
+                    "id": "subject",
+                    "x": {
+                      "=": "sx"
+                    },
+                    "y": {
+                      "=": "sy"
+                    },
+                    "children": [
+                      {
+                        "kind": "circle",
+                        "id": "head",
+                        "x": 0,
+                        "y": -11,
+                        "r": 3.6,
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "path",
+                        "id": "body",
+                        "points": [
+                          [
+                            -5.5,
+                            9
+                          ],
+                          [
+                            -4.5,
+                            -3
+                          ],
+                          [
+                            0,
+                            -6.5
+                          ],
+                          [
+                            4.5,
+                            -3
+                          ],
+                          [
+                            5.5,
+                            9
+                          ]
+                        ],
+                        "closed": true,
+                        "smooth": true,
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "text",
+                        "id": "subjectWord",
+                        "x": 0,
+                        "y": 16,
+                        "text": "Subject"
+                      }
+                    ]
+                  }
+                ],
+                "focus": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Split the frame into thirds, two lines each way. Photographers put the subject on one of the four crossings: off centre, the eye has somewhere to travel, and the empty side gives the subject room to look into.",
+      "task": {
+        "type": "goal",
+        "prompt": "Drag the person onto one of the four crossings.",
+        "when": "onThird == 1",
+        "feedback": "That's the rule of thirds. The person still holds the eye, but the picture has room to breathe."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "sx": 66,
+            "sy": 56,
+            "hy": 50
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "photo",
+              "state": {
+                "frame": [
+                  150,
+                  100
+                ],
+                "shapes": [
+                  {
+                    "kind": "rect",
+                    "id": "sky",
+                    "x": 0,
+                    "y": 0,
+                    "w": 150,
+                    "h": {
+                      "=": "hy"
+                    },
+                    "corners": "square",
+                    "tone": "accent",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "land",
+                    "x": 0,
+                    "y": {
+                      "=": "hy"
+                    },
+                    "w": 150,
+                    "h": {
+                      "=": "100 - hy"
+                    },
+                    "corners": "square",
+                    "tone": "muted",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "horizonLine",
+                    "from": [
+                      0,
+                      {
+                        "=": "hy"
+                      }
+                    ],
+                    "to": [
+                      150,
+                      {
+                        "=": "hy"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "frame",
+                    "x": 0,
+                    "y": 0,
+                    "w": 150,
+                    "h": 100,
+                    "corners": "square",
+                    "fill": "none",
+                    "weight": "bold"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "skyWord",
+                    "x": 75,
+                    "y": {
+                      "=": "min(hy / 2, 26)"
+                    },
+                    "text": "Sky"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "v0",
+                    "from": [
+                      50,
+                      0
+                    ],
+                    "to": [
+                      50,
+                      100
+                    ],
+                    "tone": "muted",
+                    "line": "dashed",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "v1",
+                    "from": [
+                      100,
+                      0
+                    ],
+                    "to": [
+                      100,
+                      100
+                    ],
+                    "tone": "muted",
+                    "line": "dashed",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "h0",
+                    "from": [
+                      0,
+                      33.3
+                    ],
+                    "to": [
+                      150,
+                      33.3
+                    ],
+                    "tone": "muted",
+                    "line": "dashed",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "h1",
+                    "from": [
+                      0,
+                      66.7
+                    ],
+                    "to": [
+                      150,
+                      66.7
+                    ],
+                    "tone": "muted",
+                    "line": "dashed",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "hit00",
+                    "x": 50,
+                    "y": 33.3,
+                    "r": 5,
+                    "fill": "none",
+                    "tone": "ok",
+                    "weight": "bold",
+                    "opacity": {
+                      "=": "abs(sx - 50) < 5 and abs(sy - 33.3) < 5"
+                    }
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "hit01",
+                    "x": 50,
+                    "y": 66.7,
+                    "r": 5,
+                    "fill": "none",
+                    "tone": "ok",
+                    "weight": "bold",
+                    "opacity": {
+                      "=": "abs(sx - 50) < 5 and abs(sy - 66.7) < 5"
+                    }
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "hit10",
+                    "x": 100,
+                    "y": 33.3,
+                    "r": 5,
+                    "fill": "none",
+                    "tone": "ok",
+                    "weight": "bold",
+                    "opacity": {
+                      "=": "abs(sx - 100) < 5 and abs(sy - 33.3) < 5"
+                    }
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "hit11",
+                    "x": 100,
+                    "y": 66.7,
+                    "r": 5,
+                    "fill": "none",
+                    "tone": "ok",
+                    "weight": "bold",
+                    "opacity": {
+                      "=": "abs(sx - 100) < 5 and abs(sy - 66.7) < 5"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "horizonWord",
+                    "x": 146,
+                    "y": {
+                      "=": "hy - 6.5"
+                    },
+                    "text": "Horizon",
+                    "align": "end"
+                  },
+                  {
+                    "kind": "handle",
+                    "id": "horizon",
+                    "x": 143,
+                    "y": {
+                      "=": "hy"
+                    }
+                  },
+                  {
+                    "kind": "handle",
+                    "id": "subject",
+                    "x": {
+                      "=": "sx"
+                    },
+                    "y": {
+                      "=": "sy"
+                    },
+                    "children": [
+                      {
+                        "kind": "circle",
+                        "id": "head",
+                        "x": 0,
+                        "y": -11,
+                        "r": 3.6,
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "path",
+                        "id": "body",
+                        "points": [
+                          [
+                            -5.5,
+                            9
+                          ],
+                          [
+                            -4.5,
+                            -3
+                          ],
+                          [
+                            0,
+                            -6.5
+                          ],
+                          [
+                            4.5,
+                            -3
+                          ],
+                          [
+                            5.5,
+                            9
+                          ]
+                        ],
+                        "closed": true,
+                        "smooth": true,
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "text",
+                        "id": "subjectWord",
+                        "x": 0,
+                        "y": 16,
+                        "text": "Subject"
+                      }
+                    ]
+                  }
+                ],
+                "focus": [
+                  "v0",
+                  "v1",
+                  "h0",
+                  "h1"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "The horizon follows the same rule: put it on a third, not the middle, and give two thirds to the better half.",
+      "task": {
+        "type": "predict",
+        "prompt": "There's a dramatic, stormy sky. Where should the horizon go?",
+        "options": [
+          {
+            "label": "On the lower third",
+            "correct": true,
+            "feedback": "Yes: give the frame to what's interesting. The sky gets two thirds, the land one."
+          },
+          {
+            "label": "In the middle, fair to both",
+            "feedback": "Half and half splits the picture in two, and neither half wins. Watch the horizon drop to the lower line.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "hy": 50
+                }
+              }
+            ]
+          },
+          {
+            "label": "Near the top, for more land",
+            "feedback": "That squeezes the stormy sky into a thin strip, the best part of the scene. Watch it drop to the lower line.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "hy": 18
+                }
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "hy": 66.7
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "sx": 50,
+            "sy": 56,
+            "hy": 42
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "photo",
+              "state": {
+                "focus": [
+                  "horizonLine"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

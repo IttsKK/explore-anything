@@ -1,0 +1,276 @@
+{
+  "title": "Where your $100 goes",
+  "plan": [
+    "Follow your $100",
+    "When people keep some",
+    "How far can it go?",
+    "What the total really means"
+  ],
+  "steps": [
+    {
+      "text": "You spend $100 at a café. It doesn't vanish: it is now the café owner's **income**, and they can spend it too. Suppose, for now, that everyone passes on all of it.\n\nPress **Next sale** to follow the blue $100. Each bar below is one sale. Watch the total in the middle while the amount moving stays the same.",
+      "task": {
+        "type": "goal",
+        "prompt": "Send the money all the way round, back to you.",
+        "when": "hops >= 6",
+        "feedback": "The same $100 paid for six sales and came back to you."
+      },
+      "readouts": [
+        {
+          "label": "Sales",
+          "of": "hops"
+        },
+        {
+          "label": "Still moving",
+          "of": "moving"
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "stage": {
+              "value": 1,
+              "min": 1,
+              "max": 4,
+              "step": 1,
+              "label": "Stage"
+            },
+            "keep": {
+              "value": 20,
+              "min": 10,
+              "max": 80,
+              "label": "Share each person keeps",
+              "format": "0'%'"
+            },
+            "total": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "$0"
+            },
+            "moving": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "$0"
+            },
+            "kept": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "$0"
+            },
+            "hops": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "0"
+            },
+            "limit": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "$0"
+            }
+          },
+          "formulas": {}
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "scene",
+              "kind": "scene.live",
+              "state": {
+                "code": "const names = ['You','Café','Baker','Farmer','Mechanic','Barber'];\nconst P = [[55,140],[152,50],[348,50],[445,140],[348,225],[152,225]];\nconst R = [[107,140],[200,50],[300,50],[393,140],[300,225],[200,225]];\nconst MAX = 24;\nlet pos = 0, hops = 0, moving = 100, total = 0, kept = [0,0,0,0,0,0], run = 0, busy = false;\nconst keptText = P.map(([x,y], i) => {\n  exa.person({x, y, size: 28, fill: i === 0 ? 'ink' : 'muted'});\n  const low = i > 3;\n  exa.text(names[i], {x, y: low ? y + 26 : y - 26, size: 13, bold: true, align: 'center'});\n  return exa.text('', {x, y: low ? y + 42 : y + 25, size: 12, tone: 'warn', align: 'center'});\n});\nexa.text('Total spent so far', {x: 250, y: 118, size: 13, tone: 'muted', align: 'center'});\nconst big = exa.text('$0', {x: 250, y: 146, size: 28, bold: true, align: 'center'});\nexa.text('Size of each sale', {x: 24, y: 292, size: 12, tone: 'muted'});\nexa.line({x1: 24, y1: 386, x2: 476, y2: 386, stroke: 'axis'});\nconst bars = [];\nfor (let i = 0; i < MAX; i++) {__tick();bars.push(exa.rect({x: 25 + i * 18.8, y: 385, w: 14, h: 1, r: 2, fill: 'muted', opacity: 0}));}\nlet token = exa.tag('$100', {x: R[0][0], y: R[0][1], tone: 'accent'});\nconst money = n => '$' + (n > 0 && n < 10 ? n.toFixed(2) : Math.round(n));\nconst share = () => exa.v.stage > 1 ? exa.v.keep / 100 : 0;\nfunction label() {\n  const p = R[pos];\n  token.remove();\n  token = exa.tag(money(moving), {x: p[0], y: p[1], tone: 'accent'});\n}\nfunction report() {\n  const k = share();\n  big.set({text: money(total)});\n  keptText.forEach((t, i) => t.set({text: kept[i] > 0 ? 'kept ' + money(kept[i]) : ''}));\n  exa.out({total, moving, kept: kept.reduce((a, b) => a + b, 0), hops, limit: k > 0 ? 100 / k : 0});\n}\nfunction buttons() {\n  next.enable(!busy && hops < MAX);\n  many.enable(!busy && hops < MAX);\n}\nfunction reset() {\n  run++; busy = false; pos = 0; hops = 0; moving = 100; total = 0; kept = [0,0,0,0,0,0];\n  bars.forEach(b => b.set({opacity: 0}));\n  label(); report(); buttons(); exa.status('');\n}\nasync function hop(sec, id) {\n  const a = R[pos], to = (pos + 1) % 6, b = R[to], from = pos;\n  await exa.tween(sec, k => { if (id === run) token.set({x: exa.lerp(a[0], b[0], k), y: exa.lerp(a[1], b[1], k)}); });\n  if (id !== run) return false;\n  const sale = moving, save = sale * share();\n  total += sale; pos = to; moving = sale - save; kept[to] += save;\n  const h = Math.max(1.5, sale * 0.75);\n  bars[hops].set({y: 385 - h, h, opacity: 1});\n  hops++;\n  label(); report();\n  exa.status('Sale ' + hops + ': ' + names[from] + ' paid ' + names[to] + ' ' + money(sale) + (save > 0 ? '. ' + names[to] + ' kept ' + money(save) : ''));\n  return true;\n}\nasync function go(n, sec) {\n  if (busy || hops >= MAX) return;\n  const id = run;\n  busy = true; buttons();\n  while (n-- > 0 && hops < MAX) {__tick();if (!(await hop(sec, id))) return;}\n  busy = false; buttons();\n}\nconst next = exa.button('Next sale', () => go(1, 0.8), {primary: true});\nconst many = exa.button('Run to 24 sales', () => go(MAX, 0.28));\nexa.button('Start again', reset);\nexa.on(['stage', 'keep'], reset);\nexa.probe('24 sales at 20% and 25% kept', () => [0.2, 0.25].map(k => { let m = 100, t = 0, s = 0; for (let i = 0; i < 24; i++) {__tick(); t += m; s += m * k; m *= 1 - k; } return {total: t, keptPlusMoving: s + m, limit: 100 / k}; }));",
+                "params": {
+                  "stage": {
+                    "=": "stage"
+                  },
+                  "keep": {
+                    "=": "keep"
+                  }
+                },
+                "ranges": {
+                  "stage": {
+                    "min": 1,
+                    "max": 4,
+                    "step": 1
+                  },
+                  "keep": {
+                    "min": 10,
+                    "max": 80
+                  }
+                }
+              },
+              "display": {}
+            }
+          ]
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "total"
+            },
+            "to": {
+              "value": "total"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "moving"
+            },
+            "to": {
+              "value": "moving"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "kept"
+            },
+            "to": {
+              "value": "kept"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "hops"
+            },
+            "to": {
+              "value": "hops"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "limit"
+            },
+            "to": {
+              "value": "limit"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "text": "In real life, people don't pass on every dollar. Some goes into savings, some to taxes, some to goods from far away. Here each person **keeps** 20% out of this loop (orange) and spends the rest.\n\nPress **Run to 24 sales** and watch the bars. Each person can only spend what reached them, so every sale is smaller than the one before.",
+      "task": {
+        "type": "goal",
+        "prompt": "Run it until less than $5 is still moving.",
+        "when": "moving < 5",
+        "feedback": "Each sale is a fifth smaller than the last."
+      },
+      "readouts": [
+        {
+          "label": "Sales",
+          "of": "hops"
+        },
+        {
+          "label": "Still moving",
+          "of": "moving"
+        },
+        {
+          "label": "Kept so far",
+          "of": "kept"
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "stage": 2,
+            "keep": 20
+          }
+        }
+      ]
+    },
+    {
+      "text": "The sales shrink, so their total closes in on a limit. When everyone keeps 20%, each $1 kept took $5 of sales, because 20¢ stays behind per $1 spent. All $100 ends up kept, so sales head towards $100 ÷ 0.20 = **$500**.\n\nEconomists call this the **multiplier**. Drag the share people keep, then run it to see how far your $100 gets.",
+      "task": {
+        "type": "goal",
+        "prompt": "Find the share kept that makes the total head towards $200.",
+        "when": "abs(limit - 200) < 3",
+        "feedback": "Each $1 kept now takes $2 of sales."
+      },
+      "controls": [
+        "keep"
+      ],
+      "readouts": [
+        {
+          "label": "Total heads towards",
+          "of": "limit",
+          "format": "$0",
+          "tone": "accent"
+        },
+        {
+          "label": "Still moving",
+          "of": "moving"
+        },
+        {
+          "label": "Kept so far",
+          "of": "kept"
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "stage": 3,
+            "keep": 20
+          }
+        }
+      ]
+    },
+    {
+      "text": "Kept money isn't destroyed. Banks can lend it and governments spend taxes, so it may start moving again.\n\nReal multipliers are usually far smaller than this loop's, partly because some spending just replaces other spending. Press **Run to 24 sales**: nearly $500 of sales, and still only $100 of money.",
+      "readouts": [
+        {
+          "label": "Still moving",
+          "of": "moving"
+        },
+        {
+          "label": "Kept so far",
+          "of": "kept"
+        },
+        {
+          "label": "Moving + kept",
+          "of": "moving + kept",
+          "format": "$0",
+          "tone": "accent"
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "stage": 4,
+            "keep": 20
+          }
+        }
+      ]
+    }
+  ]
+}

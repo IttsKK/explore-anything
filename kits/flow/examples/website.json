@@ -1,0 +1,446 @@
+{
+  "title": "What happens when you open a website",
+  "plan": [
+    "Who does your browser ask first?",
+    "Two round trips",
+    "How long until the page arrives?",
+    "A server far away"
+  ],
+  "steps": [
+    {
+      "text": "You type **example.com**, a name. The internet delivers to numbers (IP addresses), and the page lives on a **web server**.\n\nPredict, then press play.",
+      "controls": [
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Hops travelled",
+          "of": "t",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Who does your browser call first?",
+        "options": [
+          {
+            "label": "The web server",
+            "feedback": "The browser doesn't know where the server is yet: it only has a name. Sent there blind, the request gets nowhere.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "g": 1
+                }
+              }
+            ]
+          },
+          {
+            "label": "A DNS resolver",
+            "correct": true,
+            "feedback": "The DNS resolver is the internet's phone book: it turns example.com into an address. Then the browser asks the server."
+          },
+          {
+            "label": "Nobody: straight to the page",
+            "feedback": "Pages live on servers, and the browser has to find that server first. Watch where it goes.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "g": 1
+                }
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "t": 4
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "n": {
+              "value": 1,
+              "min": 1,
+              "max": 3,
+              "step": 1,
+              "label": "Machines"
+            },
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 4,
+              "step": 0.01,
+              "label": "Request",
+              "format": "0.0",
+              "play": {
+                "seconds": 6
+              }
+            },
+            "g": {
+              "value": -1,
+              "min": -1,
+              "max": 1,
+              "step": 0.01,
+              "label": "Blind guess",
+              "play": {
+                "seconds": 2
+              }
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "web",
+              "kind": "flow.chart",
+              "state": {
+                "nodes": [
+                  {
+                    "id": "browser",
+                    "label": "Your browser",
+                    "sub": "on your laptop"
+                  },
+                  {
+                    "id": "dns",
+                    "label": "DNS resolver",
+                    "sub": "the phone book",
+                    "shape": "store"
+                  },
+                  {
+                    "id": "server",
+                    "label": "Web server",
+                    "sub": "holds the page",
+                    "shape": "store"
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "browser",
+                    "to": "dns"
+                  },
+                  {
+                    "from": "dns",
+                    "to": "browser"
+                  },
+                  {
+                    "from": "browser",
+                    "to": "server"
+                  },
+                  {
+                    "from": "server",
+                    "to": "browser"
+                  }
+                ],
+                "tokens": [
+                  {
+                    "id": "req",
+                    "route": [
+                      "browser",
+                      "dns",
+                      "browser",
+                      "server",
+                      "browser"
+                    ],
+                    "at": {
+                      "=": "t"
+                    },
+                    "labels": [
+                      "Where's example.com?",
+                      "93.184.216.34",
+                      "GET / please",
+                      "the page"
+                    ]
+                  },
+                  {
+                    "id": "blind",
+                    "route": [
+                      "browser",
+                      "server"
+                    ],
+                    "at": {
+                      "=": "g"
+                    },
+                    "labels": [
+                      "example.com?",
+                      "?"
+                    ],
+                    "tone": "warn",
+                    "trail": false
+                  }
+                ],
+                "shown": {
+                  "=": "n"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "do": "set",
+          "values": {
+            "n": 3
+          }
+        }
+      ]
+    },
+    {
+      "text": "That was **two round trips**: one to the phone book for the address, then one to the server for the page. Each box lights up as the request reaches it.",
+      "controls": [
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Hops travelled",
+          "of": "t",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Drag the request to where your browser has just learned the address.",
+        "reach": {
+          "of": "t",
+          "to": 2,
+          "within": 0.2
+        },
+        "snap": {
+          "t": 2
+        },
+        "feedback": "Back at your browser, carrying 93.184.216.34. Now it can ask that address for the page."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "g": -1
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "web",
+              "state": {
+                "edges": [
+                  {
+                    "from": "browser",
+                    "to": "dns",
+                    "label": "asks"
+                  },
+                  {
+                    "from": "dns",
+                    "to": "browser"
+                  },
+                  {
+                    "from": "browser",
+                    "to": "server",
+                    "label": "asks"
+                  },
+                  {
+                    "from": "server",
+                    "to": "browser"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Before the page comes back, browser and server **shake hands**: SYN, SYN-ACK, then ACK carrying the request. Each arrow slants down by its travel time.\n\nGuess, then watch the messages go.",
+      "controls": [
+        "guess"
+      ],
+      "task": {
+        "type": "estimate",
+        "prompt": "Server 80 ms away: how long from the first SYN to the page?",
+        "guess": "guess",
+        "answer": "4 * d",
+        "within": 40,
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "s": 4
+            }
+          }
+        ],
+        "feedback": "Four one-way trips of 80 ms: the page lands after **320 ms**."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "d": {
+              "value": 80,
+              "min": 10,
+              "max": 150,
+              "step": 1,
+              "label": "Distance (one way)",
+              "format": "0 ms"
+            },
+            "s": {
+              "value": 0,
+              "min": 0,
+              "max": 4,
+              "step": 0.01,
+              "label": "Messages",
+              "format": "0.0",
+              "play": {
+                "seconds": 5
+              }
+            },
+            "guess": {
+              "value": 120,
+              "min": 0,
+              "max": 700,
+              "step": 10,
+              "label": "Your guess",
+              "format": "0 ms"
+            }
+          }
+        },
+        {
+          "do": "remove",
+          "ids": [
+            "web"
+          ]
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "tcp",
+              "kind": "flow.sequence",
+              "state": {
+                "actors": [
+                  {
+                    "id": "browser",
+                    "label": "Your browser"
+                  },
+                  {
+                    "id": "server",
+                    "label": "Web server",
+                    "tone": "accent-2"
+                  }
+                ],
+                "messages": [
+                  {
+                    "from": "browser",
+                    "to": "server",
+                    "label": "SYN",
+                    "takes": {
+                      "=": "d"
+                    }
+                  },
+                  {
+                    "from": "server",
+                    "to": "browser",
+                    "label": "SYN-ACK",
+                    "style": "reply",
+                    "takes": {
+                      "=": "d"
+                    },
+                    "tone": "accent-2"
+                  },
+                  {
+                    "from": "browser",
+                    "to": "server",
+                    "label": "ACK, GET /",
+                    "takes": {
+                      "=": "d"
+                    }
+                  },
+                  {
+                    "from": "server",
+                    "to": "browser",
+                    "label": "the page",
+                    "style": "reply",
+                    "takes": {
+                      "=": "d"
+                    },
+                    "tone": "accent-2"
+                  }
+                ],
+                "at": {
+                  "=": "s"
+                },
+                "marks": [
+                  {
+                    "time": {
+                      "=": "guess"
+                    },
+                    "label": "Your guess"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Every message crosses the same distance, so a server twice as far makes the page twice as slow: four times over. That's why big sites keep copies close to you.\n\nMove the server away and watch every arrow tilt.",
+      "controls": [
+        "d"
+      ],
+      "readouts": [
+        {
+          "label": "Page arrives after",
+          "of": "4 * d",
+          "format": "0 ms",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Find how far away the server can be before the page takes half a second.",
+        "reach": {
+          "of": "4 * d",
+          "to": 500,
+          "within": 10
+        },
+        "snap": {
+          "d": 125
+        },
+        "feedback": "At 125 ms each way, the four trips add up to half a second before anything shows."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "s": 4,
+            "d": 10
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "tcp",
+              "state": {
+                "marks": [
+                  {
+                    "time": 1000,
+                    "label": "One second",
+                    "tone": "muted"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

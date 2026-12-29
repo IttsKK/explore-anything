@@ -1,0 +1,238 @@
+{
+  "title": "Why the space station doesn't fall down",
+  "plan": [
+    "Fire it sideways",
+    "Switch gravity off",
+    "Why astronauts float"
+  ],
+  "steps": [
+    {
+      "text": "The station is 400 km up. Drop something there from a standstill and gravity pulls it straight down. But what if it's also moving **sideways**?\n\nPick a sideways speed and press **Launch**. Gravity bends every path toward Earth, but Earth's surface curves away too. (Drawn to scale, no air. The clock runs 600× fast.)",
+      "task": {
+        "type": "goal",
+        "prompt": "Find a speed that takes the station all the way around without landing.",
+        "when": "laps >= 1",
+        "feedback": "Falling all the way round: an orbit."
+      },
+      "controls": [
+        "speed"
+      ],
+      "readouts": [
+        {
+          "label": "Laps of Earth",
+          "of": "laps"
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "speed": {
+              "value": 4,
+              "min": 0,
+              "max": 9,
+              "step": 0.1,
+              "label": "Sideways speed",
+              "format": "0.0 km/s"
+            },
+            "stage": {
+              "value": 1,
+              "min": 1,
+              "max": 3,
+              "step": 1,
+              "label": "Stage"
+            },
+            "laps": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "0.0"
+            },
+            "scale": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "0 kg"
+            },
+            "gravity": {
+              "value": 1,
+              "min": 0,
+              "max": 1,
+              "step": 1
+            },
+            "cabin": {
+              "value": 0,
+              "min": 0,
+              "max": 2,
+              "step": 1
+            }
+          },
+          "formulas": {}
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "scene",
+              "kind": "scene.live",
+              "state": {
+                "code": "const o = exa.orbit({body: \"earth\", altitude: 400, speed: 4});\nconst view = exa.orbitView(o, {x: 250, y: 205, label: \"Station\", arrows: true});\nlet mode = 1, going = false;\n\n// the answer they tap, drawn as the path it means\nconst maybe = exa.path({points: [], stroke: \"muted\", width: 2, dash: \"5 5\"});\nconst PAUSE = 600; // seconds into its lap\nfunction spot() { o.reset({altitude: 400, speed: o.circular(400)}); o.advance(PAUSE); }\nconst from = exa.orbit({altitude: 400}); from.advance(PAUSE);\nconst at = pts => pts.map(p => [view.px(p[0]), view.py(p[1])]);\nconst [X, Y] = at([[from.x, from.y]])[0];\nconst paths = [\n  [],\n  at(from.path(1700, {gravity: false})).filter(p => p[0] < 488),\n  at(from.path(2200)),\n  Array.from({length: 25}, (_, i) => [X + 17 * Math.cos(i * Math.PI / 12), Y + 17 * Math.sin(i * Math.PI / 12)]),\n];\nlet tapped = 0;\nfunction mark() { maybe.set({points: paths[mode === 2 ? tapped : 0]}); }\n\nfunction fly(gravity) {\n  spot(); o.pull(gravity); view.draw(); going = true;\n  exa.status(gravity ? \"Gravity on: its path keeps bending round Earth\" : \"Gravity off: nothing bends its path any more\");\n}\n\n// cabin scene\nconst cover = exa.rect({x: 0, y: 0, w: 500, h: 400, r: 0, fill: \"panel\"});\nconst cab = exa.group({});\nconst marks = [];\nfor (let i = 0; i < 8; i++) {__tick();marks.push(exa.line({in: cab, x1: 30, x2: 75, y1: i*50, y2: i*50, stroke: \"axis\", width: 2}));}\nexa.rect({in: cab, x: 130, y: 60, w: 240, h: 270, r: 18, fill: \"surface\", stroke: \"axis\", width: 3});\nexa.rect({in: cab, x: 205, y: 308, w: 90, h: 12, r: 4, fill: \"accentSoft\", stroke: \"accent\", width: 1.5});\nconst man = exa.person({in: cab, x: 250, y: 262, size: 84, fill: \"accent\"});\nconst scaleTxt = exa.text(\"\", {in: cab, x: 250, y: 350, size: 15, bold: true, align: \"center\"});\nexa.arrow({in: cab, x1: 415, y1: 150, x2: 415, y2: 240, tone: \"warn\"});\nexa.text(\"Gravity\", {in: cab, x: 415, y: 132, tone: \"warn\", bold: true, align: \"center\"});\nconst g = o.gravityAt(400), held = 70 * g / 9.81;\nconst fallen = exa.orbit({altitude: 400, speed: 0});\nlet falling = false, ft = 0, slide = 0;\nfunction setMarks() { marks.forEach((m, i) => { const y = (((25 + i*50 - slide) % 400) + 400) % 400; m.set({y1: y, y2: y}); }); }\nfunction hold(tone = \"text\") {\n  falling = false; ft = 0; slide = 0; fallen.reset(); setMarks();\n  man.set({x: 250, y: 262, rotate: 0});\n  scaleTxt.set({text: \"Scale: \" + exa.format(held, 0) + \" kg\", tone});\n  exa.out({scale: held});\n}\nfunction letGo() { hold(); falling = true; scaleTxt.set({text: \"Scale: 0 kg\"}); exa.out({scale: 0}); }\nhold();\n\nconst launch = exa.button(\"Launch\", () => { o.reset({altitude: 400, speed: exa.v.speed}); exa.out({laps: 0}); exa.status(\"\"); going = true; view.draw(); }, {primary: true});\nconst off = exa.button(\"Switch gravity off\", () => fly(false), {primary: true});\nconst keep = exa.button(\"Leave it on\", () => fly(true));\nconst drop = exa.button(\"Let the cabin fall\", letGo, {primary: true});\nconst holdB = exa.button(\"Hold it still\", () => { hold(); exa.status(\"\"); });\n\nexa.on(\"speed\", s => { if (mode !== 1) return; o.reset({altitude: 400, speed: s}); going = false; exa.out({laps: 0}); view.draw(); exa.status(\"\"); });\nexa.on(\"stage\", s => {\n  mode = s; going = false; exa.status(\"\"); mark(); view.show({name: s !== 2, speed: s !== 2});\n  launch.show(s === 1); off.show(s === 2); keep.show(s === 2); drop.show(s === 3); holdB.show(s === 3);\n  cover.show(s === 3); cab.show(s === 3);\n  if (s === 1) { o.reset({altitude: 400, speed: exa.v.speed}); exa.out({laps: 0}); view.draw(); }\n  if (s === 2) { spot(); view.draw(); }\n  if (s === 3) { cover.front(); cab.front(); hold(); }\n});\n\nexa.guess(n => { tapped = n; mark(); });\nexa.on(\"gravity\", g => { if (mode === 2 && g === 0) fly(false); });\nexa.on(\"cabin\", c => { if (mode === 3 && c === 1) { hold(\"warn\"); exa.status(\"\"); } if (mode === 3 && c === 2) letGo(); });\n\nexa.loop(dt => {\n  if (mode === 3) {\n    if (!falling) return;\n    ft += dt;\n    fallen.advance(dt);\n    slide += Math.min(700, fallen.speed * 5000) * dt;\n    setMarks();\n    // A small push off the floor, then nothing holds them anywhere.\n    const out = 1 - Math.exp(-ft / 4);\n    man.set({x: 250 + 26 * out * Math.sin(ft * 0.35), y: 262 - 82 * out + 12 * out * Math.sin(ft * 0.6), rotate: 14 * out * Math.sin(ft * 0.45)});\n    if (fallen.landed) { falling = false; exa.status(\"Down after \" + exa.format(ft, 0) + \" s. The station never lands: it keeps missing Earth\"); }\n    else exa.status(\"Falling for \" + exa.format(ft, 0) + \" s: \" + exa.format((400 - fallen.altitude) * 1000, 0) + \" m so far, still 0 kg\");\n    return;\n  }\n  if (!going || dt <= 0) return;\n  o.advance(dt * 600);\n  view.draw();\n  if (mode === 1) {\n    exa.out({laps: o.laps});\n    if (o.landed) { going = false; exa.status(\"Hit the ground \" + exa.format(o.downrange, 0) + \" km away\"); }\n    else if (o.laps >= 1) exa.status(\"All the way around, without landing\");\n  }\n});\nexa.probe(\"orbit facts at 400 km\", () => ({circular: o.circular(400), periodMin: o.period(400)/60, g: o.gravityAt(400), g0: o.gravityAt(0), held}));",
+                "params": {
+                  "speed": {
+                    "=": "speed"
+                  },
+                  "stage": {
+                    "=": "stage"
+                  },
+                  "gravity": {
+                    "=": "gravity"
+                  },
+                  "cabin": {
+                    "=": "cabin"
+                  }
+                },
+                "ranges": {
+                  "speed": {
+                    "min": 0,
+                    "max": 9,
+                    "step": 0.1
+                  },
+                  "stage": {
+                    "min": 1,
+                    "max": 3,
+                    "step": 1
+                  },
+                  "gravity": {
+                    "min": 0,
+                    "max": 1,
+                    "step": 1
+                  },
+                  "cabin": {
+                    "min": 0,
+                    "max": 2,
+                    "step": 1
+                  }
+                }
+              },
+              "display": {}
+            }
+          ]
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "laps"
+            },
+            "to": {
+              "value": "laps"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "scale"
+            },
+            "to": {
+              "value": "scale"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "text": "At about 7.7 km/s, the station falls just as fast as Earth's surface curves away: an **orbit**. It's paused here. Tap an answer to see its path.",
+      "task": {
+        "type": "predict",
+        "prompt": "Gravity switches off right here. What does the station do?",
+        "options": [
+          {
+            "label": "Fly off in a straight line",
+            "correct": true,
+            "feedback": "Gravity was what kept it circling."
+          },
+          {
+            "label": "Keep circling Earth",
+            "correct": false,
+            "feedback": "Circling means always turning, and only gravity turns it."
+          },
+          {
+            "label": "Stop and hover",
+            "correct": false,
+            "feedback": "It was already moving, and nothing up there slows it to a stop."
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "gravity": 0
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "stage": 2
+          }
+        }
+      ]
+    },
+    {
+      "text": "Gravity up here is still about 89% as strong as on the ground, so in a cabin held still, a 70 kg astronaut's scale reads about 62 kg.\n\nPress **Let the cabin fall**. An orbiting station falls like this too, while moving sideways.",
+      "task": {
+        "type": "choice",
+        "prompt": "Why do astronauts float?",
+        "options": [
+          {
+            "label": "They fall with the station",
+            "correct": true,
+            "feedback": "Right. Both fall together, so the floor never pushes back."
+          },
+          {
+            "label": "There's no gravity there",
+            "correct": false,
+            "feedback": "Held still up here, the scale reads 62 kg. Gravity is there.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "cabin": 1
+                }
+              }
+            ]
+          },
+          {
+            "label": "Speed cancels gravity",
+            "correct": false,
+            "feedback": "This cabin has no sideways speed at all, and its astronaut floats too.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "cabin": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "stage": 3
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "title": "Do heavy things fall faster?",
+  "plan": [
+    "Drop them in air",
+    "Now take the air away",
+    "Why a tie?",
+    "Weight or shape?",
+    "From four times higher"
+  ],
+  "steps": [
+    {
+      "text": "For 2,000 years, people believed heavy things fall faster. In air, it even looks true.\n\nA 1 kg hammer and a 5 g feather, let go together from 2 m. Watch which lands first, and by how much: the dots mark every tenth of a second.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Press play and watch them fall.",
+        "when": "fl > 0 and t >= fl",
+        "feedback": "The hammer lands in **{hl}**; the feather takes **{fl}**. Is that because it's 200 times heavier?"
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 2.5,
+              "step": 0.01,
+              "label": "Time",
+              "format": "0.00 s",
+              "play": {}
+            },
+            "air": {
+              "value": 1,
+              "min": 0,
+              "max": 1,
+              "control": "toggle",
+              "choices": [
+                "No air",
+                "Air"
+              ],
+              "label": "Air"
+            },
+            "hl": {
+              "value": 0,
+              "min": 0,
+              "max": 10,
+              "step": 0.01,
+              "label": "Hammer lands",
+              "format": "0.00 s"
+            },
+            "fl": {
+              "value": 0,
+              "min": 0,
+              "max": 10,
+              "step": 0.01,
+              "label": "Feather lands",
+              "format": "0.00 s"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "fall",
+              "kind": "physics.world",
+              "state": {
+                "time": {
+                  "=": "t"
+                },
+                "until": 2.5,
+                "air": {
+                  "=": "air"
+                },
+                "bodies": [
+                  {
+                    "id": "hammer",
+                    "shape": "block",
+                    "size": 0.12,
+                    "mass": 1,
+                    "x": 0,
+                    "y": 2.06,
+                    "label": "hammer",
+                    "tone": "ink",
+                    "trail": "dots"
+                  },
+                  {
+                    "id": "feather",
+                    "shape": "sheet",
+                    "size": 0.2,
+                    "mass": 0.005,
+                    "x": 0.7,
+                    "y": 2.06,
+                    "label": "feather",
+                    "tone": "accent",
+                    "trail": "dots"
+                  }
+                ],
+                "graph": {
+                  "plot": [
+                    {
+                      "of": "feather.height"
+                    },
+                    {
+                      "of": "hammer.height"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "fall",
+              "property": "bodies.hammer.lands"
+            },
+            "to": {
+              "value": "hl"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "fall",
+              "property": "bodies.feather.lands"
+            },
+            "to": {
+              "value": "fl"
+            }
+          }
+        }
+      ],
+      "readouts": [
+        {
+          "label": "Hammer lands",
+          "of": "t >= hl ? hl : 0/0",
+          "format": "0.00 s"
+        },
+        {
+          "label": "Feather lands",
+          "of": "t >= fl ? fl : 0/0",
+          "format": "0.00 s"
+        }
+      ]
+    },
+    {
+      "text": "Same hammer, same feather, same 2 m. This time there's **no air**: a vacuum.\n\nPlay it again and watch the feather.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Play the drop without air.",
+        "when": "air == 0 and fl > 0 and t >= fl",
+        "feedback": "Without air, the feather lands in **{fl}**, beside the hammer. Air held it back, not its lightness."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "t": 0,
+            "air": 0
+          }
+        }
+      ],
+      "readouts": [
+        {
+          "label": "Hammer lands",
+          "of": "t >= hl ? hl : 0/0",
+          "format": "0.00 s"
+        },
+        {
+          "label": "Feather lands",
+          "of": "t >= fl ? fl : 0/0",
+          "format": "0.00 s"
+        }
+      ]
+    },
+    {
+      "text": "Gravity pulls the hammer 200 times harder than the feather. Yet without air, they tie.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "choice",
+        "prompt": "Why doesn't the hammer win?",
+        "options": [
+          {
+            "label": "It's pulled harder, but just as much harder to speed up",
+            "correct": true,
+            "feedback": "200 times the pull on 200 times the mass: the same speed-up, 9.8 m/s faster every second.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "t": 0.6
+                }
+              }
+            ]
+          },
+          {
+            "label": "Without air, gravity pulls them equally",
+            "feedback": "It still pulls the hammer 200 times harder: compare the weight arrows. The hammer is just as much harder to speed up.",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "fall",
+                    "state": {
+                      "bodies": [
+                        {
+                          "id": "hammer",
+                          "shape": "block",
+                          "size": 0.12,
+                          "mass": 1,
+                          "x": 0,
+                          "y": 2.06,
+                          "label": "hammer",
+                          "tone": "ink",
+                          "trail": "dots",
+                          "arrows": [
+                            "weight"
+                          ]
+                        },
+                        {
+                          "id": "feather",
+                          "shape": "sheet",
+                          "size": 0.2,
+                          "mass": 0.005,
+                          "x": 0.7,
+                          "y": 2.06,
+                          "label": "feather",
+                          "tone": "accent",
+                          "trail": "dots",
+                          "arrows": [
+                            "weight"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "do": "set",
+                "values": {
+                  "t": 0.3
+                }
+              }
+            ]
+          },
+          {
+            "label": "Without air, nothing pulls them",
+            "feedback": "No gravity: they hang where you let go. But air never held them down; the Moon has no air and things still fall.",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "fall",
+                    "state": {
+                      "gravity": 0,
+                      "ghost": null
+                    }
+                  }
+                ]
+              },
+              {
+                "do": "set",
+                "values": {
+                  "t": 2.5
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "t": 0,
+            "air": 0
+          }
+        }
+      ]
+    },
+    {
+      "text": "In air, the feather lost. Was that its lightness or its shape?\n\nTwo balls the same size, one 1 kg and one 10 kg, falling through air.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "choice",
+        "prompt": "Does the 10 kg ball win by a lot?",
+        "options": [
+          {
+            "label": "Yes, well ahead: it's 10 times heavier",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "t": 2.5
+                }
+              }
+            ],
+            "feedback": "Watch them: they land side by side. Ten times the weight buys a lead of about 3 thousandths of a second. In air it's shape that matters, and theirs is the same."
+          },
+          {
+            "label": "No, side by side",
+            "correct": true,
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "t": 2.5
+                }
+              }
+            ],
+            "feedback": "Side by side, in **{hl}**. Same shape, so air slows them alike; the heavy one leads by only about 3 thousandths of a second."
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "t": 0,
+            "air": 1
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "fall",
+              "state": {
+                "ghost": null,
+                "bodies": [
+                  {
+                    "id": "hammer",
+                    "shape": "ball",
+                    "size": 0.2,
+                    "mass": 10,
+                    "x": 0,
+                    "y": 2.1,
+                    "label": "10 kg",
+                    "tone": "ink",
+                    "trail": "dots",
+                    "bounce": 0
+                  },
+                  {
+                    "id": "feather",
+                    "shape": "ball",
+                    "size": 0.2,
+                    "mass": 1,
+                    "x": 0.7,
+                    "y": 2.1,
+                    "label": "1 kg",
+                    "tone": "accent",
+                    "trail": "dots",
+                    "bounce": 0
+                  }
+                ],
+                "graph": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Back to the hammer, in a vacuum. Dropped from 4.9 m (the dashed one), it lands in exactly **1 s**.\n\nNow drop it from 19.6 m, four times as high.",
+      "controls": [
+        "guess"
+      ],
+      "task": {
+        "type": "estimate",
+        "prompt": "How long will it take to land?",
+        "guess": "guess",
+        "answer": "hl",
+        "within": 0.15,
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "t": 2.5
+            }
+          }
+        ],
+        "feedback": "**{hl}**: four times as high takes only twice as long, because it keeps speeding up all the way down."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 4.5,
+              "step": 0.01,
+              "label": "Time",
+              "format": "0.00 s",
+              "play": {}
+            },
+            "guess": {
+              "value": 1,
+              "min": 0,
+              "max": 4.5,
+              "step": 0.1,
+              "label": "Your guess",
+              "format": "0.0 s"
+            }
+          }
+        },
+        {
+          "do": "set",
+          "values": {
+            "air": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "fall",
+              "state": {
+                "until": 4.5,
+                "bodies": [
+                  {
+                    "id": "hammer",
+                    "shape": "block",
+                    "size": 0.12,
+                    "mass": 1,
+                    "x": 0,
+                    "y": 19.66,
+                    "label": "hammer",
+                    "tone": "ink",
+                    "trail": "dots"
+                  }
+                ],
+                "ghost": {
+                  "label": "from 4.9 m",
+                  "bodies": {
+                    "hammer": {
+                      "x": 0.7,
+                      "y": 4.96
+                    }
+                  }
+                },
+                "graph": {
+                  "plot": [
+                    {
+                      "of": "hammer.height",
+                      "label": "hammer height"
+                    }
+                  ],
+                  "marks": [
+                    {
+                      "at": {
+                        "=": "guess"
+                      },
+                      "label": "your guess"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

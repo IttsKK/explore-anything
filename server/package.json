@@ -1,0 +1,38 @@
+{
+  "name": "@explore/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server: the tools the AI calls. Thin translator to the Explore Anything app.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./paths": "./src/paths.ts",
+    "./remote": "./src/remote.ts"
+  },
+  "scripts": {
+    "check": "tsc -p .",
+    "build": "node ../scripts/register-kit.mjs --check && node build.mjs && node scripts/check-discovery.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.29.21",
+    "@explore/engine": "workspace:*",
+    "@explore/kit-camera": "workspace:*",
+    "@explore/kit-core": "workspace:*",
+    "@explore/kit-cube": "workspace:*",
+    "@explore/kit-diagram": "workspace:*",
+    "@explore/kit-flow": "workspace:*",
+    "@explore/kit-math": "workspace:*",
+    "@explore/kit-physics": "workspace:*",
+    "@explore/kit-scene": "workspace:*",
+    "@explore/kit-sketch": "workspace:*",
+    "@explore/protocol": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ws": "8.23.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.1",
+    "esbuild": "0.28.2"
+  }
+}

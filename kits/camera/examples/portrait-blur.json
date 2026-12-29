@@ -1,0 +1,64 @@
+{
+  "title": "Blur the background of a portrait",
+  "plan": ["Open the aperture"],
+  "steps": [
+    {
+      "text": "Anna is 2.6 m away, with trees far behind her. The **aperture** is the hole in the lens. At **f/8** it's narrow, so the trees look nearly as sharp as she does.\n\nWiden it and watch the trees. The shutter speeds up to match, so the brightness stays the same.",
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "D": { "value": 10.625, "min": 5.3125, "max": 60.71, "label": "Lens opening", "format": "0 mm" },
+            "ev": { "value": 13, "min": 8, "max": 15, "label": "Scene light", "format": "0 EV" },
+            "depth": { "value": 0.39, "min": 0, "max": 50, "label": "Sharp zone", "format": "0.00 m" }
+          },
+          "formulas": {
+            "N": { "expr": "85 / D", "label": "f-number", "format": "f/0.0" },
+            "t": { "expr": "N^2 / 2^ev", "label": "Shutter", "format": "0.0000 s" }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "photo",
+              "kind": "camera.photo",
+              "state": {
+                "camera": { "aperture": { "=": "N" }, "shutter": { "=": "t" }, "iso": 100, "focal": 85, "focus": 2.6 },
+                "light": { "=": "ev" },
+                "subjects": [
+                  { "id": "anna", "kind": "person", "distance": 2.6, "x": 0.1, "label": "Anna" },
+                  { "id": "tree", "kind": "tree", "distance": 16, "x": -2.6 },
+                  { "id": "lamp", "kind": "lamp", "distance": 24, "x": 3.4 }
+                ],
+                "backdrop": "park"
+              }
+            }
+          ]
+        },
+        {
+          "do": "bind",
+          "binding": { "from": { "component": "photo", "property": "dof.depth" }, "to": { "value": "depth" } }
+        }
+      ],
+      "controls": ["D"],
+      "readouts": [
+        { "label": "Aperture", "of": "N", "tone": "accent" },
+        { "label": "Sharp zone", "of": "depth" }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Open up until the trees go soft and Anna stays sharp.",
+        "when": {
+          "all": [
+            { "component": "photo", "property": "subjects.tree.blur", "op": "gte", "value": 2.3 },
+            { "component": "photo", "property": "subjects.anna.sharp", "op": "eq", "value": true },
+            { "component": "photo", "property": "subjects.anna.topInFrame", "op": "eq", "value": true },
+            { "component": "photo", "property": "exposure", "op": "between", "value": -1, "max": 1 }
+          ]
+        },
+        "feedback": "At {N} only {depth} around Anna is sharp: a wider hole spreads each far point into a bigger disc."
+      }
+    }
+  ]
+}

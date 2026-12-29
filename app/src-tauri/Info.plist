@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>Explore Anything looks at what you hold up, like a Rubik's Cube, so it can teach you with it. The picture never leaves this computer.</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>Explore Anything lesson link</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>exa</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

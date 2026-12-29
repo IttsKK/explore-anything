@@ -1,0 +1,295 @@
+{
+  "title": "How a canal lock lifts a boat",
+  "plan": [
+    "Sail into the lock",
+    "Even the levels",
+    "Sail out, higher"
+  ],
+  "steps": [
+    {
+      "text": "A **lock** is a watertight chamber with a gate at each end. The canal ahead sits {gap} higher than the one behind, so a boat can't just sail on.\n\nThe chamber is level with the lower canal, so its lower gate stands open (dashed). Drag the boat into the chamber.",
+      "task": {
+        "type": "goal",
+        "prompt": "Drag the boat into the chamber.",
+        "when": "bx >= 33",
+        "feedback": "In. The upper gate ahead stays shut: the chamber is still at the lower level."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "bx": {
+              "value": 11,
+              "min": 9,
+              "max": 58,
+              "label": "Boat"
+            },
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 8,
+              "label": "Paddles open",
+              "format": "0.0 min",
+              "play": {
+                "seconds": 6,
+                "loop": false
+              }
+            },
+            "lowGate": {
+              "value": 1,
+              "min": 0,
+              "max": 1
+            },
+            "showGap": {
+              "value": 0,
+              "min": 0,
+              "max": 1
+            }
+          },
+          "formulas": {
+            "lvl": "48 - 30 * (1 - t / 8)^2",
+            "lowOpen": "lowGate == 1 and lvl - 18 < 0.3",
+            "upOpen": "48 - lvl < 0.3",
+            "wl": "bx < 20.94 ? 18 : (bx > 70.11 ? 48 : lvl)",
+            "gap": {
+              "expr": "(48 - lvl) / 7.5",
+              "label": "Level gap",
+              "format": "0.0 m"
+            },
+            "raised": {
+              "expr": "(lvl - 18) / 7.5",
+              "label": "Boat raised",
+              "format": "0.0 m"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "lock",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  96,
+                  64
+                ],
+                "yUp": true,
+                "shapes": [
+                  {
+                    "kind": "section",
+                    "id": "canal",
+                    "x": 0,
+                    "y": 0,
+                    "reaches": [
+                      {
+                        "id": "lowerCanal",
+                        "w": 22,
+                        "floor": 6,
+                        "level": 18,
+                        "bank": 26,
+                        "label": "Lower canal"
+                      },
+                      {
+                        "id": "chamber",
+                        "w": 46,
+                        "floor": 6,
+                        "level": {
+                          "=": "lvl"
+                        },
+                        "bank": 54
+                      },
+                      {
+                        "id": "upperCanal",
+                        "w": 28,
+                        "floor": 30,
+                        "level": 48,
+                        "bank": 54,
+                        "label": "Upper canal"
+                      }
+                    ],
+                    "gates": [
+                      {
+                        "id": "lowerGate",
+                        "open": {
+                          "=": "lowOpen"
+                        },
+                        "label": "Lower gate"
+                      },
+                      {
+                        "id": "upperGate",
+                        "open": {
+                          "=": "upOpen"
+                        },
+                        "paddle": {
+                          "=": "t > 0"
+                        },
+                        "head": {
+                          "=": "showGap"
+                        },
+                        "label": "Upper gate"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "handle",
+                    "id": "boat",
+                    "x": {
+                      "=": "bx"
+                    },
+                    "y": {
+                      "=": "wl"
+                    },
+                    "children": [
+                      {
+                        "kind": "path",
+                        "id": "hull",
+                        "points": [
+                          [
+                            -9,
+                            2.5
+                          ],
+                          [
+                            9,
+                            2.5
+                          ],
+                          [
+                            7,
+                            -2
+                          ],
+                          [
+                            -7,
+                            -2
+                          ]
+                        ],
+                        "closed": true,
+                        "hue": "red",
+                        "fill": "soft"
+                      },
+                      {
+                        "kind": "rect",
+                        "id": "cabin",
+                        "x": -4.5,
+                        "y": 2.5,
+                        "w": 7,
+                        "h": 3.5,
+                        "hue": "grey",
+                        "fill": "soft",
+                        "corners": "square"
+                      }
+                    ]
+                  }
+                ],
+                "focus": [
+                  "boat"
+                ],
+                "note": "Side view, not to scale: real locks lift about 1 to 10 m."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "The lower gate shuts behind the boat. The upper canal is {gap} higher, so it pushes the upper gate shut (the arrow).\n\n**Paddles** (sluices) in that gate let water in to even the levels. Press play to open them.",
+      "task": {
+        "type": "goal",
+        "prompt": "Fill the chamber until the upper gate opens.",
+        "when": "upOpen == 1",
+        "feedback": "Levels match, the push is gone, and the gate swings open. The water lifted the boat."
+      },
+      "controls": [
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Level gap",
+          "of": "gap",
+          "tone": "warn"
+        },
+        {
+          "label": "Boat raised",
+          "of": "raised",
+          "tone": "accent"
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "bx": {
+              "value": 45,
+              "min": 33,
+              "max": 58,
+              "label": "Boat"
+            }
+          }
+        },
+        {
+          "do": "set",
+          "values": {
+            "t": 0,
+            "lowGate": 0,
+            "showGap": 1
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "lock",
+              "state": {
+                "focus": [
+                  "upperGate"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "The chamber now matches the upper canal, so the upper gate stands open. Drag the boat out: it leaves 4 m higher, and no engine did the lifting.\n\nGoing down works in reverse: the chamber drains before the lower gate opens.",
+      "task": {
+        "type": "goal",
+        "prompt": "Drag the boat out onto the upper canal.",
+        "when": "bx >= 80",
+        "feedback": "Through. Water did the lifting; the gates only ever opened between equal levels."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "bx": {
+              "value": 45,
+              "min": 33,
+              "max": 87,
+              "label": "Boat"
+            }
+          }
+        },
+        {
+          "do": "set",
+          "values": {
+            "t": 8,
+            "lowGate": 0,
+            "showGap": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "lock",
+              "state": {
+                "focus": [
+                  "boat"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "question": "Teach me to tie a bowline",
+  "lesson": {
+    "title": "Tie a bowline",
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Tie a bowline"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Make the rabbit hole",
+        "chapter": "c1",
+        "content": {
+          "text": "A bowline makes a loop that won't slip or shrink, yet unties easily. Grab some rope and copy along.\n\nThe part going up is the **standing part**. Drag the red end along the dashed line, crossing *in front of* the standing part. The small loop you make is the rabbit's hole.",
+          "task": {
+            "type": "goal",
+            "prompt": "Lead the end across the front to make the hole",
+            "when": "done >= 97"
+          },
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "stage": {
+                  "value": 1,
+                  "min": 1,
+                  "max": 4,
+                  "step": 1,
+                  "label": "Stage"
+                },
+                "done": {
+                  "value": 0,
+                  "measured": true,
+                  "min": 0,
+                  "max": 1,
+                  "format": "0"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const P=[[215,12],[215,70],[215,120],[215,175],[226,215],[265,238],[305,218],[315,182],[292,154],[255,148],[215,156],[175,180],[142,225],[125,285],[150,350],[230,382],[310,355],[338,300],[318,262],[290,222],[284,185],[286,145],[283,95],[255,62],[215,54],[180,64],[174,92],[195,116],[228,132],[252,160],[258,200],[258,240],[255,278]];\nP.forEach(p=>{p[0]=(p[0]-230)*1.45+250;});\nconst N=16,S=[];\nfor(let i=0;i<P.length-1;i++){__tick();const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];for(let j=0;j<N;j++){__tick();const t=j/N;S.push([0,1].map(k=>0.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)));}}\nS.push(P[P.length-1]);\nconst I=u=>Math.round(u*N);\nexa.circle({x:240,y:328,r:30,fill:'brown',solid:true});\nexa.text('standing part',{x:246,y:22,size:13,tone:'muted'});\nconst guide=exa.path({points:[S[0],S[1]],stroke:'muted',width:2,dash:[5,6],fill:'none'});\nconst mk=(w,c)=>exa.path({points:[S[0],S[1]],stroke:c,width:w,fill:'none'});\nconst base=[mk(19,'brown'),mk(14,'gold')];\nconst over=[[9.6,10.4],[20.7,21.3],[0.5,0.95],[4.6,6.1],[27.1,29.2]].map(([a,b])=>({a:I(a),b:I(b),c:mk(19,'brown'),g:mk(14,'gold')}));\nconst halo=exa.circle({x:0,y:0,r:24,fill:'red',opacity:0.18});\nconst tip=exa.circle({x:0,y:0,r:8,fill:'red'});\nconst start=[0,2.6,12,21.6,2.6],stop=[0,12,21.6,32,32];\nlet cur=I(2.6),run=0,busy=false,q=0,wrong=0;\nfunction draw(){\n base.forEach(p=>p.set({points:S.slice(0,cur+1)}));\n over.forEach(o=>{const vis=cur>o.a+1;o.c.show(vis);o.g.show(vis);if(vis){o.c.set({points:S.slice(o.a,Math.min(o.b,cur)+1)});o.g.set({points:S.slice(Math.max(0,o.a-10),Math.min(o.b+10,cur)+1)});}});\n const [x,y]=S[cur];halo.set({x,y});tip.set({x,y});\n const st=exa.v.stage,e=I(stop[st]);\n const g=st<4&&e-cur>2;guide.show(g);if(g)guide.set({points:S.slice(cur,e+1)});\n if(st<4)exa.out({done:Math.round(100*(cur-I(start[st]))/(e-I(start[st])))});\n}\nconst fin=['','There is the hole. The end lies on top.','Out of the hole, coming from behind.','That is a bowline.'];\nfunction check(){if(cur>=I(stop[exa.v.stage]))exa.status(fin[exa.v.stage]||'');}\nfunction move(x,y){\n if(exa.v.stage>3||busy)return;\n const lo=I(start[exa.v.stage]),hi=I(stop[exa.v.stage]);let best=cur,bd=1e9;\n for(let i=Math.max(lo,cur-14);i<=Math.min(hi,cur+14);i++){__tick();const d=Math.hypot(S[i][0]-x,S[i][1]-y);if(d<bd){bd=d;best=i;}}\n if(bd<70){cur=best;draw();check();}\n}\nhalo.drag(move);tip.drag(move);\nasync function glide(to,sec){const id=++run,from=cur;busy=true;await exa.tween(sec,k=>{if(id!==run)return;cur=Math.round(exa.lerp(from,to,k));draw();});if(id===run)busy=false;return id===run;}\nconst show=exa.button('Show me',async()=>{const st=exa.v.stage;if(st>3)return;run++;cur=I(start[st]);draw();exa.status('');if(await glide(I(stop[st]),4))check();});\nconst Q=[['Make the small loop: which side of the standing part does the end cross?','front',11.5,'the end crosses in front to make the hole.'],['Bring the end up through the hole: which side does it enter from?','behind',21.6,'the rabbit comes up from behind the hole.'],['Now round the standing part: which side first?','behind',25.5,'the rabbit goes behind the tree first.'],['Back into the hole: which side does it enter from?','front',32,'it goes down the hole from the front.']];\nasync function pick(side){\n if(busy||q>3||exa.v.stage<4)return;\n const a=Q[q];\n if(side!==a[1]){wrong++;exa.status('Not that way: '+a[3]+' Try again.');return;}\n exa.status('Yes, '+a[3]);\n if(!await glide(I(a[2]),2.2))return;\n q++;exa.out({done:q*25});\n exa.status(q<4?Q[q][0]:(wrong?'Tied, with '+wrong+' wrong turn'+(wrong>1?'s':'')+'. Start over for a clean run.':'Tied with no wrong turns.'));\n}\nconst bf=exa.button('In front',()=>pick('front')),bb=exa.button('From behind',()=>pick('behind'));\nfunction reset(){run++;busy=false;q=0;wrong=0;const st=exa.v.stage;cur=I(start[st]);show.show(st<4);bf.show(st>3);bb.show(st>3);again.show(st>3);halo.show(st<4);draw();if(st>3)exa.out({done:0});exa.status(st>3?Q[0][0]:'');}\nconst again=exa.button('Start over',()=>reset());\nexa.on('stage',reset);",
+                    "params": {
+                      "stage": {
+                        "=": "stage"
+                      }
+                    },
+                    "ranges": {
+                      "stage": {
+                        "min": 1,
+                        "max": 4,
+                        "step": 1
+                      }
+                    }
+                  },
+                  "display": {}
+                }
+              ]
+            },
+            {
+              "do": "bind",
+              "binding": {
+                "from": {
+                  "component": "scene",
+                  "property": "done"
+                },
+                "to": {
+                  "value": "done"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s2",
+        "title": "Up through the hole",
+        "chapter": "c1",
+        "content": {
+          "text": "The red end is the rabbit. Take it around the brown post, or whatever you're tying to, then bring it **up through the hole from behind**.\n\nWatch the hole's lower edge: the rope passes *under* it, then comes out on top. The big loop you leave below is the finished loop, so set its size now.",
+          "task": {
+            "type": "goal",
+            "prompt": "Bring the end round the post and up out of the hole",
+            "when": "done >= 97"
+          },
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "set",
+              "values": {
+                "stage": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s3",
+        "title": "Round the tree, back down",
+        "chapter": "c1",
+        "content": {
+          "text": "The standing part is the tree. The rabbit runs **behind the tree**, comes round to the front, and goes **back down the hole**.\n\nOn your rope, hold the end together with the side of the big loop next to it, then pull the standing part to tighten. Leave a tail at least 12 rope-widths long. The hole now grips both strands, and pulling harder makes it grip more.",
+          "task": {
+            "type": "goal",
+            "prompt": "Go behind the tree and back down the hole",
+            "when": "done >= 97"
+          },
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "set",
+              "values": {
+                "stage": 3
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s4",
+        "title": "Tie it from memory",
+        "chapter": "c1",
+        "content": {
+          "text": "Now without the dashed line. At each turn, choose whether the end goes **in front** or **from behind**.\n\nThen tie it on your own rope and compare. To untie it, push the bend behind the standing part away from the knot. A bowline can shake loose when slack, so don't trust your weight or safety to it without proper training.",
+          "task": {
+            "type": "goal",
+            "prompt": "Tie the whole knot by choosing each turn",
+            "when": "done >= 100"
+          },
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "set",
+              "values": {
+                "stage": 4
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

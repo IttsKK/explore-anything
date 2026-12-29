@@ -1,0 +1,18 @@
+{
+  "name": "@explore/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure workspace logic: validation, layout, questions, activity. No rendering, no I/O.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "tsc -p ."
+  },
+  "dependencies": {
+    "@explore/protocol": "workspace:*",
+    "mathjs": "15.3.0",
+    "zod": "4.6.7"
+  }
+}

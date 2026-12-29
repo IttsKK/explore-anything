@@ -1,0 +1,76 @@
+{
+  "question": "How do rockets land standing up?",
+  "shot": {
+    "wait": 1.5
+  },
+  "lesson": {
+    "title": "Landing a rocket on its tail",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Landing a rocket on its tail"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Time the burn",
+        "chapter": "c1",
+        "content": {
+          "text": "Even at its lowest power, this rocket's engine pushes harder than the rocket weighs, much like a Falcon 9's, so it can't hover. Light it, then use thrust to keep the dashed line on the ground.",
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const G=9.8, V0=180, H0=1800, GY=352, S=222/H0;\nexa.rect({x:0,y:0,w:800,h:400,fill:exa.down(exa.mix('blue','surface',0.55),'surface'),opacity:0.5});\nexa.rect({x:0,y:GY,w:800,h:48,fill:'green',solid:true});\nexa.rect({x:320,y:GY,w:160,h:9,r:3,fill:'grey',solid:true});\nconst stopLine=exa.line({x1:240,y1:200,x2:560,y2:200,stroke:'accent',width:3,dash:'8 6'});\nconst stopText=exa.text('Will stop here',{x:572,y:200,size:15,tone:'accent',bold:true});\nconst R=exa.group({x:400,y:130});\nconst flame=exa.path({in:R,points:[[-9,0],[0,50],[9,0]],closed:true,smooth:true,fill:'orange'});\nconst core=exa.path({in:R,points:[[-5,0],[0,28],[5,0]],closed:true,smooth:true,fill:'yellow'});\nexa.line({in:R,x1:-10,y1:-22,x2:-27,y2:0,stroke:'black',width:4});\nexa.line({in:R,x1:10,y1:-22,x2:27,y2:0,stroke:'black',width:4});\nexa.path({in:R,points:[[-7,-6],[7,-6],[10,1],[-10,1]],closed:true,fill:'black',solid:true});\nexa.rect({in:R,x:-12,y:-108,w:24,h:103,r:4,fill:'silver',solid:true});\nexa.rect({in:R,x:-12,y:-108,w:24,h:18,r:4,fill:'black',solid:true});\nexa.rect({in:R,x:-23,y:-88,w:11,h:5,fill:'grey',solid:true});\nexa.rect({in:R,x:12,y:-88,w:11,h:5,fill:'grey',solid:true});\nconst boom=exa.glow({x:400,y:GY-10,r:90,fill:'orange'}); boom.show(false);\nconst wA=exa.arrow({x1:345,y1:60,x2:345,y2:95,tone:'ink'});\nconst wT=exa.text('Weight',{x:333,y:75,size:14,align:'right'});\nconst tA=exa.arrow({x1:455,y1:95,x2:455,y2:30,tone:'warn'});\nconst tT=exa.text('Engine push',{x:468,y:75,size:14,tone:'warn'});\nexa.text('Falling',{x:30,y:32,size:14,tone:'muted'});\nconst sp=exa.text('',{x:30,y:58,size:24,bold:true});\nexa.text('Height',{x:30,y:94,size:14,tone:'muted'});\nconst ht=exa.text('',{x:30,y:120,size:24,bold:true});\nexa.text('Fuel',{x:30,y:156,size:14,tone:'muted'});\nexa.rect({x:30,y:170,w:120,h:12,r:6,fill:'grid'});\nconst fu=exa.rect({x:30,y:170,w:120,h:12,r:6,fill:'warn'});\nlet h,v,lit,fuel,T,over,wait,touched=false,turned;\nconst pad=exa.pad({up:'More thrust',down:'Less thrust'});\nfunction reset(){h=H0;v=V0;lit=false;fuel=420;T=22;over=false;wait=0;turned=false;boom.show(false);R.set({rotate:0});exa.status('Falling with the engine off');light.enable(true);draw();}\nconst light=exa.button('Light the engine',()=>{if(over||lit||fuel<=0)return;touched=true;lit=true;light.enable(false);exa.status('Engine lit. Keep the dashed line on the ground');},{primary:true});\nexa.button('Drop again',()=>{touched=true;reset();});\nfunction draw(){\n const y=GY-h*S; R.set({y});\n flame.show(lit&&!over);core.show(lit&&!over);\n flame.set({points:[[-9,0],[0,20+T*1.5],[9,0]]});\n const my=y-60;\n wA.set({y1:my,y2:my+34});wT.set({y:my+15});wA.show(!over);wT.show(!over);\n tA.set({y1:my+34,y2:my+34-34*T/G});tT.set({y:my+15});tA.show(lit&&!over);tT.show(lit&&!over);\n sp.set({text:(v<-0.5?'Up ':'')+Math.round(Math.abs(v))+' m/s'});ht.set({text:Math.round(Math.max(0,h))+' m'});\n fu.set({w:Math.max(0.1,120*fuel/420)});\n const show=lit&&!over&&v>0;stopLine.show(show);stopText.show(show);\n if(show){const s=h-v*v/(2*(T-G));const ly=s>=0?GY-s*S:Math.min(386,GY-s*S);stopLine.set({y1:ly,y2:ly});stopText.set({y:ly,text:s<-3?'Too late: more thrust':s>40?'Will stop up here':'Will stop here'});}\n}\nfunction end(){\n over=true;const hit=v;h=0;lit=false;light.enable(false);\n if(hit<=10){exa.status(hit<=5?'Landed at '+Math.round(hit)+' m/s. Speed and height ran out together':'Hard landing at '+Math.round(hit)+' m/s. A real rocket would break its legs');}\n else{boom.show(true);R.set({rotate:78});exa.status('Crashed at '+Math.round(hit)+' m/s. '+(turned?'It stopped too high, climbed, and ran out of fuel':'Not enough height left to stop'));}\n draw();\n}\nreset();\nexa.loop(d=>{\n if(over){wait+=d;if(!touched&&wait>3)reset();return;}\n let left=Math.min(d,0.05)*1.2;\n while(left>0&&!over){__tick();const q=Math.min(left,0.01);left-=q;\n  if(lit){T=exa.clamp(T+pad.y*14*q,15,30);fuel-=T*q;v-=(T-G)*q;\n   if(v<0&&!turned){turned=true;exa.status('Stopped too high. It cannot hover, so now it is climbing');}\n   if(fuel<=0){fuel=0;lit=false;exa.status('Out of fuel');}\n  }else v+=(v>0?G*(1-v*v/(V0*V0)):G)*q;\n  h-=v*q;if(h<=0)end();}\n if(!over)draw();\n});\nexa.probe('ideal burn: steady thrust lit at the right height gives touchdown speed; 0.1 s late gives',()=>{const a=12.2,H=V0*V0/(2*a);return {height:H,late:Math.sqrt(2*a*18)}});",
+                    "params": {},
+                    "ranges": {},
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "s2",
+        "title": "Keep it upright",
+        "chapter": "c1",
+        "content": {
+          "text": "The push comes from the bottom, so steering means swinging the tail. To move sideways you must lean, then lean back to stop. Get to the pad, upright.",
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "balance",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const GY=350, PX=400, M=3.3;\nexa.rect({x:0,y:0,w:800,h:400,fill:exa.down(exa.mix('blue','surface',0.55),'surface'),opacity:0.5});\nexa.rect({x:0,y:GY,w:800,h:50,fill:'green',solid:true});\nexa.rect({x:PX-65,y:GY,w:130,h:10,r:3,fill:'grey',solid:true});\nexa.text('Landing pad',{x:PX,y:378,size:14,align:'center'});\nexa.text('Slowed near the ground. Engine power is handled for you',{x:20,y:24,size:13,tone:'muted'});\nconst R=exa.group({x:250,y:190});\nconst F=exa.group({in:R,x:0,y:0});\nexa.path({in:F,points:[[-11,0],[0,58],[11,0]],closed:true,smooth:true,fill:'orange'});\nexa.path({in:F,points:[[-6,0],[0,32],[6,0]],closed:true,smooth:true,fill:'yellow'});\nexa.line({in:R,x1:-13,y1:-28,x2:-34,y2:0,stroke:'black',width:5});\nexa.line({in:R,x1:13,y1:-28,x2:34,y2:0,stroke:'black',width:5});\nexa.path({in:R,points:[[-9,-8],[9,-8],[12,1],[-12,1]],closed:true,fill:'black',solid:true});\nexa.rect({in:R,x:-15,y:-150,w:30,h:144,r:5,fill:'silver',solid:true});\nexa.rect({in:R,x:-15,y:-150,w:30,h:24,r:5,fill:'black',solid:true});\nexa.rect({in:R,x:-29,y:-122,w:14,h:6,fill:'grey',solid:true});\nexa.rect({in:R,x:15,y:-122,w:14,h:6,fill:'grey',solid:true});\nconst wind=exa.arrow({x1:100,y1:100,x2:180,y2:100,tone:'accent'});\nconst windT=exa.text('Gust',{x:140,y:80,size:15,tone:'accent',bold:true,align:'center'});\nconst boom=exa.glow({x:400,y:GY-10,r:90,fill:'orange'});\nlet x,y,vx,a,w,t,over,wait,gusts,touched=false,run=0,g;\nconst pad=exa.pad({left:'Lean left',right:'Lean right'});\nfunction reset(){run++;const r=exa.random(run);x=run%2?270:530;y=185;vx=0;a=0;w=0;t=0;g=0;over=false;wait=0;\n gusts=[{at:3+r()*2,d:r()<0.5?-1:1},{at:8+r()*2,d:r()<0.5?-1:1}];boom.show(false);F.show(true);exa.status('Lean towards the pad, then lean back to stop');draw();}\nexa.button('Try again',()=>{touched=true;reset();});\nfunction draw(){R.set({x,y,rotate:a*180/Math.PI});F.set({rotate:-pad.x*14});\n const on=g!==0&&!over;wind.show(on);windT.show(on);\n if(on){const c=x-g*110;wind.set({x1:c-g*35,x2:c+g*35,y1:Math.max(70,y-110),y2:Math.max(70,y-110)});windT.set({x:c,y:Math.max(70,y-110)-20});}}\nfunction end(ok,msg){over=true;F.show(false);wind.show(false);windT.show(false);if(ok){a=0;y=GY;}else{boom.set({x:exa.clamp(x,90,710),y:Math.min(y,GY)-10});boom.show(true);}draw();exa.status(msg);}\nreset();\nexa.loop(d=>{\n if(over){wait+=d;if(!touched&&wait>3)reset();return;}\n const dt=Math.min(d,0.05);t+=dt;if(Math.abs(pad.x)>0.1)touched=true;\n g=0;gusts.forEach(q=>{if(t>q.at&&t<q.at+1)g=q.d;});\n w+=(pad.x*0.5+g*0.1-w*0.9)*dt;a+=w*dt;\n vx+=(9.8*M*Math.tan(a)+g*6)*dt;x+=vx*dt;y+=10*dt;\n const deg=Math.abs(a)*180/Math.PI;\n if(deg>40)return end(false,'Leaned too far. The push went sideways instead of up');\n if(x<45||x>755)return end(false,'Drifted away from the pad');\n if(y>=GY){\n  if(Math.abs(x-PX)>65)end(false,'Missed the pad');\n  else if(deg>8)end(false,'Over the pad, but leaning too much to stand');\n  else if(Math.abs(vx)>16)end(false,'Still sliding sideways, so it tripped over its legs');\n  else end(true,'Landed upright, in the right place, with no sideways slide');\n  return;}\n draw();\n});",
+                    "params": {},
+                    "ranges": {},
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

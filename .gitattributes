@@ -1,0 +1,2 @@
+# The same on every system: a build check compares files byte for byte.
+* text=auto eol=lf

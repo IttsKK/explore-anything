@@ -1,0 +1,23 @@
+name: Share a lesson
+description: Made something good? We'll add it to the gallery.
+title: "Lesson: "
+labels: [gallery]
+body:
+  - type: input
+    id: question
+    attributes: { label: "What did you ask?", placeholder: "Why does a boomerang come back?" }
+    validations: { required: true }
+  - type: textarea
+    id: link
+    attributes: { label: The lesson's link, description: "In Explore Anything, use the link button at the top of the lesson, or ask your AI to share it. Paste the whole thing: the lesson is inside the link." }
+    validations: { required: true }
+  - type: input
+    id: by
+    attributes: { label: "Who should we credit?", description: Leave empty for no credit. }
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Before you send it
+      options:
+        - { label: "I played it through, and as far as I know what it says is true.", required: true }
+        - { label: "It has nothing private in it, and it can be published under this project's MIT license.", required: true }

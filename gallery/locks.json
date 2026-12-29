@@ -1,0 +1,114 @@
+{
+  "question": "How do locks open, and how does picking work?",
+  "shot": {
+    "press": false
+  },
+  "lesson": {
+    "title": "How locks open, and how picking works",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "How locks open, and how picking works"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "What the key does",
+        "chapter": "c1",
+        "content": {
+          "text": "The right key lifts every pin so its break sits on the split line, and nothing stops the barrel turning. Press **Turn**, then try a wrong key.",
+          "notes": [],
+          "controls": [
+            "keyin"
+          ],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "keyin": {
+                  "value": 0,
+                  "min": 0,
+                  "max": 100,
+                  "label": "Key pushed in",
+                  "format": "0"
+                },
+                "stage": {
+                  "value": 0,
+                  "min": 0,
+                  "max": 1,
+                  "step": 1
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const X=[290,346,402,458,514], L=[52,84,64,92,58], S=190, C=260, REST=300, D=66;\nconst wrongL=[70,84,50,92,58], order=[2,4,0,3,1], slack=[4,8,0,6,2];\nlet wrong=false, th=0, busy=false, token=0, tension=true, open=false, held=-1, want=REST, pickX=346, d=0;\nconst set=[false,false,false,false,false], kp=L.map(l=>REST-l), db=kp.slice();\nconst P=y=>y;\n// lock body\nexa.rect({x:230,y:36,w:330,h:316,r:10,fill:\"grey\",solid:true});\nexa.rect({x:230,y:S,w:330,h:140,fill:\"gold\",solid:true});\nX.forEach(x=>exa.rect({x:x-15,y:48,w:30,h:S-48,fill:\"surface\"}));\nconst low=X.map(()=>exa.path({points:[[0,0],[1,0],[1,1]],closed:true,fill:\"surface\"}));\nconst way=exa.path({points:[[0,0],[1,0],[1,1]],closed:true,fill:\"surface\"});\nfunction prof(){\n  const c=wrong?wrongL:L, p=[[225,234]];\n  c.forEach((l,i)=>{ const y=S+l; p.push([X[i]-8,y],[X[i]+8,y]); if(i<4) p.push([X[i]+28,Math.min(y,S+c[i+1])-8]); });\n  p.push([552,314]); return p;\n}\nfunction at(x){\n  const p=prof();\n  for(let i=1;i<p.length;i++) {__tick();if(x<=p[i][0]&&x>=p[i-1][0]) return exa.lerp(p[i-1][1],p[i][1],(x-p[i-1][0])/(p[i][0]-p[i-1][0]));}\n  return REST;\n}\nconst key=exa.path({points:[[0,0],[1,0],[1,1]],closed:true,fill:\"silver\",solid:true});\nconst bow=exa.path({points:[[0,0],[1,0],[1,1]],closed:true,smooth:true,fill:\"silver\",solid:true});\nconst pick=exa.path({points:[[0,0],[1,1]],smooth:true,stroke:\"ink\",width:6});\nconst wrench=exa.path({points:[[150,388],[196,326],[262,326]],stroke:\"brown\",width:8});\nconst springs=X.map(()=>exa.path({points:[[0,0],[1,1]],stroke:\"muted\",width:2}));\nconst tops=X.map(x=>exa.rect({x:x-13,y:100,w:26,h:D,r:3,fill:\"blue\",solid:true}));\nconst bots=X.map(()=>exa.path({points:[[0,0],[1,0],[1,1]],closed:true,fill:\"copper\",solid:true}));\n// the barrel's outside, which rolls into view as it turns\nconst skin=exa.group({});\nexa.rect({in:skin,x:230,y:S,w:330,h:140,fill:exa.down(\"gold\",exa.mix(\"gold\",\"surface\",0.45),\"gold\",exa.mix(\"gold\",\"ink\",0.35))});\nconst seams=[-2.4,-1.6,-0.8,0.8,1.6,2.4].map(()=>exa.line({in:skin,x1:231,y1:0,x2:559,y2:0,stroke:exa.mix(\"gold\",\"ink\",0.3),width:1.5}));\nconst oval=(x,y,rx,ry)=>Array.from({length:24},(_,i)=>[x+rx*Math.cos(i*Math.PI/12),y+ry*Math.sin(i*Math.PI/12)]);\nconst mouths=X.map(()=>exa.path({in:skin,points:oval(0,0,1,1),closed:true,fill:\"ink\"}));\nconst caps=X.map(()=>exa.path({in:skin,points:oval(0,0,1,1),closed:true,fill:\"copper\"}));\nconst marks=X.map(x=>exa.line({x1:x-17,y1:S,x2:x+17,y2:S,stroke:\"warn\",width:5}));\n// names\nexa.text(\"Springs\",{x:216,y:72,align:\"right\"});\nexa.text(\"Top pins (blue)\",{x:216,y:130,align:\"right\"});\nexa.text(\"Split line\",{x:216,y:S,align:\"right\",bold:true});\nexa.text(\"Bottom pins (copper)\",{x:216,y:214,align:\"right\"});\n// front view\nconst FX=685, front=exa.group({});\nexa.rect({in:front,x:FX-42,y:36,w:84,h:160,r:10,fill:\"grey\",solid:true});\nexa.circle({in:front,x:FX,y:C,r:92,fill:\"grey\",solid:true});\nexa.rect({in:front,x:FX-15,y:48,w:30,h:S-44,fill:\"surface\"});\nconst plug=exa.group({in:front,x:FX,y:C});\nexa.circle({in:plug,x:0,y:0,r:70,fill:\"gold\",solid:true});\nexa.rect({in:plug,x:-15,y:-70,w:30,h:110,fill:\"surface\"});\nexa.rect({in:plug,x:-7,y:38,w:14,h:22,fill:\"surface\"});\nconst fKey=exa.rect({in:plug,x:-6,y:0,w:12,h:58,fill:\"silver\",solid:true});\nconst fBot=exa.rect({in:plug,x:-13,y:0,w:26,h:50,r:3,fill:\"copper\",solid:true});\nconst fSpring=exa.path({in:front,points:[[0,0],[1,1]],stroke:\"muted\",width:2});\nconst fTop=exa.rect({in:front,x:FX-13,y:100,w:26,h:D,r:3,fill:\"blue\",solid:true});\nexa.text(\"From the front, cut at pin 1\",{in:front,x:FX,y:374,align:\"center\"});\n// view from above, for picking\nconst above=exa.group({});\nexa.rect({in:above,x:600,y:36,w:170,h:290,r:10,fill:\"gold\",solid:true});\nconst holes=X.map((x,i)=>exa.circle({in:above,x:FX,y:66+i*57,r:22,fill:\"surface\",stroke:\"ink\",width:1.5}));\nconst dots=X.map((x,i)=>exa.circle({in:above,x:FX,y:66+i*57,r:16,fill:\"blue\",solid:true}));\nX.forEach((x,i)=>exa.text(String(i+1),{in:above,x:616,y:66+i*57,bold:true}));\nX.forEach((x,i)=>exa.text(String(i+1),{x,y:24,align:\"center\",bold:true}));\nexa.text(\"Looking down at the split line\",{in:above,x:FX,y:350,align:\"center\"});\nexa.text(\"Barrel holes, misfit exaggerated\",{in:above,x:FX,y:372,align:\"center\",tone:\"muted\"});\n\nconst zig=(x,y)=>Array.from({length:13},(_,j)=>[x+(j===0||j===12?0:j%2?9:-9),exa.lerp(50,y,j/12)]);\nconst binding=()=>tension?order.find(i=>!set[i]):undefined;\nconst blocked=()=>X.map((x,i)=>i).filter(i=>Math.abs(kp[i]-S)>1.5);\nfunction draw(){\n  const s1=exa.v.stage===1, sh=-(100-exa.v.keyin)*3.4;\n  if(!s1&&th<0.1) X.forEach((x,i)=>{ kp[i]=Math.min(REST,at(x-sh))-L[i]; db[i]=kp[i]; });\n  // Turning towards you, the pin holes come over the top and end up facing you.\n  skin.show(th>0.06); skin.set({opacity:exa.clamp((th-0.06)*5,0.01,1)});\n  if(th>0.06){\n    [-2.4,-1.6,-0.8,0.8,1.6,2.4].forEach((a,i)=>{ const c=a+th, y=C-70*Math.cos(c); seams[i].set({y1:y,y2:y}); seams[i].show(Math.sin(c)>0.05); });\n    X.forEach((x,i)=>{ const y=C-70*Math.cos(th), k=Math.max(0.02,Math.sin(th)); mouths[i].set({points:oval(x,y,15,15*k)}); caps[i].set({points:oval(x,y,12.5,12.5*k)}); });\n  }\n  way.set({points:[[230,P(296)],[560,P(296)],[560,P(322)],[230,P(322)]]});\n  X.forEach((x,i)=>{\n    low[i].set({points:[[x-15,P(S)],[x+15,P(S)],[x+15,P(300)],[x-15,P(300)]]});\n    const a=kp[i], b=a+L[i];\n    bots[i].set({points:[[x-13,P(a)],[x+13,P(a)],[x+13,P(b-10)],[x+4,P(b)],[x-4,P(b)],[x-13,P(b-10)]]});\n    tops[i].set({y:db[i]-D}); springs[i].set({points:zig(x,db[i]-D)});\n    const clear=s1?set[i]:Math.abs(kp[i]-S)<=1.5;\n    marks[i].set({stroke:clear?\"ok\":\"warn\"});\n  });\n  if(!s1){\n    key.set({points:prof().concat([[540,320],[225,320]]).map(([x,y])=>[th>0.06?Math.max(232,x+sh):x+sh,P(y)])});\n    // The handle is flat: turned, you see its edge.\n    const e=y=>{ const v=(y-280)*Math.cos(th); return 280+(Math.abs(v)<7?7*Math.sign(y-280):v)-20*Math.sin(th); };\n    bow.set({points:[[228,240],[190,234],[130,236],[98,262],[98,300],[130,336],[190,340],[228,318]].map(([x,y])=>[x+sh,e(y)])});\n    const w=0;\n    plug.set({rotate:th*180/Math.PI});\n    fBot.set({y:kp[w]-C,h:L[w]}); fTop.set({y:db[w]-D}); fSpring.set({points:zig(FX,db[w]-D)});\n    const ky=kp[w]+L[w]; fKey.show(exa.v.keyin>5); fKey.set({y:ky-C,h:318-ky});\n  } else {\n    const tip=held>=0?kp[held]+L[held]:305;\n    pick.set({points:[[24,352],[180,316],[pickX-22,315],[pickX-5,309],[pickX,tip+3]]});\n    const b=binding();\n    X.forEach((x,i)=>{ holes[i].set({x:FX+d-slack[i]}); dots[i].set({fill:set[i]?\"green\":i===b?\"orange\":\"blue\"}); });\n  }\n}\nfunction describe(){\n  if(exa.v.stage===1||busy) return;\n  const n=blocked().length;\n  exa.status(th>0.5?\"Open. Top pins stay in the body, bottom pins roll round with the barrel\":n?n+(n===1?\" pin still crosses\":\" pins still cross\")+\" the split line\":\"Every break is on the split line\");\n}\nasync function slide(to,my){\n  const from=exa.v.keyin;\n  await exa.tween(1.5,k=>{ if(my===token) exa.set(\"keyin\",exa.lerp(from,to,k)); });\n}\nasync function rotateTo(a,time){ const f=th; await exa.tween(time,k=>{ th=exa.lerp(f,a,k); draw(); }); }\nconst turnB=exa.button(\"Turn\",async()=>{\n  if(busy) return; token++; busy=true;\n  if(th>0.5){ await rotateTo(0,0.7); turnB.label(\"Turn\"); }\n  else if(blocked().length){\n    await rotateTo(0.05,0.12); await rotateTo(0,0.15);\n    busy=false; const n=blocked().length;\n    exa.status(\"Stuck: \"+n+(n===1?\" pin is\":\" pins are\")+\" wedged across the split line\"); return;\n  } else { await rotateTo(1.4,1); turnB.label(\"Turn back\"); }\n  busy=false; draw(); describe();\n},{primary:true});\nconst swapB=exa.button(\"Try a wrong key\",async()=>{\n  if(busy) return; const my=++token; busy=true;\n  if(th>0.1){ await rotateTo(0,0.5); turnB.label(\"Turn\"); }\n  await slide(0,my); wrong=!wrong; swapB.label(wrong?\"Use the right key\":\"Try a wrong key\");\n  await slide(100,my); busy=false; draw(); describe();\n});\nlet last=null;\n[key,bow].forEach(p=>p.drag(x=>{\n  if(busy) return; token++;\n  if(th>0.1){ exa.status(\"A turned key can't be pulled out. Turn it back first\"); return; }\n  if(last!==null) exa.set(\"keyin\",exa.clamp(exa.v.keyin+(x-last)/3.4,0,100));\n  last=x;\n},()=>{ last=null; }));\n\n// picking\nfunction resetPick(){ set.fill(false); open=false; th=0; held=-1; L.forEach((l,i)=>{ kp[i]=REST-l; db[i]=kp[i]; }); }\nfunction sayBind(){ const b=binding(); if(b!==undefined) exa.status(\"Pin \"+(b+1)+\" is pinched, so it feels stiff. Push it up\"); }\nfunction grab(i,y){\n  if(exa.v.stage!==1||open||busy) return;\n  if(set[i]){ return; }\n  held=i; pickX=X[i]; want=exa.clamp(y,S-40,REST-L[i]);\n}\nfunction drop(){\n  const i=held; held=-1;\n  if(i>=0&&!open&&!set[i]) exa.status(!tension?\"Without turning pressure, every pin springs back\":i!==binding()?\"Pin \"+(i+1)+\" is loose, so it springs back\":\"Not high enough: pin \"+(i+1)+\" springs back\");\n}\nX.forEach((x,i)=>{ let g=null;\n  const f=(px,py)=>{ if(g===null) g=py-kp[i]; grab(i,py-g); }, e=()=>{ g=null; drop(); };\n  bots[i].drag(f,e); tops[i].drag(f,e);\n});\nasync function opened(){ open=true; busy=true; pushB.enable(false); await rotateTo(1.4,1.1); busy=false; exa.status(\"Open. All five top pins are held above the split line\"); }\nconst pushB=exa.button(\"Push the stiff pin\",()=>{\n  const b=binding(); if(b===undefined||open||busy||held>=0) return;\n  grab(b,S-10);\n},{primary:true});\nconst tenB=exa.button(\"Let go of the turning tool\",()=>{\n  if(busy) return;\n  tension=!tension; resetPick(); pushB.enable(tension);\n  tenB.label(tension?\"Let go of the turning tool\":\"Press the turning tool\");\n  if(tension) sayBind(); else exa.status(\"Pressure off: the springs push every pin back down\");\n});\nexa.loop(dt=>{\n  if(exa.v.stage!==1) return;\n  dt=Math.min(dt,0.05);\n  const b=binding();\n  X.forEach((x,i)=>{\n    if(open) return;\n    const goal=held===i&&!set[i]?want:REST-L[i], sp=held===i&&i===b?90:450;\n    kp[i]+=exa.clamp(goal-kp[i],-sp*dt,sp*dt);\n    if(set[i]) db[i]=S; else db[i]=kp[i];\n    if(i===b&&held===i&&kp[i]<=S){\n      set[i]=true; db[i]=S; held=-1;\n      const n=binding();\n      if(n===undefined) opened();\n      else exa.status(\"Click! Pin \"+(i+1)+\" is caught on the ledge. The barrel slips a hair, and pin \"+(n+1)+\" is pinched\");\n    }\n  });\n  const nb=binding(), goalD=!tension?0:nb===undefined?46:6+slack[nb];\n  d+=(goalD-d)*Math.min(1,dt*8);\n  draw();\n});\nexa.on(\"keyin\",()=>{ if(exa.v.stage===0){ draw(); describe(); } });\nexa.on(\"stage\",s=>{\n  token++; const p=s===1;\n  [key,bow,front,turnB,swapB].forEach(o=>o.show(!p));\n  [pick,wrench,above,pushB,tenB].forEach(o=>o.show(p));\n  tension=true; resetPick(); d=0; pushB.enable(true); tenB.label(\"Let go of the turning tool\"); turnB.label(\"Turn\");\n  draw();\n  if(p) sayBind(); else { const my=token; slide(100,my); }\n});",
+                    "params": {
+                      "keyin": {
+                        "=": "keyin"
+                      },
+                      "stage": {
+                        "=": "stage"
+                      }
+                    },
+                    "ranges": {
+                      "keyin": {
+                        "min": 0,
+                        "max": 100
+                      },
+                      "stage": {
+                        "min": 0,
+                        "max": 1,
+                        "step": 1
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "s2",
+        "title": "Pick it yourself",
+        "chapter": "c1",
+        "content": {
+          "text": "Holes never line up perfectly, so gentle turning pinches **one pin at a time**. Find the stiff pin, push until it clicks, then find the next.",
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "picking",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "// Side view, cut open. y down: S is the split line, pins hang to REST in the open keyway.\nconst X=[330,385,440,495,550], S=180, REST=290, D=50, TOP=40, C=270, R=90, L0=290, W0=310, HOOK=46;\nconst brass=\"gold\", dark=exa.mix(\"gold\",\"ink\",0.55);\nlet L=[], order=[], db=[], kp=[], set=[], tight=true, th=0, slip=0, open=false, busy=false, hidden=false, seed=4, played=false;\nconst tip={x:330,y:300}, goal={x:330,y:300};\nlet holding=false, feel=\"\";\n\nexa.rect({x:L0,y:28,w:W0,h:350,r:12,fill:\"grey\",solid:true});\nexa.rect({x:L0,y:S,w:W0,h:2*R,r:0,fill:brass,solid:true});\nexa.rect({x:L0,y:238,w:W0-14,h:110,r:0,fill:dark});\nX.forEach(x=>{ exa.rect({x:x-15,y:TOP,w:30,h:S-TOP,r:0,fill:\"surface\"}); exa.rect({x:x-15,y:S,w:30,h:59,r:0,fill:\"surface\"}); exa.rect({x:x-15,y:237,w:30,h:3,r:0,fill:dark}); });\nconst springs=X.map(()=>exa.path({points:[[0,0],[1,1]],stroke:\"muted\",width:2}));\nconst drivers=X.map(x=>exa.rect({x:x-13,y:0,w:26,h:D,r:3,fill:\"blue\",solid:true}));\nconst keys=X.map(()=>exa.path({points:[[0,0],[1,0],[1,1]],closed:true,fill:\"copper\",solid:true}));\nconst lines=X.map(x=>exa.line({x1:x-17,y1:S,x2:x+17,y2:S,stroke:\"warn\",width:4}));\n\n// tools: a stiff hooked pick and a turning tool resting in the bottom of the keyway\nconst wrench=exa.path({points:[[238,394],[262,345],[322,345]],stroke:\"grey\",width:7});\nconst pick=exa.group({});\nexa.path({in:pick,points:[[-300,HOOK],[-26,HOOK],[-11,HOOK-3],[-4,HOOK-12],[-1,3]],stroke:\"ink\",width:5});\nexa.rect({in:pick,x:-312,y:HOOK-8,w:46,h:16,r:7,fill:\"red\",solid:true});\n\n// the barrel's outside, rolling into view when it opens\nconst skin=exa.group({});\nexa.rect({in:skin,x:L0,y:S,w:W0,h:2*R,r:0,fill:exa.down(\"gold\",exa.mix(\"gold\",\"surface\",0.45),\"gold\",exa.mix(\"gold\",\"ink\",0.35))});\nconst oval=(x,y,a,b)=>Array.from({length:24},(_,i)=>[x+a*Math.cos(i*Math.PI/12),y+b*Math.sin(i*Math.PI/12)]);\nconst mouths=X.map(()=>exa.path({in:skin,points:oval(0,0,1,1),closed:true,fill:\"ink\"}));\nconst caps=X.map(()=>exa.path({in:skin,points:oval(0,0,1,1),closed:true,fill:\"copper\"}));\n\n// the closed lock, for trying it blind\nconst lid=exa.group({});\nexa.rect({in:lid,x:L0,y:28,w:W0,h:350,r:12,fill:\"grey\",solid:true});\n[[308,46],[582,46],[308,360],[582,360]].forEach(([x,y])=>{ exa.circle({in:lid,x,y,r:7,fill:\"silver\",solid:true}); exa.line({in:lid,x1:x-4,y1:y-3,x2:x+4,y2:y+3,stroke:\"ink\",width:2}); });\nlid.show(false);\nX.forEach((x,i)=>exa.text(String(i+1),{x,y:15,align:\"center\",bold:true}));\nconst splitName=exa.text(\"Split line\",{x:278,y:S,align:\"right\",bold:true});\n\n// what you'd see standing at the door\nconst FX=712, FY=190;\nexa.circle({x:FX,y:FY,r:82,fill:\"grey\",solid:true});\nexa.path({points:[[FX-6,FY-80],[FX+6,FY-80],[FX,FY-68]],closed:true,fill:\"surface\"});\nconst face=exa.group({x:FX,y:FY});\nexa.circle({in:face,x:0,y:0,r:62,fill:brass,solid:true});\nexa.path({in:face,points:[[-6,-60],[6,-60],[0,-48]],closed:true,fill:\"ink\"});\nexa.path({in:face,points:[[-6,-28],[6,-28],[6,-6],[2,2],[6,10],[6,40],[-6,40],[-6,12],[-10,4],[-6,-4]],closed:true,fill:\"ink\"});\nconst arm=exa.path({in:face,points:[[0,36],[0,84],[6,93],[24,93]],smooth:true,stroke:\"grey\",width:7});\nexa.text(\"Seen from the door\",{x:FX,y:312,align:\"center\"});\n\nconst grabme=exa.tag(\"Drag the pick\",{x:120,y:290,tone:\"accent\"});\nconst area=exa.rect({x:14,y:30,w:586,h:350,fill:\"surface\",opacity:0.01});\n\nconst zig=(x,y)=>Array.from({length:13},(_,j)=>[x+(j===0||j===12?0:j%2?9:-9),exa.lerp(TOP+2,y,j/12)]);\nconst stiff=()=>tight&&!open?order.find(i=>!set[i]):undefined;\nfunction deal(){\n  const r=exa.random(seed++);\n  L=X.map(()=>Math.round(62+r()*33));\n  order=[0,1,2,3,4].map(i=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);\n  kp=L.map(l=>REST-l); db=kp.slice(); set=X.map(()=>false);\n  if(seed===5) order=[2,0,4,1,3];\n  th=0; slip=0; open=false; tight=true; feel=\"\";\n}\n/** How far down a pin's rounded end is, dx from its middle. */\nconst nose=dx=>Math.abs(dx)<14?Math.max(0,(Math.abs(dx)-4)*0.9):Infinity;\nfunction say(s){ if(s!==feel){ feel=s; exa.status(s); } }\nfunction step(dt){\n  const b=stiff(), blind=hidden;\n  // the hand moves towards the finger, no faster than a hand would\n  const go=(k,v)=>{ const d=goal[k]-tip[k]; tip[k]+=exa.clamp(d,-v*dt,v*dt); };\n  go(\"x\",520); go(\"y\",260);\n  let touched=-1;\n  X.forEach((x,i)=>{\n    const n=nose(tip.x-x), bottom=kp[i]+L[i];\n    let want=REST-L[i];\n    if(n<Infinity&&tip.y-n<REST-0.5&&!open){ touched=i; want=tip.y-n-L[i]; }\n    const top=set[i]?S:S-14;\n    if(want<kp[i]){ // pushed up: a pinched pin gives slowly\n      const v=i===b?34:900;\n      kp[i]=Math.max(want,kp[i]-v*dt,top);\n      if(touched===i) tip.y=Math.max(tip.y,kp[i]+L[i]+n);\n    } else kp[i]=Math.min(want,kp[i]+420*dt);\n    // the blue pin rides on the copper one, unless the ledge or the pinch holds it\n    if(set[i]) db[i]=S;\n    else if(kp[i]<=db[i]) db[i]=kp[i];\n    else db[i]=Math.min(kp[i],db[i]+(i===b?60:420)*dt);\n    if(i===b&&db[i]<=S){\n      set[i]=true; db[i]=S; exa.sound.tick({hz:1100});\n      const left=set.filter(s=>!s).length;\n      if(left) say(\"Click! Pin \"+(i+1)+\" is set and the barrel slips a little. \"+(left===1?\"One\":left)+\" to go\");\n      else unlock();\n    }\n  });\n  if(holding&&touched>=0&&!open&&!set[touched]){\n    if(!tight) say(\"Every pin just springs back: nothing is turning the barrel\");\n    else if(touched===b) say(\"Pin \"+(touched+1)+\" is stiff: this is the pinched one. Keep pushing\");\n    else say(\"Pin \"+(touched+1)+\" is springy, so it won't stay. Try another\");\n  }\n  slip+=((tight?set.filter(Boolean).length*0.035+0.02:0)-slip)*Math.min(1,dt*10);\n  const shake=holding&&touched===b&&b!==undefined?Math.sin(clock*70)*0.7:0;\n  draw(shake);\n}\nlet clock=0;\nfunction draw(shake){\n  X.forEach((x,i)=>{\n    const a=kp[i], e=a+L[i];\n    keys[i].set({points:[[x-13,a],[x+13,a],[x+13,e-9],[x+5,e],[x-5,e],[x-13,e-9]]});\n    drivers[i].set({y:db[i]-D}); springs[i].set({points:zig(x,db[i]-D)});\n    lines[i].set({stroke:set[i]?\"ok\":\"warn\"});\n  });\n  pick.set({x:tip.x,y:tip.y+shake});\n  const t=th+slip;\n  face.set({rotate:t*180/Math.PI});\n  skin.show(th>0.03);\n  if(th>0.03){\n    skin.set({opacity:exa.clamp((th-0.03)*5,0.01,1)});\n    X.forEach((x,i)=>{ const y=C-R*Math.cos(th), k=Math.max(0.02,Math.sin(th)); mouths[i].set({points:oval(x,y,15,15*k)}); caps[i].set({points:oval(x,y,12.5,12.5*k)}); });\n  }\n  const drop=49*Math.cos(th);\n  wrench.set({points:[[262-24*Math.cos(th),345+drop],[262,345],[th>0.03?L0:322,345]]});\n}\nasync function unlock(){\n  open=true; busy=true; holding=false; hold.enable(false); goal.x=300; goal.y=300;\n  say(\"That's the last one…\");\n  await exa.tween(0.35,()=>{});\n  pick.show(false);\n  exa.sound.tick({hz:420});\n  await exa.tween(1.1,k=>{ th=1.5*k; });\n  busy=false; exa.out({opened:1});\n  say(hidden?\"Open, by feel alone, the way a real picker does it\":\"You picked it! Now hide the insides and do it by feel\");\n}\nfunction again(){ deal(); pick.show(true); tip.x=goal.x=330; tip.y=goal.y=300; hold.enable(true).label(\"Let go of the turning tool\"); exa.out({opened:0}); }\narea.drag((x,y)=>{\n  if(open||busy) return;\n  if(!played){ played=true; grabme.show(false); }\n  holding=true; goal.x=exa.clamp(x,322,560); goal.y=exa.clamp(y,236,300);\n},()=>{ holding=false; goal.y=300; });\nconst blind=exa.button(\"Hide the insides\",()=>{ if(busy) return; hidden=!hidden; lid.show(hidden); splitName.show(!hidden); blind.label(hidden?\"Show the insides\":\"Hide the insides\"); if(open) again(); say(hidden?\"Only the feel to go on now: springy or stiff?\":\"Drag the pick up under each pin to find the stiff one\"); });\nconst hold=exa.button(\"Let go of the turning tool\",()=>{\n  if(open||busy) return;\n  tight=!tight; hold.label(tight?\"Let go of the turning tool\":\"Turn gently again\");\n  if(!tight) set=set.map(()=>false);\n  say(tight?\"Turning gently: one pin is pinched again\":\"No turning, no ledge: every pin drops back\");\n});\nexa.button(\"New lock\",()=>{ if(busy) return; again(); say(\"A new lock, pinched in a different order\"); });\ndeal(); exa.out({opened:0});\nsay(\"Drag the pick up under each pin to find the stiff one\");\nexa.loop(dt=>{ dt=Math.min(dt,0.04); clock+=dt; step(dt); });\n",
+                    "params": {},
+                    "ranges": {},
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

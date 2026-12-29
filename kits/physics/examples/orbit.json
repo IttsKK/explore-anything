@@ -1,0 +1,544 @@
+{
+  "title": "Why doesn't the Moon fall down?",
+  "plan": [
+    "Fire the cannon",
+    "A faster throw",
+    "Throw it so it never lands",
+    "Faster than a circle"
+  ],
+  "steps": [
+    {
+      "text": "Isaac Newton imagined a cannon on a mountain so tall it pokes out of the air. Here's a small planet with a cannon on top, firing sideways at {v}.\n\nThe dashed line shows where it will go. Press play to fire it.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Fire the cannonball and watch where it lands.",
+        "when": {
+          "component": "sky",
+          "property": "bodies.ball.height",
+          "op": "lt",
+          "value": 0.02
+        },
+        "feedback": "It curves down and lands **{deg}** round the planet. Gravity pulls it towards the centre the whole way."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 60,
+              "step": 0.01,
+              "label": "Time",
+              "format": "0.00 s",
+              "play": {}
+            },
+            "v": {
+              "value": 3,
+              "min": 0,
+              "max": 9,
+              "step": 0.1,
+              "label": "Launch speed",
+              "format": "0.0 m/s"
+            },
+            "deg": {
+              "value": 0,
+              "min": 0,
+              "max": 5000,
+              "step": 1,
+              "label": "Round the planet",
+              "format": "0°"
+            },
+            "orb": {
+              "value": 0,
+              "min": 0,
+              "max": 1,
+              "label": "Orbits"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "sky",
+              "kind": "physics.world",
+              "state": {
+                "time": {
+                  "=": "t"
+                },
+                "until": 60,
+                "attractors": [
+                  {
+                    "id": "planet",
+                    "radius": 6,
+                    "pull": 5,
+                    "label": "planet"
+                  }
+                ],
+                "surfaces": [
+                  {
+                    "id": "west",
+                    "from": [
+                      -1.6,
+                      5.78
+                    ],
+                    "to": [
+                      0,
+                      7.4
+                    ]
+                  },
+                  {
+                    "id": "east",
+                    "from": [
+                      0,
+                      7.4
+                    ],
+                    "to": [
+                      1.6,
+                      5.78
+                    ]
+                  }
+                ],
+                "bodies": [
+                  {
+                    "id": "ball",
+                    "size": 0.6,
+                    "mass": 5,
+                    "x": 0,
+                    "y": 7.72,
+                    "vx": {
+                      "=": "v"
+                    },
+                    "vy": 0,
+                    "bounce": 0,
+                    "label": "cannonball",
+                    "trail": "line",
+                    "drag": "launch"
+                  }
+                ],
+                "view": {
+                  "x": [
+                    -12,
+                    12
+                  ],
+                  "y": [
+                    -12,
+                    12
+                  ]
+                }
+              },
+              "display": {
+                "keep": 3,
+                "path": "ahead"
+              }
+            }
+          ]
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "sky",
+              "property": "bodies.ball.around"
+            },
+            "to": {
+              "value": "deg"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "sky",
+              "property": "bodies.ball.orbits"
+            },
+            "to": {
+              "value": "orb"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "text": "Gravity pulls the cannonball towards the planet's centre as it flies sideways, so its path bends down and it lands. Now fire it faster.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "At 4.3 m/s, where does it land?",
+        "options": [
+          {
+            "label": "Closer to the mountain",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "sky",
+                    "state": {
+                      "ghost": {
+                        "label": "closer in",
+                        "path": "ahead",
+                        "bodies": {
+                          "ball": {
+                            "vx": 2
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "feedback": "The dashed path lands closer in: that's a slower throw. Faster sideways covers more ground while it falls."
+          },
+          {
+            "label": "Further round the planet",
+            "correct": true,
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "sky",
+                    "state": {
+                      "ghost": {
+                        "label": "further round",
+                        "path": "ahead"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "feedback": "It lands {deg} round. It falls just as fast but covers more ground first, and the planet curves away beneath it."
+          },
+          {
+            "label": "It flies off into space",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "sky",
+                    "state": {
+                      "ghost": {
+                        "label": "flies off",
+                        "path": "ahead",
+                        "bodies": {
+                          "ball": {
+                            "vx": 7.2
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "feedback": "The dashed path flies off, but that takes about 7 m/s. At 4.3 m/s gravity still brings it down, further round."
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "t": 2.3
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "v": 4.3,
+            "t": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "sky",
+              "state": {
+                "bodies": [
+                  {
+                    "id": "ball",
+                    "size": 0.6,
+                    "mass": 5,
+                    "x": 0,
+                    "y": 7.72,
+                    "vx": {
+                      "=": "v"
+                    },
+                    "vy": 0,
+                    "bounce": 0,
+                    "label": "cannonball",
+                    "trail": "line",
+                    "drag": "none",
+                    "arrows": [
+                      "velocity"
+                    ]
+                  }
+                ]
+              },
+              "display": {
+                "path": "trail"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Each faster throw lands further round, because the ground curves away while the ball falls. Fast enough, and it curves away exactly as fast as it falls.\n\nDrag the arrow to throw. The dashed line shows where it will go.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Throw it so it goes all the way round without landing.",
+        "when": {
+          "component": "sky",
+          "property": "bodies.ball.orbits",
+          "op": "eq",
+          "value": 1
+        },
+        "feedback": "It never lands. It falls the whole time and keeps missing: the ground curves away as fast as it falls. That's an orbit, and why the Moon doesn't fall down."
+      },
+      "notes": [
+        {
+          "when": "orb == 1",
+          "tag": "In orbit",
+          "tone": "ok",
+          "text": "Falling all the way round, at {v}."
+        },
+        {
+          "tag": "Comes down",
+          "text": "At {v} it lands {deg} round the planet."
+        }
+      ],
+      "readouts": [
+        {
+          "label": "Launch speed",
+          "of": "v",
+          "tone": "accent"
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "v": 4.3,
+            "t": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "sky",
+              "state": {
+                "ghost": null,
+                "bodies": [
+                  {
+                    "id": "ball",
+                    "size": 0.6,
+                    "mass": 5,
+                    "x": 0,
+                    "y": 7.72,
+                    "vx": {
+                      "=": "v"
+                    },
+                    "vy": 0,
+                    "bounce": 0,
+                    "label": "cannonball",
+                    "trail": "line",
+                    "drag": "launch"
+                  }
+                ]
+              },
+              "display": {
+                "path": "ahead"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "At about 4.8 m/s the path is a circle. The ball stays one height up, so gravity only pulls sideways and its speed never changes: the flat dashed line.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Faster, at 5.2 m/s: what happens?",
+        "options": [
+          {
+            "label": "Goes round in a bigger circle",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "sky",
+                    "state": {
+                      "ghost": {
+                        "label": "bigger circle",
+                        "path": "ahead",
+                        "bodies": {
+                          "ball": {
+                            "y": 9.2,
+                            "vx": 4.42
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "feedback": "The dashed circle is further out, at steady speed. But the ball starts at the mountain top; nothing lifts it out there."
+          },
+          {
+            "label": "Swings out, slows, comes back",
+            "correct": true,
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "sky",
+                    "state": {
+                      "ghost": {
+                        "label": "swings out",
+                        "path": "ahead"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "feedback": "It swings out and back: an oval. Climbing away, gravity pulls against it and it slows; falling in, it speeds up again."
+          },
+          {
+            "label": "Flies off into space",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "sky",
+                    "state": {
+                      "ghost": {
+                        "label": "flies off",
+                        "path": "ahead",
+                        "bodies": {
+                          "ball": {
+                            "vx": 7.2
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "feedback": "The dashed path escapes, but that takes about 7 m/s. At 5.2 m/s gravity turns it round and brings it back."
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "t": 6
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 26,
+              "step": 0.01,
+              "label": "Time",
+              "format": "0.00 s",
+              "play": {}
+            }
+          }
+        },
+        {
+          "do": "set",
+          "values": {
+            "v": 5.2,
+            "t": 0
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "sky",
+              "state": {
+                "ghost": {
+                  "label": "circle",
+                  "path": "ahead",
+                  "bodies": {
+                    "ball": {
+                      "vx": 4.83
+                    }
+                  }
+                },
+                "bodies": [
+                  {
+                    "id": "ball",
+                    "size": 0.6,
+                    "mass": 5,
+                    "x": 0,
+                    "y": 7.72,
+                    "vx": {
+                      "=": "v"
+                    },
+                    "vy": 0,
+                    "bounce": 0,
+                    "label": "cannonball",
+                    "trail": "line",
+                    "drag": "none",
+                    "arrows": [
+                      "velocity"
+                    ]
+                  }
+                ],
+                "graph": {
+                  "plot": [
+                    {
+                      "of": "ball.speed",
+                      "label": "speed"
+                    }
+                  ]
+                },
+                "until": 26
+              },
+              "display": {
+                "keep": 0,
+                "path": "trail"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1195 @@
+{
+  "title": "Colours that work together",
+  "plan": [
+    "Pick a colour, build a palette"
+  ],
+  "steps": [
+    {
+      "text": "Turn the wheel to pick a colour; the **scheme** adds partners at set angles. Readable text needs **lightness** contrast, not just different hues.\n\nScreens mix light, which adds towards white. Paint absorbs light, so the same pair mixes dark.",
+      "controls": [
+        "hue",
+        "scheme",
+        "light"
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Get the card's text contrast to 4.5 : 1 or more",
+        "when": "cr >= 4.5",
+        "feedback": "Readable: same hues, but now far apart in lightness."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "hue": {
+              "value": 210,
+              "min": 0,
+              "max": 360,
+              "label": "Hue",
+              "format": "0°"
+            },
+            "scheme": {
+              "value": 0,
+              "min": 0,
+              "max": 2,
+              "label": "Scheme",
+              "control": "choice",
+              "choices": [
+                "Complementary",
+                "Analogous",
+                "Triadic"
+              ]
+            },
+            "light": {
+              "value": 50,
+              "min": 10,
+              "max": 90,
+              "label": "Lightness",
+              "format": "0%"
+            }
+          },
+          "formulas": {
+            "h1": "mod(hue + (scheme <= 1 ? 180 - 150 * scheme : 30 + 90 * (scheme - 1)), 360)",
+            "h2": "mod(hue + (scheme <= 1 ? 180 + 150 * scheme : 330 - 90 * (scheme - 1)), 360)",
+            "lb": "light / 100",
+            "bgA": "0.75 * min(lb, 1 - (lb))",
+            "bgR": "255 * (lb - bgA * max(-1, min(min(mod(0 + (hue) / 30, 12) - 3, 9 - mod(0 + (hue) / 30, 12)), 1)))",
+            "bgG": "255 * (lb - bgA * max(-1, min(min(mod(8 + (hue) / 30, 12) - 3, 9 - mod(8 + (hue) / 30, 12)), 1)))",
+            "bgB": "255 * (lb - bgA * max(-1, min(min(mod(4 + (hue) / 30, 12) - 3, 9 - mod(4 + (hue) / 30, 12)), 1)))",
+            "inkA": "0.75 * min(1 - lb, 1 - (1 - lb))",
+            "inkR": "255 * (1 - lb - inkA * max(-1, min(min(mod(0 + (h1) / 30, 12) - 3, 9 - mod(0 + (h1) / 30, 12)), 1)))",
+            "inkG": "255 * (1 - lb - inkA * max(-1, min(min(mod(8 + (h1) / 30, 12) - 3, 9 - mod(8 + (h1) / 30, 12)), 1)))",
+            "inkB": "255 * (1 - lb - inkA * max(-1, min(min(mod(4 + (h1) / 30, 12) - 3, 9 - mod(4 + (h1) / 30, 12)), 1)))",
+            "popA": "0.85 * min(0.5, 1 - (0.5))",
+            "popR": "255 * (0.5 - popA * max(-1, min(min(mod(0 + (h2) / 30, 12) - 3, 9 - mod(0 + (h2) / 30, 12)), 1)))",
+            "popG": "255 * (0.5 - popA * max(-1, min(min(mod(8 + (h2) / 30, 12) - 3, 9 - mod(8 + (h2) / 30, 12)), 1)))",
+            "popB": "255 * (0.5 - popA * max(-1, min(min(mod(4 + (h2) / 30, 12) - 3, 9 - mod(4 + (h2) / 30, 12)), 1)))",
+            "mA": "0.8 * min(0.5, 1 - (0.5))",
+            "mR": "255 * (0.5 - mA * max(-1, min(min(mod(0 + (hue) / 30, 12) - 3, 9 - mod(0 + (hue) / 30, 12)), 1)))",
+            "mG": "255 * (0.5 - mA * max(-1, min(min(mod(8 + (hue) / 30, 12) - 3, 9 - mod(8 + (hue) / 30, 12)), 1)))",
+            "mB": "255 * (0.5 - mA * max(-1, min(min(mod(4 + (hue) / 30, 12) - 3, 9 - mod(4 + (hue) / 30, 12)), 1)))",
+            "nA": "0.8 * min(0.5, 1 - (0.5))",
+            "nR": "255 * (0.5 - nA * max(-1, min(min(mod(0 + (h1) / 30, 12) - 3, 9 - mod(0 + (h1) / 30, 12)), 1)))",
+            "nG": "255 * (0.5 - nA * max(-1, min(min(mod(8 + (h1) / 30, 12) - 3, 9 - mod(8 + (h1) / 30, 12)), 1)))",
+            "nB": "255 * (0.5 - nA * max(-1, min(min(mod(4 + (h1) / 30, 12) - 3, 9 - mod(4 + (h1) / 30, 12)), 1)))",
+            "qA": "0.8 * min(0.5, 1 - (0.5))",
+            "qR": "255 * (0.5 - qA * max(-1, min(min(mod(0 + (h2) / 30, 12) - 3, 9 - mod(0 + (h2) / 30, 12)), 1)))",
+            "qG": "255 * (0.5 - qA * max(-1, min(min(mod(8 + (h2) / 30, 12) - 3, 9 - mod(8 + (h2) / 30, 12)), 1)))",
+            "qB": "255 * (0.5 - qA * max(-1, min(min(mod(4 + (h2) / 30, 12) - 3, 9 - mod(4 + (h2) / 30, 12)), 1)))",
+            "addR": "min(255, mR + nR)",
+            "mulR": "mR * nR / 255",
+            "addG": "min(255, mG + nG)",
+            "mulG": "mG * nG / 255",
+            "addB": "min(255, mB + nB)",
+            "mulB": "mB * nB / 255",
+            "bgRlin": "bgR / 255 <= 0.04045 ? bgR / 255 / 12.92 : ((bgR / 255 + 0.055) / 1.055) ^ 2.4",
+            "bgGlin": "bgG / 255 <= 0.04045 ? bgG / 255 / 12.92 : ((bgG / 255 + 0.055) / 1.055) ^ 2.4",
+            "bgBlin": "bgB / 255 <= 0.04045 ? bgB / 255 / 12.92 : ((bgB / 255 + 0.055) / 1.055) ^ 2.4",
+            "bgY": "0.2126 * bgRlin + 0.7152 * bgGlin + 0.0722 * bgBlin",
+            "inkRlin": "inkR / 255 <= 0.04045 ? inkR / 255 / 12.92 : ((inkR / 255 + 0.055) / 1.055) ^ 2.4",
+            "inkGlin": "inkG / 255 <= 0.04045 ? inkG / 255 / 12.92 : ((inkG / 255 + 0.055) / 1.055) ^ 2.4",
+            "inkBlin": "inkB / 255 <= 0.04045 ? inkB / 255 / 12.92 : ((inkB / 255 + 0.055) / 1.055) ^ 2.4",
+            "inkY": "0.2126 * inkRlin + 0.7152 * inkGlin + 0.0722 * inkBlin",
+            "popRlin": "popR / 255 <= 0.04045 ? popR / 255 / 12.92 : ((popR / 255 + 0.055) / 1.055) ^ 2.4",
+            "popGlin": "popG / 255 <= 0.04045 ? popG / 255 / 12.92 : ((popG / 255 + 0.055) / 1.055) ^ 2.4",
+            "popBlin": "popB / 255 <= 0.04045 ? popB / 255 / 12.92 : ((popB / 255 + 0.055) / 1.055) ^ 2.4",
+            "popY": "0.2126 * popRlin + 0.7152 * popGlin + 0.0722 * popBlin",
+            "cr": {
+              "expr": "(max(bgY, inkY) + 0.05) / (min(bgY, inkY) + 0.05)",
+              "label": "Text contrast",
+              "format": "0.0 : 1"
+            },
+            "btn": "popY > 0.18 ? 20 : 250"
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "colour",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  160,
+                  82
+                ],
+                "shapes": [
+                  {
+                    "kind": "group",
+                    "id": "wheel",
+                    "children": [
+                      {
+                        "kind": "circle",
+                        "id": "w0",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          -7.6,
+                          7.6
+                        ],
+                        "rgb": [
+                          230,
+                          25,
+                          25
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w1",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          7.4,
+                          22.6
+                        ],
+                        "rgb": [
+                          230,
+                          76,
+                          25
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w2",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          22.4,
+                          37.6
+                        ],
+                        "rgb": [
+                          230,
+                          128,
+                          25
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w3",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          37.4,
+                          52.6
+                        ],
+                        "rgb": [
+                          230,
+                          179,
+                          25
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w4",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          52.4,
+                          67.6
+                        ],
+                        "rgb": [
+                          229,
+                          230,
+                          25
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w5",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          67.4,
+                          82.6
+                        ],
+                        "rgb": [
+                          179,
+                          230,
+                          25
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w6",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          82.4,
+                          97.6
+                        ],
+                        "rgb": [
+                          128,
+                          230,
+                          25
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w7",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          97.4,
+                          112.6
+                        ],
+                        "rgb": [
+                          76,
+                          230,
+                          25
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w8",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          112.4,
+                          127.6
+                        ],
+                        "rgb": [
+                          25,
+                          230,
+                          25
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w9",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          127.4,
+                          142.6
+                        ],
+                        "rgb": [
+                          25,
+                          230,
+                          77
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w10",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          142.4,
+                          157.6
+                        ],
+                        "rgb": [
+                          25,
+                          230,
+                          128
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w11",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          157.4,
+                          172.6
+                        ],
+                        "rgb": [
+                          25,
+                          230,
+                          179
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w12",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          172.4,
+                          187.6
+                        ],
+                        "rgb": [
+                          25,
+                          229,
+                          230
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w13",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          187.4,
+                          202.6
+                        ],
+                        "rgb": [
+                          25,
+                          179,
+                          230
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w14",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          202.4,
+                          217.6
+                        ],
+                        "rgb": [
+                          25,
+                          127,
+                          230
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w15",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          217.4,
+                          232.6
+                        ],
+                        "rgb": [
+                          25,
+                          76,
+                          230
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w16",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          232.4,
+                          247.6
+                        ],
+                        "rgb": [
+                          25,
+                          25,
+                          230
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w17",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          247.4,
+                          262.6
+                        ],
+                        "rgb": [
+                          77,
+                          25,
+                          230
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w18",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          262.4,
+                          277.6
+                        ],
+                        "rgb": [
+                          127,
+                          25,
+                          230
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w19",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          277.4,
+                          292.6
+                        ],
+                        "rgb": [
+                          179,
+                          25,
+                          230
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w20",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          292.4,
+                          307.6
+                        ],
+                        "rgb": [
+                          230,
+                          25,
+                          229
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w21",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          307.4,
+                          322.6
+                        ],
+                        "rgb": [
+                          230,
+                          25,
+                          178
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w22",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          322.4,
+                          337.6
+                        ],
+                        "rgb": [
+                          230,
+                          25,
+                          128
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "w23",
+                        "x": 19,
+                        "y": 29,
+                        "r": 18,
+                        "inner": 10,
+                        "sweep": [
+                          337.4,
+                          352.6
+                        ],
+                        "rgb": [
+                          230,
+                          25,
+                          76
+                        ],
+                        "fill": "solid",
+                        "line": "none"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "path",
+                    "id": "scheme",
+                    "points": [
+                      [
+                        {
+                          "=": "19 + 14.0 * cos((hue) * pi / 180)"
+                        },
+                        {
+                          "=": "29 + 14.0 * sin((hue) * pi / 180)"
+                        }
+                      ],
+                      [
+                        {
+                          "=": "19 + 14.0 * cos((h1) * pi / 180)"
+                        },
+                        {
+                          "=": "29 + 14.0 * sin((h1) * pi / 180)"
+                        }
+                      ],
+                      [
+                        {
+                          "=": "19 + 14.0 * cos((h2) * pi / 180)"
+                        },
+                        {
+                          "=": "29 + 14.0 * sin((h2) * pi / 180)"
+                        }
+                      ]
+                    ],
+                    "closed": true,
+                    "fill": "none",
+                    "tone": "ink",
+                    "weight": "fine",
+                    "line": "dashed"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "mark1",
+                    "x": {
+                      "=": "19 + 14.0 * cos(h1 * pi / 180)"
+                    },
+                    "y": {
+                      "=": "29 + 14.0 * sin(h1 * pi / 180)"
+                    },
+                    "r": 2.6,
+                    "rgb": [
+                      {
+                        "=": "nR"
+                      },
+                      {
+                        "=": "nG"
+                      },
+                      {
+                        "=": "nB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "mark1o",
+                    "x": {
+                      "=": "19 + 14.0 * cos(h1 * pi / 180)"
+                    },
+                    "y": {
+                      "=": "29 + 14.0 * sin(h1 * pi / 180)"
+                    },
+                    "r": 2.6,
+                    "fill": "none",
+                    "tone": "ink",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "mark2",
+                    "x": {
+                      "=": "19 + 14.0 * cos(h2 * pi / 180)"
+                    },
+                    "y": {
+                      "=": "29 + 14.0 * sin(h2 * pi / 180)"
+                    },
+                    "r": 2.6,
+                    "rgb": [
+                      {
+                        "=": "qR"
+                      },
+                      {
+                        "=": "qG"
+                      },
+                      {
+                        "=": "qB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "mark2o",
+                    "x": {
+                      "=": "19 + 14.0 * cos(h2 * pi / 180)"
+                    },
+                    "y": {
+                      "=": "29 + 14.0 * sin(h2 * pi / 180)"
+                    },
+                    "r": 2.6,
+                    "fill": "none",
+                    "tone": "ink",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "wheelName",
+                    "x": 19,
+                    "y": 56,
+                    "text": "Screen wheel",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "card",
+                    "x": 43,
+                    "y": 3,
+                    "w": 56,
+                    "h": 54,
+                    "rgb": [
+                      {
+                        "=": "bgR"
+                      },
+                      {
+                        "=": "bgG"
+                      },
+                      {
+                        "=": "bgB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "cardEdge",
+                    "x": 43,
+                    "y": 3,
+                    "w": 56,
+                    "h": 54,
+                    "fill": "none",
+                    "tone": "muted",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "head",
+                    "x": 48,
+                    "y": 12,
+                    "text": "Big sale",
+                    "size": "large",
+                    "align": "start",
+                    "rgb": [
+                      {
+                        "=": "inkR"
+                      },
+                      {
+                        "=": "inkG"
+                      },
+                      {
+                        "=": "inkB"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "text",
+                    "id": "body1",
+                    "x": 48,
+                    "y": 22,
+                    "text": "Body text",
+                    "align": "start",
+                    "rgb": [
+                      {
+                        "=": "inkR"
+                      },
+                      {
+                        "=": "inkG"
+                      },
+                      {
+                        "=": "inkB"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "text",
+                    "id": "fine",
+                    "x": 48,
+                    "y": 30.5,
+                    "text": "Small print",
+                    "size": "small",
+                    "align": "start",
+                    "rgb": [
+                      {
+                        "=": "inkR"
+                      },
+                      {
+                        "=": "inkG"
+                      },
+                      {
+                        "=": "inkB"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "button",
+                    "x": 48,
+                    "y": 39,
+                    "w": 30,
+                    "h": 11,
+                    "rgb": [
+                      {
+                        "=": "popR"
+                      },
+                      {
+                        "=": "popG"
+                      },
+                      {
+                        "=": "popB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "buttonT",
+                    "x": 63,
+                    "y": 44.5,
+                    "text": "Shop now",
+                    "size": "small",
+                    "rgb": [
+                      {
+                        "=": "btn"
+                      },
+                      {
+                        "=": "btn"
+                      },
+                      {
+                        "=": "btn"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "text",
+                    "id": "crText",
+                    "x": 71.0,
+                    "y": 66,
+                    "text": "Contrast {} : 1",
+                    "value": {
+                      "=": "cr"
+                    },
+                    "digits": 1
+                  },
+                  {
+                    "kind": "text",
+                    "id": "okText",
+                    "x": 71.0,
+                    "y": 75,
+                    "text": "Easy to read",
+                    "size": "small",
+                    "tone": "ok",
+                    "opacity": {
+                      "=": "cr >= 4.5"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "badText",
+                    "x": 71.0,
+                    "y": 75,
+                    "text": "Hard to read",
+                    "size": "small",
+                    "tone": "warn",
+                    "opacity": {
+                      "=": "cr < 4.5"
+                    }
+                  },
+                  {
+                    "kind": "line",
+                    "id": "rule",
+                    "from": [
+                      106,
+                      4
+                    ],
+                    "to": [
+                      106,
+                      78
+                    ],
+                    "tone": "muted",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "mixName0",
+                    "x": 111,
+                    "y": 8,
+                    "text": "Light adds",
+                    "align": "start"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "src00",
+                    "x": 114.5,
+                    "y": 23,
+                    "r": 4,
+                    "rgb": [
+                      {
+                        "=": "mR"
+                      },
+                      {
+                        "=": "mG"
+                      },
+                      {
+                        "=": "mB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "src01",
+                    "x": 130.5,
+                    "y": 23,
+                    "r": 4,
+                    "rgb": [
+                      {
+                        "=": "nR"
+                      },
+                      {
+                        "=": "nG"
+                      },
+                      {
+                        "=": "nB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "plus0",
+                    "x": 122.5,
+                    "y": 23,
+                    "text": "+",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "eq0",
+                    "x": 138.5,
+                    "y": 23,
+                    "text": "=",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "lightMix",
+                    "x": 148.5,
+                    "y": 23,
+                    "r": 6.5,
+                    "rgb": [
+                      {
+                        "=": "addR"
+                      },
+                      {
+                        "=": "addG"
+                      },
+                      {
+                        "=": "addB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "lightMixRim",
+                    "x": 148.5,
+                    "y": 23,
+                    "r": 6.5,
+                    "fill": "none",
+                    "tone": "muted",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "mixName1",
+                    "x": 111,
+                    "y": 44,
+                    "text": "Paint absorbs",
+                    "align": "start"
+                  },
+                  {
+                    "kind": "path",
+                    "id": "src10",
+                    "points": [
+                      [
+                        110.2,
+                        58
+                      ],
+                      [
+                        111.9,
+                        55
+                      ],
+                      [
+                        116.2,
+                        54.8
+                      ],
+                      [
+                        118.8,
+                        57.7
+                      ],
+                      [
+                        117.9,
+                        62
+                      ],
+                      [
+                        113.6,
+                        63.2
+                      ],
+                      [
+                        110.6,
+                        61.6
+                      ]
+                    ],
+                    "closed": true,
+                    "smooth": true,
+                    "rgb": [
+                      {
+                        "=": "mR"
+                      },
+                      {
+                        "=": "mG"
+                      },
+                      {
+                        "=": "mB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "path",
+                    "id": "src11",
+                    "points": [
+                      [
+                        126.2,
+                        58
+                      ],
+                      [
+                        127.9,
+                        55
+                      ],
+                      [
+                        132.2,
+                        54.8
+                      ],
+                      [
+                        134.8,
+                        57.7
+                      ],
+                      [
+                        133.9,
+                        62
+                      ],
+                      [
+                        129.6,
+                        63.2
+                      ],
+                      [
+                        126.6,
+                        61.6
+                      ]
+                    ],
+                    "closed": true,
+                    "smooth": true,
+                    "rgb": [
+                      {
+                        "=": "nR"
+                      },
+                      {
+                        "=": "nG"
+                      },
+                      {
+                        "=": "nB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "plus1",
+                    "x": 122.5,
+                    "y": 59,
+                    "text": "+",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "eq1",
+                    "x": 138.5,
+                    "y": 59,
+                    "text": "=",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "path",
+                    "id": "paintMix",
+                    "points": [
+                      [
+                        142.0,
+                        58
+                      ],
+                      [
+                        144.6,
+                        53.15
+                      ],
+                      [
+                        151.1,
+                        52.76
+                      ],
+                      [
+                        155.0,
+                        57.5
+                      ],
+                      [
+                        153.7,
+                        63.55
+                      ],
+                      [
+                        147.2,
+                        65.24
+                      ],
+                      [
+                        142.65,
+                        62
+                      ]
+                    ],
+                    "closed": true,
+                    "smooth": true,
+                    "rgb": [
+                      {
+                        "=": "mulR"
+                      },
+                      {
+                        "=": "mulG"
+                      },
+                      {
+                        "=": "mulB"
+                      }
+                    ],
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "handle",
+                    "id": "hue",
+                    "around": [
+                      19,
+                      29
+                    ],
+                    "r": 14.0,
+                    "angle": {
+                      "=": "hue"
+                    },
+                    "snap": 1,
+                    "rgb": [
+                      {
+                        "=": "mR"
+                      },
+                      {
+                        "=": "mG"
+                      },
+                      {
+                        "=": "mB"
+                      }
+                    ]
+                  }
+                ],
+                "focus": [],
+                "note": "Paint mixing simplified; real pigments vary"
+              }
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "do": "draw",
+          "target": "wheel"
+        },
+        {
+          "do": "appear",
+          "target": "card",
+          "for": 0.5
+        },
+        {
+          "do": "move",
+          "target": "hue",
+          "from": 150,
+          "for": 1.6
+        }
+      ]
+    }
+  ]
+}

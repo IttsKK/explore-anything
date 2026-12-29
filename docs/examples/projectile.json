@@ -1,0 +1,399 @@
+{
+  "title": "How far does it fly?",
+  "plan": [
+    "Watch it fly",
+    "The angle that goes farthest",
+    "Two angles, one landing",
+    "Call the landing"
+  ],
+  "steps": [
+    {
+      "text": "A ball leaves the ground at {v}, aimed {a} up. Gravity pulls it down the whole way, so it rises, slows, and falls.\n\nPress play to launch it.",
+      "controls": [
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Height",
+          "of": "by",
+          "tone": "accent"
+        },
+        {
+          "label": "Distance",
+          "of": "bx"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Find the moment it's highest: play it, or drag the time.",
+        "reach": {
+          "of": "t - top",
+          "to": 0,
+          "within": 0.04
+        },
+        "snap": {
+          "t": "top"
+        },
+        "feedback": "At the top it stops rising, **{top}** after launch, {peak} up. That's half the flight: the fall takes just as long."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "a": {
+              "value": 45,
+              "min": 15,
+              "max": 75,
+              "step": 1,
+              "label": "Angle",
+              "format": "0°"
+            },
+            "v": {
+              "value": 20,
+              "min": 10,
+              "max": 30,
+              "step": 1,
+              "label": "Speed",
+              "format": "0 m/s"
+            },
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 6,
+              "step": 0.01,
+              "label": "Time",
+              "format": "0.00 s",
+              "play": {}
+            },
+            "d": {
+              "value": 20,
+              "min": 0,
+              "max": 70,
+              "step": 0.5,
+              "label": "Your guess",
+              "format": "0 m"
+            }
+          },
+          "formulas": {
+            "rad": "a * pi / 180",
+            "vx": {
+              "expr": "v * cos(rad)",
+              "format": "0.0 m/s"
+            },
+            "vy": "v * sin(rad)",
+            "flight": {
+              "expr": "2 * vy / 9.8",
+              "format": "0.00 s"
+            },
+            "top": {
+              "expr": "vy / 9.8",
+              "format": "0.00 s"
+            },
+            "range": {
+              "expr": "vx * flight",
+              "format": "0.0 m"
+            },
+            "peak": {
+              "expr": "vy^2 / 19.6",
+              "format": "0.0 m"
+            },
+            "tt": "min(t, flight)",
+            "bx": {
+              "expr": "vx * tt",
+              "format": "0.0 m"
+            },
+            "by": {
+              "expr": "max(0, vy * tt - 4.9 * tt^2)",
+              "format": "0.0 m"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "field",
+              "kind": "math.plot",
+              "state": {
+                "functions": [
+                  {
+                    "expr": "x * tan(r) - 9.8 * x^2 / (2 * w^2 * cos(r)^2)",
+                    "label": "",
+                    "dashed": true
+                  }
+                ],
+                "params": {
+                  "r": {
+                    "value": {
+                      "=": "rad"
+                    },
+                    "min": 0.2,
+                    "max": 1.4
+                  },
+                  "w": {
+                    "value": {
+                      "=": "v"
+                    },
+                    "min": 10,
+                    "max": 30
+                  }
+                },
+                "points": [
+                  {
+                    "id": "ball",
+                    "label": "",
+                    "x": {
+                      "=": "bx"
+                    },
+                    "y": {
+                      "=": "by"
+                    },
+                    "tone": "accent"
+                  }
+                ],
+                "xRange": [
+                  0,
+                  70
+                ],
+                "yRange": [
+                  0,
+                  25
+                ],
+                "xLabel": "Distance (m)",
+                "yLabel": "Height (m)"
+              },
+              "display": {
+                "sliders": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Aim too low and it lands early; aim too high and it spends its speed going up. Somewhere between is the longest throw.",
+      "controls": [
+        "a",
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Lands at",
+          "of": "range",
+          "tone": "accent"
+        },
+        {
+          "label": "Highest",
+          "of": "peak"
+        }
+      ],
+      "notes": [
+        {
+          "when": "a < 44",
+          "text": "Flatter: fast across, but down again at **{flight}**."
+        },
+        {
+          "when": "a > 46",
+          "text": "Steeper: plenty of air time, but only {vx} across."
+        },
+        {
+          "tag": "Farthest",
+          "tone": "ok",
+          "text": "Up and across in balance: **{range}**."
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Find the angle that throws the ball farthest.",
+        "when": "range > 0.998 * v^2 / 9.8",
+        "snap": {
+          "a": 45
+        },
+        "feedback": "**45°** goes farthest: {range} at this speed. Any other angle trades distance for height or time."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "a": 25,
+            "t": 6
+          }
+        }
+      ]
+    },
+    {
+      "text": "At 30° the ball lands about 35 m away; its faint path stays as a marker. Now tip it to 60°, as far past the best angle as 30° is short of it.",
+      "controls": [
+        "a",
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Lands at",
+          "of": "range",
+          "tone": "accent"
+        },
+        {
+          "label": "Highest",
+          "of": "peak"
+        }
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Where does the 60° throw land?",
+        "options": [
+          {
+            "label": "Shorter: it goes up instead",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "a": 72,
+                  "t": 6
+                }
+              }
+            ],
+            "feedback": "Shorter is what a really steep throw does: at 72° it spends its speed going up and lands at {range}. 60° isn't that steep."
+          },
+          {
+            "label": "About the same place",
+            "correct": true,
+            "feedback": "Same place, {range}. 60° is high and slow, 30° low and fast, and they trade evenly: pairs equally either side of 45° tie."
+          },
+          {
+            "label": "Farther: it stays up longer",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "a": 45,
+                  "t": 6
+                }
+              }
+            ],
+            "feedback": "Farther is what 45° does: {range}, the best. 60° stays up longer but moves along so slowly it gives the gain back."
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "a": 60,
+              "t": 6
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "a": 30,
+            "v": 20,
+            "t": 6
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "field",
+              "state": {
+                "functions": [
+                  {
+                    "expr": "x * tan(r) - 9.8 * x^2 / (2 * w^2 * cos(r)^2)",
+                    "label": "",
+                    "dashed": true
+                  },
+                  {
+                    "expr": "x * tan(pi/6) - 9.8 * x^2 / (2 * 400 * cos(pi/6)^2)",
+                    "label": "30°",
+                    "tone": "muted",
+                    "dashed": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Now a harder throw: {v} at {a}, with no path to go on. It's in the air for {flight}, and the pull is only downward, so along the ground it keeps a steady {vx} the whole way.",
+      "controls": [
+        "d",
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "In the air",
+          "of": "flight"
+        },
+        {
+          "label": "Speed along",
+          "of": "vx"
+        }
+      ],
+      "task": {
+        "type": "estimate",
+        "prompt": "Drag your guess to where the ball will land.",
+        "guess": "d",
+        "answer": "range",
+        "within": 4,
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "t": "flight"
+            }
+          }
+        ],
+        "feedback": "It lands at **{range}**: {vx} along the ground for {flight}."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "a": 30,
+            "v": 26,
+            "t": 0,
+            "d": 20
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "field",
+              "state": {
+                "functions": [],
+                "guides": [
+                  {
+                    "x": {
+                      "=": "d"
+                    },
+                    "label": "Your guess"
+                  }
+                ],
+                "points": [
+                  {
+                    "id": "ball",
+                    "label": "",
+                    "tone": "accent",
+                    "x": {
+                      "=": "bx"
+                    },
+                    "y": {
+                      "=": "by"
+                    },
+                    "trace": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "title": "Move a piston",
+  "plan": [
+    "Move a piston"
+  ],
+  "steps": [
+    {
+      "text": "Move the handle. The piston moves with it, leaving less room in the chamber.",
+      "controls": [
+        "push"
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "push": {
+              "value": 0,
+              "min": 0,
+              "max": 1,
+              "label": "Push"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "chamber",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  100,
+                  60
+                ],
+                "shapes": [
+                  {
+                    "kind": "rect",
+                    "id": "wall",
+                    "x": 30,
+                    "y": 10,
+                    "w": 40,
+                    "h": 42,
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "piston",
+                    "x": 33,
+                    "y": {
+                      "=": "13+25*push"
+                    },
+                    "w": 34,
+                    "h": 5,
+                    "tone": "accent",
+                    "label": "Piston"
+                  },
+                  {
+                    "kind": "line",
+                    "id": "rod",
+                    "from": [
+                      50,
+                      {
+                        "=": "3+25*push"
+                      }
+                    ],
+                    "to": [
+                      50,
+                      {
+                        "=": "13+25*push"
+                      }
+                    ],
+                    "weight": "bold"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

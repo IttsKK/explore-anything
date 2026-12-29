@@ -1,0 +1,102 @@
+{
+  "question": "How does a boat sail against the wind?",
+  "shot": {
+    "press": false
+  },
+  "lesson": {
+    "title": "Sailing against the wind",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Sailing against the wind"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Why the boat moves forward",
+        "chapter": "c1",
+        "content": {
+          "text": "The wind pushes the sail mostly sideways, but the keel, a fin under the boat, blocks sideways, so what's left is forward. Drag the bow, then take the keel off.",
+          "notes": [],
+          "controls": [
+            "angle"
+          ],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "angle": {
+                  "value": 50,
+                  "min": 0,
+                  "max": 90,
+                  "step": 1,
+                  "label": "Angle from the wind",
+                  "format": "0°"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const f = exa.fluid({wind:150, show:\"lines\", fill:exa.mix(\"surface\",\"blue\",0.13)});\nconst CX=430, CY=240, S=95, rad=Math.PI/180;\nconst rnd=exa.random(4), W=exa.W, H=exa.H;\nconst ripples=[];\nfor(let i=0;i<26;i++){__tick(); const g=exa.group({x:rnd()*W,y:rnd()*H}); exa.path({in:g,points:[[-9,0],[-4,-4],[0,0],[4,-4],[9,0]],smooth:true,stroke:\"blue\",width:1.5,opacity:0.45}); ripples.push(g); }\nconst buoys=[[180,90],[640,330],[250,345]].map(p=>{ const g=exa.group({x:p[0],y:p[1]}); exa.circle({in:g,x:0,y:0,r:10,fill:\"orange\",solid:true}); exa.circle({in:g,x:0,y:0,r:3.5,fill:\"surface\"}); return g; });\nconst wake=exa.path({points:[[CX,CY],[CX+1,CY]],stroke:\"surface\",width:7,opacity:0.8});\nlet trail=[];\nconst boat=exa.group({x:CX,y:CY});\nexa.path({in:boat,closed:true,smooth:true,points:[[-90,0],[-50,-21],[5,-29],[60,-25],[88,-17],[88,17],[60,25],[5,29],[-50,21]],fill:\"brown\",solid:true});\nexa.path({in:boat,closed:true,smooth:true,points:[[-72,0],[-42,-14],[5,-21],[55,-18],[78,-12],[78,12],[55,18],[5,21],[-42,14]],fill:exa.mix(\"brown\",\"surface\",0.65)});\nconst keel=exa.path({in:boat,closed:true,smooth:true,points:[[-34,0],[-14,-6],[30,-5],[52,0],[30,5],[-14,6]],fill:\"accent2\"});\nconst pts=[];\nfor(let i=0;i<=10;i++){__tick();const t=i/10; pts.push([t*110,-13*Math.sin(Math.PI*t)-3.5]);}\nfor(let i=10;i>=0;i--){__tick();const t=i/10; pts.push([t*110,-13*Math.sin(Math.PI*t)+3.5]);}\nconst sail=f.body({points:pts,x:CX,y:CY,fill:\"surface\",stroke:\"ink\"});\nconst mast=exa.circle({x:CX,y:CY,r:5,fill:\"ink\"});\nconst aS=exa.arrow({x1:0,y1:0,x2:1,y2:1,tone:\"accent\",width:6});\nconst aK=exa.arrow({x1:0,y1:0,x2:1,y2:1,tone:\"accent2\",width:6});\nconst aF=exa.arrow({x1:0,y1:0,x2:1,y2:1,tone:\"ok\",width:8});\nconst tS=exa.text(\"Wind pushes sail\",{x:0,y:0,size:14,tone:\"accent\",bold:true});\nconst tK=exa.text(\"Water pushes keel\",{x:0,y:0,size:14,tone:\"accent2\",bold:true,align:\"right\"});\nconst tF=exa.text(\"What's left: forward\",{x:0,y:0,size:14,tone:\"ok\",bold:true,align:\"right\"});\nexa.text(\"Wind blows this way\",{x:16,y:24,size:14,tone:\"text\",bold:true});\nexa.arrow({x1:165,y1:24,x2:215,y2:24,tone:\"ink\",width:3});\nconst knob=exa.circle({x:0,y:0,r:11,fill:\"surface\",stroke:\"ink\",width:2.5});\nlet has=true, th=exa.v.angle, said=\"\";\nfunction model(a){\n  const al=exa.clamp(a-10,0,20), d=a-al, N=al/20;\n  return {al,N,side:N*Math.cos(d*rad),net:N*Math.sin(d*rad)-0.25*Math.cos(a*rad)};\n}\nknob.drag((x,y)=>{ exa.set(\"angle\",Math.round(exa.clamp(Math.atan2(CY-y,CX-x)/rad,0,90))); });\nconst kb=exa.button(\"Take the keel off\",()=>{ has=!has; keel.show(has); kb.label(has?\"Take the keel off\":\"Put the keel back\"); trail=[]; });\nexa.loop((dt,t)=>{\n  dt=Math.min(dt,0.05);\n  th+=(exa.v.angle-th)*Math.min(1,dt*7);\n  const m=model(th), c=Math.cos(th*rad), s=Math.sin(th*rad);\n  boat.set({rotate:th});\n  const mx=CX-24*c, my=CY-24*s;\n  const flap=m.N<0.7?(0.7-m.N)*11*Math.sin(t*13):0;\n  sail.set({x:mx,y:my,rotate:m.al+flap}); mast.set({x:mx,y:my});\n  const sp=130*m.net, slip=has?0:85*m.side;\n  const vx=-c*sp+s*slip, vy=-s*sp-c*slip;\n  for(const g of ripples.concat(buoys)){__tick(); g.set({x:((g.x-vx*dt+20)%(W+40)+W+40)%(W+40)-20, y:((g.y-vy*dt+20)%(H+40)+H+40)%(H+40)-20}); }\n  trail.forEach(p=>{p[0]-=vx*dt;p[1]-=vy*dt;});\n  const L=trail[trail.length-1];\n  if(!L||Math.hypot(L[0]-CX,L[1]-CY)>8) trail.push([CX,CY]);\n  if(trail.length>90) trail.shift();\n  wake.set({points:trail.concat([[CX,CY],[CX+0.5,CY]])});\n  const al=m.al*rad, on=m.N>0.25;\n  const sx=mx+55*Math.cos(al)+13*Math.sin(al), sy=my+55*Math.sin(al)-13*Math.cos(al);\n  const ex=sx+S*m.N*Math.sin(al), ey=sy-S*m.N*Math.cos(al);\n  aS.show(on); tS.show(on); aS.set({x1:sx,y1:sy,x2:ex,y2:ey}); tS.set({x:ex+12,y:ey+4});\n  const kx=CX-32*s, ky=CY+32*c, k=S*m.side;\n  aK.show(on&&has); tK.show(on&&has); aK.set({x1:kx,y1:ky,x2:kx-s*k,y2:ky+c*k}); tK.set({x:kx-s*k-12,y:ky+c*k+4});\n  const go=m.net>0.06;\n  const fx=CX-108*c, fy=CY-108*s, q=S*m.net;\n  aF.show(go); tF.show(go); aF.set({x1:fx,y1:fy,x2:fx-c*q,y2:fy-s*q}); tF.set({x:fx-c*q-14,y:fy-s*q});\n  knob.set({x:CX-92*c,y:CY-92*s});\n  let w;\n  if(!has&&m.side>0.2) w=\"No keel: nothing stops the sideways push, so the boat slides off sideways.\";\n  else if(m.net<0.03) w=\"Too close to the wind: the sail can't give enough forward push, so the boat stalls and drifts back.\";\n  else if(th>82) w=\"Straight across the wind: fast, but not getting any closer to where the wind comes from.\";\n  else w=\"Moving forward, and getting closer to where the wind comes from.\";\n  if(w!==said){said=w;exa.status(w);}\n});",
+                    "params": {
+                      "angle": {
+                        "=": "angle"
+                      }
+                    },
+                    "ranges": {
+                      "angle": {
+                        "min": 0,
+                        "max": 90,
+                        "step": 1
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "s2",
+        "title": "Zigzag to a point upwind",
+        "chapter": "c1",
+        "content": {
+          "text": "A sail can't drive a boat straight into the wind, so sailors zigzag. Steer to the orange buoy: keep the bow just outside the shaded wedge, and swing through it to turn.",
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "zigzag",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const f=exa.fluid({wind:120,show:\"lines\",fill:exa.mix(\"surface\",\"blue\",0.13)});\nconst W=exa.W,H=exa.H,rad=Math.PI/180;\nconst wedge=exa.group({x:0,y:0});\nconst wp=[[0,0]]; for(let a=-34;a<=34;a+=4) {__tick();wp.push([-120*Math.cos(a*rad),-120*Math.sin(a*rad)]);}\nexa.path({in:wedge,closed:true,points:wp,fill:\"warn\",opacity:0.25});\nconst wake=exa.path({points:[[0,0],[1,0]],stroke:\"accent\",width:3,opacity:0.7});\nconst buoy=exa.group({x:70,y:200});\nexa.circle({in:buoy,x:0,y:0,r:15,fill:\"orange\",solid:true}); exa.circle({in:buoy,x:0,y:0,r:5,fill:\"surface\"});\nconst boat=exa.group({x:0,y:0});\nexa.path({in:boat,closed:true,smooth:true,points:[[-38,0],[-20,-10],[4,-13],[34,-9],[34,9],[4,13],[-20,10]],fill:\"brown\",solid:true});\nconst sail=exa.group({x:0,y:0});\nconst cloth=exa.path({in:sail,points:[[0,0],[22,-7],[46,0]],smooth:true,stroke:\"ink\",width:4});\nexa.circle({in:sail,x:0,y:0,r:3.5,fill:\"ink\"});\nexa.text(\"Wind blows this way\",{x:16,y:22,size:14,tone:\"text\",bold:true});\nexa.arrow({x1:165,y1:22,x2:215,y2:22,tone:\"ink\",width:3});\nconst pad=exa.pad({left:\"Turn left\",right:\"Turn right\"});\nlet x,y,h,v,trail,turns,side,done,said=\"\",round=0;\nconst spots=[200,110,300];\nfunction say(w){ if(w!==said){said=w;exa.status(w);} }\nfunction start(){ x=720;y=310;h=50;v=50;trail=[[x,y]];turns=0;side=1;done=false; buoy.set({x:70,y:spots[round%3]}); say(\"Hold a turn button or the arrow keys to steer. The wind does the rest.\"); }\nstart();\nexa.button(\"Start again\",()=>{ round++; start(); });\nfunction drive(a){ const al=a<30?exa.clamp(a-10,0,20):Math.max(20,a-85); const d=a-al; return Math.min(al/20,1)*Math.sin(d*rad)-0.25*Math.cos(a*rad); }\nexa.loop((dt,t)=>{\n  dt=Math.min(dt,0.05);\n  if(!done){\n    h+=pad.x*dt*(35+Math.min(45,Math.abs(v)*0.6));\n    if(h>180)h-=360; if(h<-180)h+=360;\n    const a=Math.abs(h), want=exa.clamp(260*drive(a),-22,95);\n    v+=(want-v)*dt*0.9;\n    x-=Math.cos(h*rad)*v*dt; y-=Math.sin(h*rad)*v*dt;\n    const edge=x<30||x>W-30||y<40||y>H-30;\n    x=exa.clamp(x,30,W-30); y=exa.clamp(y,40,H-30);\n    if(a>30&&a<120&&Math.sign(h)!==side){side=Math.sign(h);turns++;}\n    const L=trail[trail.length-1];\n    if(Math.hypot(L[0]-x,L[1]-y)>7) trail.push([x,y]);\n    if(trail.length>600) trail.shift();\n    if(Math.hypot(x-buoy.x,y-buoy.y)<34){ done=true; say(\"You reached the buoy against the wind, with \"+turns+(turns===1?\" turn\":\" turns\")+\" through it. Start again for a new buoy.\"); }\n    else if(edge) say(\"You're at the edge. Turn the bow through the wedge to the other side.\");\n    else if(a<33&&v<8) say(\"Stalled: the bow is pointing into the wind. Turn until it leaves the wedge.\");\n    else if(a<33) say(\"Swinging through the wind on leftover speed. Keep turning.\");\n    else if(a<75) say(\"Good angle: every metre takes you closer to where the wind comes from.\");\n    else if(a<100) say(\"Fast, but going across. Turn closer to the wedge to gain on the wind.\");\n    else say(\"Heading away with the wind. Turn back towards the wedge.\");\n  }\n  const a=Math.abs(h), sg=h<0?-1:1;\n  const al=a<30?exa.clamp(a-10,0,20):Math.max(20,a-85);\n  const flap=a<26?9*Math.sin(t*15):0;\n  boat.set({x,y,rotate:h}); wedge.set({x,y});\n  sail.set({x:x-10*Math.cos(h*rad),y:y-10*Math.sin(h*rad),rotate:al*sg+flap});\n  cloth.set({points:[[0,0],[22,-7*sg],[46,0]]});\n  wake.set({points:trail.concat([[x,y],[x+0.5,y]])});\n});",
+                    "params": {},
+                    "ranges": {},
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

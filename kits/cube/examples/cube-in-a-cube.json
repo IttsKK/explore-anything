@@ -1,0 +1,28 @@
+{
+  "title": "A cube inside your cube",
+  "figures": true,
+  "plan": [
+    "Cube in a cube"
+  ],
+  "steps": [
+    {
+      "text": "It works from any scramble: scan yours and it finds the way straight there.",
+      "changes": [
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "cube",
+              "kind": "cube.guide",
+              "state": {
+                "goal": "pattern",
+                "pattern": "cubeInCube",
+                "start": "mine"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "about": "A fixed bank of questions people ask, across domains, for scripts/coverage.mjs. Keep ids stable so runs compare. 'needs' marks questions expected to need capabilities Explore Anything doesn't have yet.",
+  "questions": [
+    {"id": "festival", "domain": "Budgeting", "question": "We raised $12,000 for a festival. Can I try splitting it between artists and local suppliers and see how much local spending follows if they spend different amounts locally?", "outcome": "Let the learner change the allocation, compare repeated rounds and explain what each total measures.", "reject": "Conflating retained balances and cumulative spending, or inventing unlabeled local spending rates."},
+    {
+      "id": "negatives",
+      "domain": "Mathematics",
+      "question": "Why does multiplying two negative numbers give a positive?"
+    },
+    {
+      "id": "precession",
+      "domain": "Physics",
+      "question": "How does gyroscopic precession work?"
+    },
+    {
+      "id": "diffraction",
+      "domain": "Photography",
+      "question": "Why does diffraction reduce sharpness at small apertures?"
+    },
+    {
+      "id": "dominant7",
+      "domain": "Music",
+      "question": "Why do dominant seventh chords feel unresolved?"
+    },
+    {
+      "id": "btree",
+      "domain": "Computer science",
+      "question": "How does a B-tree rebalance itself?"
+    },
+    {
+      "id": "bonds",
+      "domain": "Economics",
+      "question": "Why do bond prices fall when interest rates rise?"
+    },
+    {
+      "id": "atp",
+      "domain": "Biology",
+      "question": "How does ATP synthase generate ATP?"
+    },
+    {
+      "id": "planetary",
+      "domain": "Engineering",
+      "question": "How does a planetary gearbox work?"
+    },
+    {
+      "id": "absorption",
+      "domain": "Chemistry",
+      "question": "Why do molecules absorb particular wavelengths of light?"
+    },
+    {
+      "id": "coriolis",
+      "domain": "Geography",
+      "question": "How does the Coriolis effect influence ocean currents?"
+    },
+    {
+      "id": "slingshot",
+      "domain": "Astronomy",
+      "question": "How do gravitational slingshots accelerate spacecraft?"
+    },
+    {
+      "id": "rubiks",
+      "domain": "Practical skills",
+      "question": "How do I understand the different steps of solving a Rubik's Cube?",
+      "needs": "3D (space kit); expect a flat net at best"
+    },
+    {
+      "id": "circuit",
+      "domain": "Electronics",
+      "question": "Why does adding a second bulb in parallel not make the first one dimmer?"
+    },
+    {
+      "id": "compound",
+      "domain": "Personal finance",
+      "question": "How does compound interest actually grow my savings?"
+    },
+    {
+      "id": "sorting",
+      "domain": "Computer science",
+      "question": "How does quicksort work, and why is it usually fast?"
+    },
+    {
+      "id": "bayes",
+      "domain": "Statistics",
+      "question": "If a test is 99% accurate, why can a positive result still probably be wrong?"
+    },
+    {
+      "id": "seasons",
+      "domain": "Astronomy",
+      "question": "Why do we have seasons?"
+    },
+    {
+      "id": "photosynthesis",
+      "domain": "Biology",
+      "question": "How does photosynthesis turn light into sugar?"
+    },
+    {
+      "id": "tcp",
+      "domain": "Networking",
+      "question": "What happens in a TCP handshake?"
+    },
+    {
+      "id": "chord",
+      "domain": "Music",
+      "question": "Why does a minor chord sound sad?"
+    },
+    {
+      "id": "ssh",
+      "domain": "Security",
+      "question": "How does ssh encryption work simply?",
+      "role": "breadth",
+      "paraphrase": "Who authenticates the server during a secure connection?",
+      "outcome": "Follow the connection from device to server and distinguish what each participant sees",
+      "reject": "A generic message animation hides the purpose of authentication",
+      "acceptable": [
+        "flow.sequence"
+      ],
+      "review": null
+    },
+    {
+      "id": "quantum",
+      "domain": "Computing",
+      "question": "Explain quantum computers",
+      "role": "breadth",
+      "paraphrase": "What happens when I measure a qubit?",
+      "outcome": "Manipulate a simple state and compare repeated measurement outcomes",
+      "reject": "A single observation presented as the whole distribution",
+      "acceptable": [
+        "diagram.scene"
+      ],
+      "review": null
+    },
+    {
+      "id": "quantum-ssh",
+      "domain": "Security",
+      "question": "Why are people worried about quantum computers breaking ssh?",
+      "role": "breadth",
+      "paraphrase": "What does quantum computing mean for SSH today?",
+      "outcome": "Distinguish present security practices from speculative future risks",
+      "reject": "Treating predictions as demonstrated events",
+      "acceptable": [
+        "diagram.scene",
+        "flow.sequence"
+      ],
+      "review": null
+    },
+    {
+      "id": "colour",
+      "domain": "Art and design",
+      "question": "Explain colour theory",
+      "role": "showcase",
+      "paraphrase": "How can I pick a color palette?",
+      "outcome": "Change a colour and see the palette and contrast respond",
+      "reject": "Mixing light and pigment without saying which model applies",
+      "acceptable": [
+        "colour-palette",
+        "sketch.drawing"
+      ],
+      "review": null,
+      "showcase": "colour-palette"
+    },
+    {
+      "id": "engine",
+      "domain": "Engineering",
+      "question": "Show me how a car engine works",
+      "role": "showcase",
+      "paraphrase": "Why does a petrol motor need a crankshaft?",
+      "outcome": "Scrub a cycle and see piston, crank and valves agree",
+      "reject": "Parts move independently of the stroke",
+      "acceptable": [
+        "four-stroke"
+      ],
+      "review": null,
+      "showcase": "four-stroke"
+    },
+    {
+      "id": "flight",
+      "domain": "Physics",
+      "question": "Explain how planes fly",
+      "role": "showcase",
+      "paraphrase": "How does a wing generate lift?",
+      "outcome": "Change wing angle and compare airflow and force direction",
+      "reject": "Decorative arrows contradict the explanation",
+      "acceptable": [
+        "wing-lift",
+        "sketch.drawing"
+      ],
+      "review": null,
+      "showcase": "wing-lift"
+    },
+    {
+      "id": "gpu",
+      "domain": "Computing",
+      "question": "Show me how a gpu works",
+      "role": "showcase",
+      "paraphrase": "Why do graphics processors run work in parallel?",
+      "outcome": "Compare serial and parallel work on the same workload",
+      "reject": "More workers always imply unlimited speedup",
+      "acceptable": [
+        "gpu-parallel",
+        "diagram.scene"
+      ],
+      "review": null,
+      "showcase": "gpu-parallel"
+    },
+    {
+      "id": "supply",
+      "domain": "Economics",
+      "question": "explain supply and demand graphs, and elasticity"
+    },
+    {
+      "id": "launch",
+      "domain": "Cars",
+      "question": "how does launch mode work on a rivian"
+    },
+    {
+      "id": "boiler",
+      "domain": "Building services",
+      "question": "explain why its hard to get cascading hydronic building systems to condense when high water temperature returned through radiant ceiling panels to air handling units as the strategy"
+    },
+    {
+      "id": "canal-lock",
+      "domain": "Mechanisms",
+      "question": "How does a canal lock move a boat uphill, and why can't you open the top gate immediately?"
+    },
+    {
+      "id": "zipper",
+      "domain": "Mechanisms",
+      "question": "How does a zipper slider join the teeth when it moves one way and separate them when you pull it back?"
+    },
+    {
+      "id": "fridge",
+      "question": "How does a fridge get cold?",
+      "domain": "Appliances",
+      "role": "generalisation",
+      "paraphrase": "Where does heat go during refrigeration?",
+      "outcome": "Follow refrigerant and heat around a recognisable appliance",
+      "reject": "Heat disappears or travels in the wrong direction",
+      "acceptable": [
+        "sketch.drawing"
+      ],
+      "review": null
+    },
+    {
+      "id": "ahu",
+      "question": "How do air handling units work?",
+      "domain": "Building systems",
+      "role": "generalisation",
+      "paraphrase": "How is airflow mixed in a duct?",
+      "outcome": "Change outdoor air fraction and trace mixing and conditioning",
+      "reject": "Supply and return paths are ambiguous",
+      "acceptable": [
+        "sketch.drawing",
+        "connected-parts"
+      ],
+      "review": null
+    },
+    {
+      "id": "bike-pump",
+      "domain": "Mechanics",
+      "question": "How does a bike pump work?",
+      "paraphrase": "Why does it get harder to inflate a tire?",
+      "role": "showcase",
+      "showcase": "bike-pump",
+      "acceptable": [
+        "bike-pump"
+      ],
+      "outcome": "Trace the valve opening and tire pressure rising across strokes.",
+      "reject": "Air escapes on the return stroke or pressure never rises.",
+      "review": null
+    },
+    {
+      "id": "ramp-friction",
+      "domain": "Mechanics",
+      "question": "Why does a box start sliding when I tilt a ramp?",
+      "paraphrase": "How does static friction work on an inclined plane?",
+      "role": "specialist",
+      "showcase": null,
+      "acceptable": [
+        "physics.world"
+      ],
+      "outcome": "Tilt the slope and compare forces before and after sliding begins.",
+      "reject": "The box moves before static friction is overcome.",
+      "review": null
+    },
+    {
+      "id": "portrait-blur",
+      "domain": "Photography",
+      "question": "I want a blurry background in portraits. How do I get it?",
+      "paraphrase": "How can I get more bokeh behind my subject?",
+      "role": "specialist",
+      "showcase": "portrait-blur",
+      "acceptable": [
+        "portrait-blur",
+        "camera.photo"
+      ],
+      "outcome": "Change background blur while holding exposure and subject framing steady.",
+      "reject": "The subject is clipped, out of focus or washed out at a successful setting.",
+      "review": null
+    }
+  ]
+}

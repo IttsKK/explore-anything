@@ -1,0 +1,447 @@
+{
+  "title": "Why a wide aperture blurs the background",
+  "plan": [
+    "A portrait at f/16",
+    "Open the aperture",
+    "How deep is sharp?",
+    "Closer, or wider?",
+    "Focus on the tree"
+  ],
+  "steps": [
+    {
+      "text": "Here's Anna, 2.5 m from the camera on a street at night, with string lights and a tree behind her. The lens is stopped down to **f/16**: a tiny hole for the light.\n\nOn the right, each coloured cone is the light from one thing passing through that hole. Almost everything looks sharp.",
+      "readouts": [
+        {
+          "label": "Aperture",
+          "of": "N",
+          "tone": "accent"
+        },
+        {
+          "label": "Shutter",
+          "of": "t"
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "a": {
+              "value": 8,
+              "min": 1,
+              "max": 8,
+              "step": 0.01,
+              "label": "Stops down",
+              "format": "0.0",
+              "play": {
+                "seconds": 2.6
+              }
+            },
+            "fd": {
+              "value": 2.5,
+              "min": 1,
+              "max": 30,
+              "step": 0.01,
+              "label": "Focus",
+              "format": "0.0 m"
+            },
+            "ad": {
+              "value": 2.5,
+              "min": 1,
+              "max": 5,
+              "step": 0.01,
+              "label": "Anna's distance",
+              "format": "0.0 m"
+            },
+            "spot": {
+              "value": 0.15,
+              "min": 0,
+              "max": 5,
+              "step": 0.001,
+              "label": "Tree's blur",
+              "format": "0.00 mm"
+            },
+            "td": {
+              "value": 15,
+              "min": 4,
+              "max": 60,
+              "step": 0.1,
+              "label": "Tree distance",
+              "format": "0.0 m"
+            },
+            "ld": {
+              "value": 40,
+              "min": 10,
+              "max": 100,
+              "step": 0.1,
+              "label": "Lamp distance",
+              "format": "0 m"
+            },
+            "depth": {
+              "value": 0,
+              "min": 0,
+              "max": 50,
+              "step": 0.001,
+              "label": "Depth of field",
+              "format": "0.00 m"
+            },
+            "lit": {
+              "value": 3,
+              "min": 2,
+              "max": 12,
+              "step": 0.01,
+              "label": "Scene light",
+              "format": "0.0 EV"
+            }
+          },
+          "formulas": {
+            "N": {
+              "expr": "2^(a/2)",
+              "label": "f-number",
+              "format": "f/0.0"
+            },
+            "t": {
+              "expr": "N^2 / 64",
+              "label": "Shutter",
+              "format": "0.00 s"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "photo",
+              "kind": "camera.photo",
+              "region": {
+                "col": 1,
+                "cols": 4,
+                "row": 1,
+                "rows": 3
+              },
+              "state": {
+                "camera": {
+                  "aperture": {
+                    "=": "N"
+                  },
+                  "shutter": {
+                    "=": "t"
+                  },
+                  "iso": 800,
+                  "focal": 85,
+                  "focus": {
+                    "=": "fd"
+                  }
+                },
+                "subjects": [
+                  {
+                    "id": "anna",
+                    "kind": "person",
+                    "distance": {
+                      "=": "ad"
+                    },
+                    "x": 0.05,
+                    "label": "Anna"
+                  },
+                  {
+                    "id": "tree",
+                    "kind": "tree",
+                    "distance": {
+                      "=": "td"
+                    },
+                    "x": -3
+                  },
+                  {
+                    "id": "lamp",
+                    "kind": "lamp",
+                    "distance": {
+                      "=": "ld"
+                    },
+                    "x": 6
+                  }
+                ],
+                "backdrop": "night",
+                "light": {
+                  "=": "lit"
+                }
+              }
+            },
+            {
+              "id": "rays",
+              "kind": "camera.optics",
+              "region": {
+                "col": 1,
+                "cols": 4,
+                "row": 4,
+                "rows": 2
+              },
+              "state": {
+                "camera": {
+                  "aperture": {
+                    "=": "N"
+                  },
+                  "focal": 85,
+                  "focus": {
+                    "=": "fd"
+                  }
+                },
+                "subjects": [
+                  {
+                    "id": "anna",
+                    "kind": "person",
+                    "distance": {
+                      "=": "ad"
+                    },
+                    "label": "Anna"
+                  },
+                  {
+                    "id": "tree",
+                    "kind": "tree",
+                    "distance": {
+                      "=": "td"
+                    }
+                  },
+                  {
+                    "id": "lamp",
+                    "kind": "lamp",
+                    "distance": {
+                      "=": "ld"
+                    }
+                  }
+                ],
+                "rays": [
+                  "anna",
+                  "tree"
+                ],
+                "focalMax": 100
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Now open the aperture all the way, to **f/1.4**: a hole about 11 times wider. To keep the brightness the same, the camera shortens the shutter to match.",
+      "controls": [
+        "a"
+      ],
+      "readouts": [
+        {
+          "label": "Aperture",
+          "of": "N",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "What happens behind Anna?",
+        "options": [
+          {
+            "label": "They blur; lights become discs",
+            "correct": true,
+            "feedback": "Each point of the tree now sends a wide cone of light that lands as a big disc. Anna's cone still meets at the sensor."
+          },
+          {
+            "label": "Everything blurs, Anna too",
+            "feedback": "That's slipped focus, as here at 1.3 m: her cone misses the sensor. Opening the aperture doesn't move the focus.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "a": 1,
+                  "fd": 1.3
+                }
+              }
+            ]
+          },
+          {
+            "label": "Only the brightness changes",
+            "feedback": "This is just brighter, every point still crisp. But the shutter cancels the light; the wider hole widens each cone.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "lit": 5.5
+                }
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "a": 1,
+              "fd": 2.5,
+              "lit": 3
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "a": 8
+          }
+        }
+      ]
+    },
+    {
+      "text": "The green band in the diagram is the **depth of field**: the distances that still come out sharp. Wide open it's a sliver around Anna.\n\nThe close-up shows why: a blur spot counts as sharp only while it fits between the two green ticks.",
+      "controls": [
+        "a"
+      ],
+      "readouts": [
+        {
+          "label": "Aperture",
+          "of": "N",
+          "tone": "accent"
+        },
+        {
+          "label": "Depth of field",
+          "of": "depth"
+        },
+        {
+          "label": "Tree's blur spot",
+          "of": "spot"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Close the aperture until about 20 cm around Anna is sharp.",
+        "reach": {
+          "of": "depth",
+          "to": 0.2,
+          "within": 0.025
+        },
+        "feedback": "At {N}, about {depth} around Anna is sharp. Closing the hole narrows every cone, so more distances squeeze under the limit."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "a": 1
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "rays",
+              "property": "dof.depth"
+            },
+            "to": {
+              "value": "depth"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "rays",
+              "property": "subjects.tree.spot"
+            },
+            "to": {
+              "value": "spot"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "text": "Say you want even more blur behind Anna, and the lens is at {N}.",
+      "readouts": [
+        {
+          "label": "Aperture",
+          "of": "N",
+          "tone": "accent"
+        },
+        {
+          "label": "Tree's blur spot",
+          "of": "spot"
+        }
+      ],
+      "task": {
+        "type": "choice",
+        "prompt": "Which blurs the tree more: walking to half the distance from Anna and refocusing, or opening one stop?",
+        "options": [
+          {
+            "label": "Walking to half the distance",
+            "correct": true,
+            "feedback": "Halving the distance about doubles the blur spot, while one stop only multiplies it by 1.4. That's why portrait photographers get close.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "ad": 1.25,
+                  "fd": 1.25
+                }
+              }
+            ]
+          },
+          {
+            "label": "Opening one stop",
+            "feedback": "One stop widens the hole by 1.4×, so the spot grows 1.4×. Getting twice as close doubles it.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "a": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "a": 4,
+            "ad": 2.5,
+            "fd": 2.5
+          }
+        }
+      ]
+    },
+    {
+      "text": "Focus decides which distance gets the sharp point. **Tap the tree** in the photo (or slide the focus) to rack focus to it.\n\nWatch the lens in the diagram: to focus farther away, it moves back toward the sensor.",
+      "controls": [
+        "fd"
+      ],
+      "readouts": [
+        {
+          "label": "Focus",
+          "of": "fd",
+          "tone": "accent"
+        },
+        {
+          "label": "Aperture",
+          "of": "N"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Bring the tree into focus.",
+        "when": {
+          "component": "photo",
+          "property": "subjects.tree.sharp",
+          "op": "eq",
+          "value": true
+        },
+        "feedback": "Now the tree's cone meets at the sensor, and Anna's spreads out instead. The same blur, moved to the other side."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "a": 1,
+            "ad": 2.5,
+            "fd": 2.5
+          }
+        }
+      ]
+    }
+  ]
+}

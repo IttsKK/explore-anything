@@ -1,0 +1,16 @@
+name: Something doesn't work
+description: Setup failed, the window didn't open, an error.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: "What happened, and what did you expect?" }
+    validations: { required: true }
+  - type: textarea
+    id: status
+    attributes: { label: "Output of npx explore-anything status", render: text }
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes: { label: System and agent, placeholder: "macOS 27, Claude Code 3.1" }
+    validations: { required: true }

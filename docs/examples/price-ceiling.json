@@ -1,0 +1,190 @@
+{
+  "title": "Price ceilings",
+  "plan": [
+    "Where the price settles",
+    "A ceiling that binds"
+  ],
+  "steps": [
+    {
+      "text": "Buyers want fewer apples as the price rises; sellers offer more. The price settles at **E**, where the two lines cross: every apple brought is bought.",
+      "task": {
+        "type": "choice",
+        "prompt": "Why can't the price stay above E?",
+        "options": [
+          {
+            "label": "Sellers would bring more than buyers want",
+            "correct": true,
+            "feedback": "Right. Unsold apples push sellers to cut the price back to E."
+          },
+          {
+            "label": "Buyers would want more than there is",
+            "correct": false,
+            "feedback": "That happens below E. Above it, the demand line sits left of the supply line.",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "market",
+                    "state": {
+                      "ceiling": 3,
+                      "ceilingLabel": "Price held at 3"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "market",
+              "kind": "math.market",
+              "state": {
+                "demand": {
+                  "q": "100 - 10*p"
+                },
+                "supply": {
+                  "q": "10*p"
+                },
+                "xRange": [
+                  0,
+                  110
+                ],
+                "yRange": [
+                  0,
+                  10
+                ],
+                "xLabel": "Apples"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Now the city caps the price. A cap above E changes nothing. Pull it below E and sellers bring fewer apples while buyers want more: the gap is a **shortage**.",
+      "controls": [
+        "c"
+      ],
+      "readouts": [
+        {
+          "label": "Buyers want",
+          "of": "qd",
+          "tone": "accent"
+        },
+        {
+          "label": "Sellers bring",
+          "of": "qs"
+        },
+        {
+          "label": "Shortage",
+          "of": "short",
+          "tone": "warn"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Lower the ceiling until 40 apples are missing.",
+        "reach": {
+          "of": "short",
+          "to": 40,
+          "within": 2
+        },
+        "snap": {
+          "c": 3
+        },
+        "feedback": "At a ceiling of {c}, buyers want **{qd}** but sellers bring only **{qs}**."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "c": {
+              "value": 8,
+              "min": 1,
+              "max": 9,
+              "step": 0.1,
+              "label": "Price ceiling",
+              "format": "$0.00"
+            },
+            "qd": {
+              "value": 50,
+              "min": 0,
+              "max": 110,
+              "label": "Buyers want",
+              "format": "0"
+            },
+            "qs": {
+              "value": 50,
+              "min": 0,
+              "max": 110,
+              "label": "Sellers bring",
+              "format": "0"
+            },
+            "short": {
+              "value": 0,
+              "min": 0,
+              "max": 110,
+              "label": "Shortage",
+              "format": "0"
+            }
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "market",
+              "state": {
+                "ceiling": {
+                  "=": "c"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "market",
+              "property": "demanded"
+            },
+            "to": {
+              "value": "qd"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "market",
+              "property": "supplied"
+            },
+            "to": {
+              "value": "qs"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "market",
+              "property": "shortage"
+            },
+            "to": {
+              "value": "short"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

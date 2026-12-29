@@ -1,0 +1,9 @@
+packages:
+  - protocol
+  - engine
+  - workspace
+  - server
+  - installer
+  - app
+  - site
+  - kits/*

@@ -1,0 +1,88 @@
+/* The guide's own layout: the cube is the picture, and beside it (below when narrow) what to do now. */
+.cube-guide {
+  position: absolute; inset: 0; display: grid; grid-template-rows: minmax(31%, 1fr) minmax(0, auto); color: var(--exa-text); font-family: var(--exa-f-ui);
+  &.wide { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(270px, 38%); }
+  .picture { position: relative; min-width: 0; min-height: 0; }
+  .model { position: absolute; inset: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; outline: none; }
+  &.scan .side { padding-top: 12px; }
+  &.scan .picture { grid-area: 1 / 1; }
+  /* While the camera's on, the picture is the camera's. The cube comes back when it's been read. */
+  &.scan .model { visibility: hidden; }
+  .dead { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--exa-muted); }
+
+  .side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 18px 16px; }
+  &.go:not(.wide) { grid-template-rows: minmax(27%, 1fr) minmax(0, auto); }
+  &.wide .side { justify-content: center; gap: 14px; padding: 52px 26px 24px 6px; }
+  &.short.wide .side { gap: 9px; padding: 46px 14px 12px 0; }
+
+  .tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 2; }
+  .tool { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 9px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--exa-raised) 80%, transparent); color: var(--exa-muted); font: 600 12.5px var(--exa-f-ui); cursor: pointer; box-shadow: inset 0 0 0 1px var(--exa-rule); }
+  .tool:hover, .tool.on { color: var(--exa-text); background: var(--exa-raised); }
+  .tool svg { width: 17px; height: 17px; display: block; }
+
+  /* Words and buttons, shared by every panel. */
+  /* When there's too much to fit, the buttons stay put and the words scroll. */
+  .words { min-width: 0; flex: 0 1 auto; min-height: 48px; overflow-y: auto; scrollbar-width: none; }
+  .side > :not(.words) { flex: none; }
+  h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; animation: cube-in 0.35s var(--exa-ease-out); text-wrap: balance; }
+  &.wide h3 { font-size: 21px; margin-bottom: 7px; }
+  p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--exa-body); text-wrap: pretty; }
+  &.wide p { font-size: 14px; line-height: 1.55; }
+  &.short h3, &.short.wide h3 { font-size: 17px; margin-bottom: 3px; }
+  &.short p { font-size: 13px; line-height: 1.4; }
+  &.short:not(.wide) .side { gap: 7px; padding-bottom: 6px; }
+  &.short:not(.wide) .ways.small .quiet { height: 26px; }
+  &.short:not(.wide) .ways { gap: 6px; }
+  /* Everything still fits, or scrolls, when there is little height. */
+  &.short .side { justify-content: safe center; }
+  &.short.go:not(.wide) { grid-template-rows: minmax(23%, 1fr) minmax(0, auto); }
+  &.short .round, &.short .tip { display: none; }
+  &.short .ways button { height: 34px; }
+
+  .note { margin-bottom: 6px; font-weight: 600; color: var(--exa-warn); }
+  .note.good { color: var(--exa-ok); }
+  .tip { text-align: center; color: var(--exa-muted); }
+
+  .ways { display: flex; flex-direction: column; gap: 8px; }
+  .ways.row { flex-direction: row; }
+  .ways button { height: 40px; padding: 0 16px; border: 0; border-radius: 12px; font: 600 14px var(--exa-f-ui); cursor: pointer; white-space: nowrap; transition: background 0.15s, transform 0.12s; }
+  .ways.row button { flex: 1; min-width: 0; }
+  .round button { padding: 0 6px; font-weight: 500; font-size: 13px; }
+  .ways.row .back { flex: none; }
+  .main { background: var(--exa-accent); color: var(--exa-on-accent); }
+  .main:hover:not(:disabled) { background: var(--exa-accent-press); }
+  .ways .quiet { height: 32px; background: none; color: var(--exa-muted); font-weight: 500; font-size: 13px; }
+  .ways .quiet:hover { color: var(--exa-text); }
+  .ways.row .quiet { height: 40px; }
+  &:not(.wide) .ways.pair { flex-direction: row; }
+  &:not(.wide) .ways.pair button { flex: 1; min-width: 0; padding: 0 8px; }
+  &.go:not(.wide) .tool span { display: none; }
+  .ways.small { gap: 4px; margin: -2px 0; }
+  .solo { align-items: center; justify-content: space-between; }
+  .ways.solo .quiet { flex: none; }
+  .solo .tip { font-size: 13px; }
+  /* The steps are how it works, and they need the room. */
+  &.short:not(.wide) .solo { display: none; }
+  .ways.small .quiet { height: 30px; padding: 0 6px; }
+  /* Room kept for the turn to copy, so nothing jumps when it comes. */
+  .camera-place { position: relative; min-width: 0; min-height: 0; grid-area: 1 / 1; margin: 10px 10px 0; }
+  &.wide .camera-place { margin: 0 24px 0 0; }
+  &.scan:not(.wide) .tools { top: 20px; right: 20px; }
+  .leave { display: flex; gap: 6px; position: absolute; top: 10px; left: 10px; z-index: 2; }
+  .next { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; height: 88px; }
+  &.wide .next { display: flex; flex-direction: column; align-items: stretch; gap: 14px; height: 240px; }
+  &.short.wide .next { height: 170px; gap: 6px; }
+  .ways button:active:not(:disabled) { transform: scale(0.98); }
+  .plain { background: var(--exa-raised); color: var(--exa-text); box-shadow: inset 0 0 0 1px var(--exa-rule); }
+  .plain:hover:not(:disabled) { background: var(--exa-hover); }
+  .ways button:disabled { opacity: 0.45; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--exa-accent); outline-offset: 2px; }
+  kbd { margin-left: 9px; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--exa-on-accent) 20%, transparent); font: 600 11px var(--exa-f-ui); }
+
+  .paints { display: flex; gap: 9px; }
+  .paints button { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: var(--c); box-shadow: inset 0 0 0 1px var(--rim); cursor: pointer; transition: transform 0.2s var(--exa-spring); }
+  .paints .on { box-shadow: inset 0 0 0 1px var(--rim), 0 0 0 2px var(--exa-stock), 0 0 0 4px var(--exa-accent); transform: scale(1.04); }
+  @media (prefers-reduced-motion: reduce) { h3 { animation: none; } }
+}
+@keyframes cube-in { from { opacity: 0; transform: translateY(4px); } }

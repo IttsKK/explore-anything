@@ -1,0 +1,95 @@
+{
+  "question": "Why does a siren drop in pitch as it passes?",
+  "shot": {
+    "wait": 2
+  },
+  "lesson": {
+    "title": "Why a passing siren drops in pitch",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Why a passing siren drops in pitch"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Drive the siren past",
+        "chapter": "c1",
+        "content": {
+          "text": "Sound waves bunch up ahead of the moving siren and stretch out behind it. Bunched waves reach you more often, so you hear a higher pitch. Press **Listen**, then change the speed. It starts far too fast, so the bunching is easy to see.",
+          "notes": [],
+          "controls": [
+            "speed"
+          ],
+          "readouts": [
+            {
+              "label": "Pitch you hear",
+              "of": "heard"
+            }
+          ],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "speed": {
+                  "value": 250,
+                  "min": 0,
+                  "max": 400,
+                  "label": "Ambulance speed",
+                  "format": "0 km/h"
+                },
+                "heard": {
+                  "value": 0,
+                  "measured": true,
+                  "min": 0,
+                  "max": 1,
+                  "format": "0 Hz"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const C = 360, F = 700, ROAD = 112, LX = 400, LY = 236, GAP = 48 / C, X0 = 60, X1 = 740;\nconst ratio = () => exa.v.speed / 3.6 / 343;\nexa.rect({x: 0, y: ROAD - 26, w: 800, h: 62, r: 0, fill: \"grid\"});\nexa.line({x1: 0, y1: ROAD + 30, x2: 800, y2: ROAD + 30, stroke: \"axis\", width: 2, dash: [18, 14]});\nconst waves = exa.group({});\nconst rings = [];\nfor (let i = 0; i < 24; i++) {__tick();rings.push(exa.circle({in: waves, x: -50, y: ROAD, r: 1, fill: \"none\", stroke: \"accent\", width: 2, opacity: 0}));}\nconst amb = exa.group({x: X0, y: ROAD});\nexa.rect({in: amb, x: -34, y: -24, w: 48, h: 38, r: 4, fill: exa.rgb(248,248,248), stroke: \"grey\", width: 1.5});\nexa.path({in: amb, points: [[14,-14],[24,-14],[34,0],[34,14],[14,14]], closed: true, fill: exa.rgb(248,248,248), stroke: \"grey\", width: 1.5});\nexa.path({in: amb, points: [[17,-10],[23,-10],[30,0],[17,0]], closed: true, fill: \"teal\"});\nexa.rect({in: amb, x: -34, y: 4, w: 68, h: 5, r: 0, fill: \"red\"});\nexa.rect({in: amb, x: -14, y: -18, w: 5, h: 17, r: 0, fill: \"red\"});\nexa.rect({in: amb, x: -20, y: -12, w: 17, h: 5, r: 0, fill: \"red\"});\nconst lamp = exa.rect({in: amb, x: 2, y: -31, w: 11, h: 7, r: 2, fill: \"red\"});\n[-19, 20].forEach(x => { exa.circle({in: amb, x, y: 15, r: 8, fill: exa.rgb(40,40,45)}); exa.circle({in: amb, x, y: 15, r: 3, fill: \"silver\"}); });\nexa.person({x: LX, y: LY, size: 40, fill: \"orange\"});\nexa.text(\"You\", {x: LX + 26, y: LY, size: 14, tone: \"ink\", bold: true});\nexa.rect({x: 12, y: 292, w: 776, h: 96, r: 10, fill: \"panel\", stroke: \"grid\", width: 1});\nconst MID = 348;\nexa.line({x1: 24, y1: MID, x2: 776, y2: MID, stroke: \"axis\", width: 1.5, dash: [5, 5]});\nexa.text(\"Pitch you hear\", {x: 24, y: 306, size: 13, tone: \"ink\", bold: true});\nexa.text(\"Dashed: the siren's own pitch, 700 Hz\", {x: 24, y: 377, size: 12, tone: \"muted\"});\nconst trace = exa.path({points: [[X0, MID], [X0, MID]], fill: \"none\", stroke: \"accent\", width: 3});\nconst dot = exa.circle({x: X0, y: MID, r: 5, fill: \"accent\"});\nlet x, now, next, hist, crests, pts, since;\nfunction reset() {\n  x = X0; now = 0; since = 0; next = 0; hist = []; crests = []; pts = [];\n  const b = ratio();\n  for (let t = -3; t < 0; t += 0.02) {__tick();hist.push({t, x: X0 + b * C * t, b});}\n  for (let k = 20; k > 0; k--) {__tick();crests.push({t: -k * GAP, x: X0 - b * C * k * GAP});}\n}\nfunction heard() {\n  for (let i = hist.length - 1; i >= 0; i--) {__tick();\n    const h = hist[i], d = Math.hypot(LX - h.x, LY - ROAD);\n    if (C * (now - h.t) >= d) return F / (1 - h.b * (LX - h.x) / d);\n  }\n  return F;\n}\nconst tone = exa.sound.tone(F, {wave: \"soft\", volume: 0.3});\nlet on = false;\nconst btn = exa.button(\"Listen\", () => {\n  on = !on;\n  if (on) tone.start(); else tone.stop();\n  btn.label(on ? \"Stop sound\" : \"Listen\");\n}, {primary: true});\nreset();\nexa.loop(dt => {\n  dt = Math.min(dt, 0.05);\n  const b = ratio();\n  now += dt; since += dt; x += b * C * dt;\n  if (x > X1) reset();\n  hist.push({t: now, x, b});\n  while (hist.length && hist[0].t < now - 3) {__tick();hist.shift();}\n  while (next <= now) {__tick(); crests.push({t: next, x: x - b * C * (now - next)}); next += GAP; }\n  while (crests.length > rings.length) {__tick();crests.shift();}\n  rings.forEach((r, i) => {\n    const c = crests[i];\n    if (!c) { r.set({opacity: 0}); return; }\n    const rad = Math.max(1, C * (now - c.t));\n    r.set({x: c.x, r: rad, opacity: exa.clamp(0.85 - rad / 1300, 0.1, 0.85)});\n  });\n  amb.set({x});\n  lamp.set({fill: Math.floor(now * 4) % 2 ? \"blue\" : \"red\"});\n  const f = heard(), y = MID - 55 * Math.log2(f / F);\n  if (!pts.length || x - pts[pts.length - 1][0] > 2) pts.push([x, y]);\n  trace.set({points: pts.concat([[x + 0.1, y]])});\n  dot.set({x, y});\n  if (on) tone.set({hz: f, volume: since < 0.3 ? 0 : 0.45 / (1 + Math.abs(x - LX) / 250)});\n  exa.out({heard: f});\n});\nexa.probe(\"approach and recede Hz at 60 km/h\", () => { const m = 60/3.6/343; return [F/(1-m), F/(1+m)]; });",
+                    "params": {
+                      "speed": {
+                        "=": "speed"
+                      }
+                    },
+                    "ranges": {
+                      "speed": {
+                        "min": 0,
+                        "max": 400
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            },
+            {
+              "do": "bind",
+              "binding": {
+                "from": {
+                  "component": "scene",
+                  "property": "heard"
+                },
+                "to": {
+                  "value": "heard"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

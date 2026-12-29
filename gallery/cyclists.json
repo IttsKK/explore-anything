@@ -1,0 +1,106 @@
+{
+  "question": "Why do cyclists ride so close together?",
+  "lesson": {
+    "title": "Why cyclists ride so close",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Why cyclists ride so close"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Hiding from the wind",
+        "chapter": "c1",
+        "content": {
+          "text": "The front rider shoves the air aside, leaving a calmer pocket behind. Drag the back rider closer or further and watch the orange arrows: the air's push on each rider.",
+          "notes": [],
+          "controls": [
+            "gap"
+          ],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "gap": {
+                  "value": 0.3,
+                  "min": 0.1,
+                  "max": 2,
+                  "label": "Gap between wheels",
+                  "format": "0.0 m"
+                },
+                "frontPush": {
+                  "value": 0,
+                  "measured": true,
+                  "min": 0,
+                  "max": 1,
+                  "format": "0"
+                },
+                "backPush": {
+                  "value": 0,
+                  "measured": true,
+                  "min": 0,
+                  "max": 1,
+                  "format": "0"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const f = exa.fluid({ wind: 170, show: \"lines\" });\nconst G = 350, CY = 225, FX = 125;\nf.wall([[0, G], [800, G], [800, 400], [0, 400]], { fill: \"grid\" });\nfunction rider(x, color) {\n  const b = f.body({ points: [[-52,-84],[-34,-78],[-14,-64],[18,-40],[36,-8],[30,20],[18,60],[8,92],[-8,92],[-14,50],[-20,18],[-26,-8],[-44,-32],[-62,-56],[-64,-74]], smooth: true, x, y: CY, fill: color });\n  const g = b.group, spokes = [];\n  for (const wx of [-56, 56]) {__tick();\n    exa.circle({ in: g, x: wx, y: 86, r: 36, fill: \"none\", stroke: \"black\", width: 5 });\n    const w = exa.group({ in: g, x: wx, y: 86 });\n    for (let i = 0; i < 4; i++) {__tick(); const a = i * Math.PI / 4, c = Math.cos(a) * 33, s = Math.sin(a) * 33; exa.line({ in: w, x1: -c, y1: -s, x2: c, y2: s, stroke: \"grey\", width: 1 }); }\n    spokes.push(w);\n  }\n  const L = (p, w, s) => exa.path({ in: g, points: p, stroke: s, width: w, fill: \"none\" });\n  L([[56,86],[4,86],[-40,18],[26,18],[56,86]], 5, \"silver\");\n  L([[4,86],[26,8]], 5, \"silver\");\n  L([[-56,86],[-40,10],[-56,6]], 5, \"silver\");\n  L([[16,6],[38,6]], 6, \"black\");\n  const leg = exa.path({ in: g, points: [[26,0],[-12,30],[4,86]], stroke: \"skinMid\", width: 12, fill: \"none\" });\n  L([[-34,-50],[-38,-18],[-56,4]], 9, \"skinMid\");\n  exa.circle({ in: g, x: -52, y: -66, r: 13, fill: \"skinMid\" });\n  exa.path({ in: g, points: [[-68,-70],[-60,-84],[-44,-86],[-30,-72]], closed: true, smooth: true, fill: \"black\" });\n  return { b, spokes, leg, push: 0 };\n}\nconst front = rider(FX, \"red\"), back = rider(FX + 195, \"blue\");\nfor (const r of [front, back]) {__tick();r.arrow = exa.arrow({ x1: 0, y1: 110, x2: 1, y2: 110, tone: \"warn\", width: 8 });}\nfor (const r of [front, back]) {__tick();r.label = exa.text(\"100% push\", { x: r.b.x + 5, y: 88, size: 16, bold: true, align: \"center\" });}\nexa.text(\"Riding this way\", { x: 40, y: 376, size: 14, tone: \"muted\" });\nexa.arrow({ x1: 34, y1: 376, x2: 14, y2: 376, tone: \"muted\" });\nexa.text(\"Air: simplified slice. Push: estimate from rider tests\", { x: 786, y: 376, size: 13, tone: \"muted\", align: \"right\" });\nexa.on(\"gap\", gap => {\n  back.b.set({ x: FX + 188 + gap * 110 });\n  exa.status(gap < 0.6 ? \"Tucked in: the back rider sits in the calm pocket\" : \"Further back: less shelter, so the air pushes harder\");\n});\nback.b.drag(x => exa.set(\"gap\", exa.clamp((x - FX - 188) / 110, 0.1, 2)));\nlet a = 0;\nexa.loop(dt => {\n  a -= dt * 3;\n  for (const r of [front, back]) {__tick();\n    r.spokes.forEach(s => s.set({ rotate: a * 110 }));\n    const px = 4 + Math.cos(a) * 15, py = 80 + Math.sin(a) * 15, hx = 26, hy = 0;\n    const dx = px - hx, dy = py - hy, d = Math.hypot(dx, dy), h = Math.sqrt(Math.max(0, 52 * 52 - d * d / 4));\n    r.leg.set({ points: [[hx, hy], [(hx + px) / 2 - dy / d * h, (hy + py) / 2 + dx / d * h], [px, py]] });\n    const q = exa.v.gap;\n    r.push = r === front ? 100 : 100 * Math.min(1, 0.62 - 0.0104 * q + 0.0452 * q * q);\n    const len = r.push * 1.1;\n    r.label.set({ x: r.b.x + 5, text: Math.round(r.push) + \"% push\" });\n    r.arrow.set({ x1: r.b.x - 50, x2: r.b.x - 50 + len, y1: 112, y2: 112 });\n  }\n  exa.out({ frontPush: front.push, backPush: back.push });\n});",
+                    "params": {
+                      "gap": {
+                        "=": "gap"
+                      }
+                    },
+                    "ranges": {
+                      "gap": {
+                        "min": 0.1,
+                        "max": 2
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            },
+            {
+              "do": "bind",
+              "binding": {
+                "from": {
+                  "component": "scene",
+                  "property": "frontPush"
+                },
+                "to": {
+                  "value": "frontPush"
+                }
+              }
+            },
+            {
+              "do": "bind",
+              "binding": {
+                "from": {
+                  "component": "scene",
+                  "property": "backPush"
+                },
+                "to": {
+                  "value": "backPush"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

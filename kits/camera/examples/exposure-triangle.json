@@ -1,0 +1,126 @@
+{
+  "title": "The exposure triangle",
+  "plan": ["Too bright", "Counting stops", "Freeze the cyclist", "Pay for the light", "Dusk"],
+  "steps": [
+    {
+      "text": "A cyclist rides past at 6 m/s on an overcast street. The camera is set to {N}, ISO {iso} and a slow {speed} shutter, and the picture is washed out.\n\nThe meter under the photo counts how many **stops** too bright it is: each stop is double the light.",
+      "controls": ["sh"],
+      "readouts": [{ "label": "Shutter", "of": "speed", "tone": "accent" }, { "label": "Exposure", "of": "ev" }],
+      "task": {
+        "type": "goal",
+        "prompt": "Make the shutter faster until the meter sits at 0.",
+        "reach": { "of": "ev", "to": 0, "within": 0.3 },
+        "feedback": "At {speed} the light is right. Each halving of the shutter time took away one stop."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "sh": { "value": 3, "min": 1, "max": 13, "step": 0.01, "label": "Shutter (stops)", "format": "0.0" },
+            "a": { "value": 6, "min": 1, "max": 8, "step": 0.01, "label": "Aperture (stops)", "format": "0.0" },
+            "g": { "value": 0, "min": 0, "max": 8, "step": 0.01, "label": "ISO (stops)", "format": "0.0" },
+            "lt": { "value": 12, "min": 2, "max": 15, "step": 0.01, "label": "Light", "format": "0.0 EV" },
+            "guess": { "value": 1, "min": 0, "max": 6, "step": 0.1, "label": "Your guess", "format": "0.0 stops" },
+            "grain": { "value": 0.5, "min": 0, "max": 40, "step": 0.01, "label": "Grain", "format": "0.0%" }
+          },
+          "formulas": {
+            "N": { "expr": "2^(a/2)", "label": "Aperture", "format": "f/0.0" },
+            "t": "2^(-sh)",
+            "speed": { "expr": "2^sh", "label": "Shutter", "format": "1/0 s" },
+            "iso": { "expr": "100 * 2^g", "label": "ISO", "format": "0" },
+            "ev": { "expr": "lt + g - (2 * log2(N) + sh)", "label": "Exposure", "format": "+0.0 stops" }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "photo",
+              "kind": "camera.photo",
+              "region": { "col": 1, "cols": 4, "row": 1, "rows": 3 },
+              "state": {
+                "camera": { "aperture": { "=": "N" }, "shutter": { "=": "t" }, "iso": { "=": "iso" }, "focal": 50, "focus": 8 },
+                "subjects": [{ "id": "cyclist", "kind": "cyclist", "distance": 8, "x": 0.3, "speed": 6 }],
+                "backdrop": "street",
+                "light": { "=": "lt" }
+              }
+            }
+          ]
+        },
+        { "do": "bind", "binding": { "from": { "component": "photo", "property": "noise" }, "to": { "value": "grain" } } }
+      ]
+    },
+    {
+      "text": "Photographers count light in stops because the eye does too: double the light looks like one even step brighter.\n\nAt 1/60 s the photo sits on 0. Your guess darkens it by that many stops.",
+      "controls": ["guess"],
+      "readouts": [{ "label": "Shutter", "of": "shot", "tone": "accent" }, { "label": "Exposure", "of": "evg" }],
+      "task": {
+        "type": "estimate",
+        "prompt": "How many stops darker is 1/500 s?",
+        "guess": "guess",
+        "answer": "log2(500/60)",
+        "within": 0.4,
+        "reveal": [{ "do": "set", "values": { "sh": "log2(500) - guess" } }],
+        "feedback": "You darkened it {guess}; the meter now shows 1/500 s. 1/60 → 1/125 → 1/250 → 1/500 is three halvings: three stops."
+      },
+      "changes": [
+        { "do": "set", "values": { "sh": 5.91, "lt": 12, "a": 6, "g": 0, "guess": 1 } },
+        {
+          "do": "define",
+          "formulas": {
+            "shot": { "expr": "2^(sh + guess)", "label": "Shutter", "format": "1/0 s" },
+            "evg": { "expr": "ev - guess", "label": "Exposure", "format": "+0.0 stops" }
+          }
+        },
+        {
+          "do": "update",
+          "patches": [{ "id": "photo", "state": { "camera": { "aperture": { "=": "N" }, "shutter": { "=": "2^(-(sh + guess))" }, "iso": { "=": "iso" }, "focal": 50, "focus": 8 } } }]
+        }
+      ]
+    },
+    {
+      "text": "At 1/60 s the cyclist moves 10 cm while the shutter is open, and smears across the picture.",
+      "controls": ["sh"],
+      "readouts": [{ "label": "Shutter", "of": "speed", "tone": "accent" }, { "label": "Exposure", "of": "ev" }],
+      "task": {
+        "type": "goal",
+        "prompt": "Make the shutter fast enough to freeze the cyclist.",
+        "when": { "component": "photo", "property": "subjects.cyclist.frozen", "op": "eq", "value": true },
+        "feedback": "Frozen at {speed}. But look at the meter: the photo paid for it in light."
+      },
+      "changes": [
+        { "do": "set", "values": { "sh": 5.91, "lt": 12, "a": 6, "g": 0 } },
+        {
+          "do": "update",
+          "patches": [{ "id": "photo", "state": { "camera": { "aperture": { "=": "N" }, "shutter": { "=": "t" }, "iso": { "=": "iso" }, "focal": 50, "focus": 8 } } }]
+        }
+      ]
+    },
+    {
+      "text": "The cyclist is sharp but the photo is about four stops dark. The light has to come from the aperture or the ISO, and each has a price.",
+      "readouts": [{ "label": "Exposure", "of": "ev", "tone": "accent" }, { "label": "Grain", "of": "grain" }],
+      "task": {
+        "type": "choice",
+        "prompt": "Which fix costs you a sharp background?",
+        "options": [
+          { "label": "Opening the aperture to f/2", "correct": true, "feedback": "A wider hole lets in four more stops, but the depth of field shrinks and the buildings soften.", "shows": [{ "do": "set", "values": { "a": 2 } }] },
+          { "label": "Raising the ISO to 1600", "feedback": "That keeps the background sharp. The price is grain: the sensor still caught a sixteenth of the light, and amplifying it shows the noise.", "shows": [{ "do": "set", "values": { "g": 4 } }] },
+          { "label": "Slowing the shutter again", "feedback": "That brings the light back but the smear too: the cyclist blurs.", "shows": [{ "do": "set", "values": { "sh": 6.9 } }] }
+        ]
+      },
+      "changes": [{ "do": "set", "values": { "sh": 10.966, "lt": 12, "a": 6, "g": 0 } }]
+    },
+    {
+      "text": "Now the sun goes down: eight stops less light. Keep the cyclist frozen, so the shutter stays at {speed}.",
+      "controls": ["a", "g"],
+      "readouts": [{ "label": "Exposure", "of": "ev", "tone": "accent" }, { "label": "Aperture", "of": "N" }, { "label": "ISO", "of": "iso" }, { "label": "Grain", "of": "grain" }],
+      "task": {
+        "type": "goal",
+        "prompt": "Get the exposure right again with the aperture and the ISO.",
+        "reach": { "of": "ev", "to": 0, "within": 0.35 },
+        "feedback": "Correct, and grainy: at dusk a fast shutter collects so little light that noise is the price of a sharp cyclist."
+      },
+      "changes": [{ "do": "set", "values": { "sh": 10.966, "a": 6, "g": 0, "lt": 4 } }]
+    }
+  ]
+}

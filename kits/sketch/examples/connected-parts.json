@@ -1,0 +1,79 @@
+{
+  "title": "Follow water through a pipe",
+  "plan": [
+    "Follow water through a pipe"
+  ],
+  "steps": [
+    {
+      "text": "Water passes through the valve on its way into the tank. Follow the arrow to see where it enters.",
+      "beats": [
+        {
+          "do": "draw",
+          "target": "pipe"
+        },
+        {
+          "do": "flow",
+          "target": "pipe"
+        }
+      ],
+      "changes": [
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "loop",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  100,
+                  60
+                ],
+                "shapes": [
+                  {
+                    "kind": "icon",
+                    "id": "valve",
+                    "name": "valve",
+                    "x": 20,
+                    "y": 20,
+                    "size": 16,
+                    "label": "Valve"
+                  },
+                  {
+                    "kind": "icon",
+                    "id": "tank",
+                    "name": "water-heater",
+                    "x": 76,
+                    "y": 38,
+                    "size": 21,
+                    "label": "Tank"
+                  },
+                  {
+                    "kind": "path",
+                    "id": "pipe",
+                    "points": [
+                      [
+                        28,
+                        20
+                      ],
+                      [
+                        76,
+                        20
+                      ],
+                      [
+                        76,
+                        28
+                      ]
+                    ],
+                    "arrow": "end",
+                    "tone": "cool",
+                    "weight": "bold"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

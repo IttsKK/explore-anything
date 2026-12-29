@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+.DS_Store
+*.log
+.vite/
+app/src-tauri/gen/
+.playtest/
+.coverage/
+.kitcheck/
+.studio/
+.playtest-*/
+.launch/

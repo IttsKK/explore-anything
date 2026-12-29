@@ -1,0 +1,735 @@
+{
+  "title": "How a four-stroke engine turns",
+  "plan": [
+    "One cycle, two turns"
+  ],
+  "steps": [
+    {
+      "text": "One cycle takes **two turns** of the crank. Piston, valves and spark all follow its angle, so drag it either way to run the engine forwards or back. The cams turn at half speed, so each valve opens once a cycle.",
+      "controls": [
+        "deg"
+      ],
+      "readouts": [
+        {
+          "label": "Crank angle",
+          "of": "deg",
+          "tone": "accent"
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "deg": {
+              "value": 180,
+              "min": 0,
+              "max": 720,
+              "label": "Crank angle",
+              "format": "0\u00b0",
+              "play": {
+                "seconds": 8,
+                "loop": true
+              }
+            }
+          },
+          "formulas": {
+            "t": "deg * pi / 180",
+            "pin": "66 - 7 * cos(t) - sqrt(576 - 49 * sin(t) ^ 2)",
+            "top": "pin - 3",
+            "ph": "min(3, floor(deg / 180))",
+            "li": "deg < 180 ? 2 * sin(t) : 0",
+            "le": "deg > 540 ? -2 * sin(t) : 0",
+            "spark": "max(0, 1 - abs(deg - 362) / 16)",
+            "heat": "deg < 180 ? 0.1 : deg < 360 ? 0.1 + 0.45 * (deg - 180) / 180 : deg < 540 ? 1 - 0.4 * (deg - 360) / 180 : 0.6 - 0.2 * (deg - 540) / 180"
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "engine",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  100,
+                  80
+                ],
+                "shapes": [
+                  {
+                    "kind": "rect",
+                    "id": "phaseBand",
+                    "x": 66,
+                    "y": {
+                      "=": "30 + 9 * ph"
+                    },
+                    "w": 31,
+                    "h": 8,
+                    "tone": "accent",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "phaseBar",
+                    "x": 67.5,
+                    "y": {
+                      "=": "36.6 + 9 * ph"
+                    },
+                    "w": {
+                      "=": "28 * (deg - 180 * ph) / 180"
+                    },
+                    "h": 0.8,
+                    "tone": "accent",
+                    "fill": "solid",
+                    "line": "none",
+                    "corners": "square"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "p1",
+                    "x": 68,
+                    "y": 34,
+                    "text": "1  Intake",
+                    "align": "start"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "p2",
+                    "x": 68,
+                    "y": 43,
+                    "text": "2  Compression",
+                    "align": "start"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "p3",
+                    "x": 68,
+                    "y": 52,
+                    "text": "3  Power",
+                    "align": "start"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "p4",
+                    "x": 68,
+                    "y": 61,
+                    "text": "4  Exhaust",
+                    "align": "start"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "turnRead",
+                    "x": 68,
+                    "y": 71,
+                    "text": "Turn {} of 2",
+                    "value": {
+                      "=": "min(2, floor(deg / 360) + 1)"
+                    },
+                    "align": "start",
+                    "tone": "muted",
+                    "size": "small"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "inFlow",
+                    "from": [
+                      9,
+                      22
+                    ],
+                    "to": [
+                      36,
+                      30
+                    ],
+                    "bend": -0.25,
+                    "tone": "cool",
+                    "weight": "bold",
+                    "opacity": {
+                      "=": "li / 2"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "inName",
+                    "x": 2,
+                    "y": 18,
+                    "align": "start",
+                    "text": "Air + fuel",
+                    "size": "small",
+                    "tone": "cool",
+                    "opacity": {
+                      "=": "0.25 + 0.75 * li / 2"
+                    }
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "outFlow",
+                    "from": [
+                      54,
+                      30
+                    ],
+                    "to": [
+                      88,
+                      20
+                    ],
+                    "bend": -0.25,
+                    "tone": "warm",
+                    "weight": "bold",
+                    "opacity": {
+                      "=": "le / 2"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "outName",
+                    "x": 98,
+                    "y": 25.5,
+                    "align": "end",
+                    "text": "Exhaust",
+                    "size": "small",
+                    "tone": "warm",
+                    "opacity": {
+                      "=": "0.25 + 0.75 * le / 2"
+                    }
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "gas",
+                    "x": 33,
+                    "y": 26,
+                    "w": 24,
+                    "h": {
+                      "=": "top - 26"
+                    },
+                    "heat": {
+                      "=": "heat"
+                    },
+                    "line": "none",
+                    "corners": "square"
+                  },
+                  {
+                    "kind": "group",
+                    "id": "block",
+                    "children": [
+                      {
+                        "kind": "rect",
+                        "id": "head",
+                        "x": 29,
+                        "y": 19,
+                        "w": 32,
+                        "h": 7,
+                        "tone": "muted",
+                        "corners": "square"
+                      },
+                      {
+                        "kind": "line",
+                        "id": "wallL",
+                        "from": [
+                          33,
+                          26
+                        ],
+                        "to": [
+                          33,
+                          55
+                        ],
+                        "weight": "bold"
+                      },
+                      {
+                        "kind": "line",
+                        "id": "wallR",
+                        "from": [
+                          57,
+                          26
+                        ],
+                        "to": [
+                          57,
+                          55
+                        ],
+                        "weight": "bold"
+                      },
+                      {
+                        "kind": "path",
+                        "id": "crankcase",
+                        "points": [
+                          [
+                            33,
+                            55
+                          ],
+                          [
+                            31,
+                            57
+                          ],
+                          [
+                            31,
+                            78
+                          ],
+                          [
+                            59,
+                            78
+                          ],
+                          [
+                            59,
+                            57
+                          ],
+                          [
+                            57,
+                            55
+                          ]
+                        ],
+                        "tone": "muted",
+                        "weight": "fine"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "flash",
+                    "x": 45,
+                    "y": 28,
+                    "r": {
+                      "=": "1.5 + 2.5 * spark"
+                    },
+                    "tone": "hot",
+                    "line": "none",
+                    "opacity": {
+                      "=": "spark"
+                    }
+                  },
+                  {
+                    "kind": "line",
+                    "id": "plug",
+                    "from": [
+                      45,
+                      13
+                    ],
+                    "to": [
+                      45,
+                      26.5
+                    ],
+                    "weight": "bold",
+                    "tone": "muted",
+                    "label": "Spark plug"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "sparkDot",
+                    "x": 45,
+                    "y": 27.3,
+                    "r": 1.1,
+                    "tone": "hot",
+                    "fill": "solid",
+                    "line": "none",
+                    "opacity": {
+                      "=": "spark"
+                    }
+                  },
+                  {
+                    "kind": "group",
+                    "id": "inValve",
+                    "y": {
+                      "=": "li"
+                    },
+                    "children": [
+                      {
+                        "kind": "line",
+                        "id": "inStem",
+                        "from": [
+                          38,
+                          10.4
+                        ],
+                        "to": [
+                          38,
+                          25.6
+                        ]
+                      },
+                      {
+                        "kind": "line",
+                        "id": "inHead",
+                        "from": [
+                          35,
+                          25.8
+                        ],
+                        "to": [
+                          41,
+                          25.8
+                        ],
+                        "weight": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "group",
+                    "id": "exValve",
+                    "y": {
+                      "=": "le"
+                    },
+                    "children": [
+                      {
+                        "kind": "line",
+                        "id": "exStem",
+                        "from": [
+                          52,
+                          10.4
+                        ],
+                        "to": [
+                          52,
+                          25.6
+                        ]
+                      },
+                      {
+                        "kind": "line",
+                        "id": "exHead",
+                        "from": [
+                          49,
+                          25.8
+                        ],
+                        "to": [
+                          55,
+                          25.8
+                        ],
+                        "weight": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "group",
+                    "id": "inCam",
+                    "x": 38,
+                    "y": 8,
+                    "rotate": {
+                      "=": "deg / 2 + 45"
+                    },
+                    "children": [
+                      {
+                        "kind": "path",
+                        "id": "inLobe",
+                        "points": [
+                          [
+                            4.2,
+                            0
+                          ],
+                          [
+                            3.4,
+                            1.0
+                          ],
+                          [
+                            1.7,
+                            1.7
+                          ],
+                          [
+                            0,
+                            2.2
+                          ],
+                          [
+                            -1.6,
+                            1.6
+                          ],
+                          [
+                            -2.2,
+                            0
+                          ],
+                          [
+                            -1.6,
+                            -1.6
+                          ],
+                          [
+                            0,
+                            -2.2
+                          ],
+                          [
+                            1.7,
+                            -1.7
+                          ],
+                          [
+                            3.4,
+                            -1.0
+                          ]
+                        ],
+                        "closed": true,
+                        "smooth": true,
+                        "tone": "muted"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "inShaft",
+                        "x": 0,
+                        "y": 0,
+                        "r": 0.6,
+                        "fill": "solid",
+                        "line": "none"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "group",
+                    "id": "exCam",
+                    "x": 52,
+                    "y": 8,
+                    "rotate": {
+                      "=": "deg / 2 + 135"
+                    },
+                    "children": [
+                      {
+                        "kind": "path",
+                        "id": "exLobe",
+                        "points": [
+                          [
+                            4.2,
+                            0
+                          ],
+                          [
+                            3.4,
+                            1.0
+                          ],
+                          [
+                            1.7,
+                            1.7
+                          ],
+                          [
+                            0,
+                            2.2
+                          ],
+                          [
+                            -1.6,
+                            1.6
+                          ],
+                          [
+                            -2.2,
+                            0
+                          ],
+                          [
+                            -1.6,
+                            -1.6
+                          ],
+                          [
+                            0,
+                            -2.2
+                          ],
+                          [
+                            1.7,
+                            -1.7
+                          ],
+                          [
+                            3.4,
+                            -1.0
+                          ]
+                        ],
+                        "closed": true,
+                        "smooth": true,
+                        "tone": "muted"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "exShaft",
+                        "x": 0,
+                        "y": 0,
+                        "r": 0.6,
+                        "fill": "solid",
+                        "line": "none"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "text",
+                    "id": "inLabel",
+                    "x": 33,
+                    "y": 9,
+                    "text": "Intake valve",
+                    "align": "end"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "exLabel",
+                    "x": 57,
+                    "y": 9,
+                    "text": "Exhaust valve",
+                    "align": "start"
+                  },
+                  {
+                    "kind": "group",
+                    "id": "crank",
+                    "x": 45,
+                    "y": 66,
+                    "rotate": {
+                      "=": "deg"
+                    },
+                    "label": "Crankshaft",
+                    "children": [
+                      {
+                        "kind": "circle",
+                        "id": "counterweight",
+                        "x": 0,
+                        "y": 0,
+                        "r": 7,
+                        "sweep": [
+                          45,
+                          135
+                        ],
+                        "tone": "muted"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "wheel",
+                        "x": 0,
+                        "y": 0,
+                        "r": 9.5,
+                        "fill": "none",
+                        "tone": "muted",
+                        "weight": "fine"
+                      },
+                      {
+                        "kind": "line",
+                        "id": "web",
+                        "from": [
+                          0,
+                          0
+                        ],
+                        "to": [
+                          0,
+                          -7
+                        ],
+                        "weight": "bold"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "mainPin",
+                        "x": 0,
+                        "y": 0,
+                        "r": 1.2,
+                        "fill": "solid",
+                        "line": "none"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "line",
+                    "id": "rod",
+                    "from": [
+                      {
+                        "=": "45 + 7 * sin(t)"
+                      },
+                      {
+                        "=": "66 - 7 * cos(t)"
+                      }
+                    ],
+                    "to": [
+                      45,
+                      {
+                        "=": "pin"
+                      }
+                    ],
+                    "weight": "bold"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "crankPin",
+                    "x": {
+                      "=": "45 + 7 * sin(t)"
+                    },
+                    "y": {
+                      "=": "66 - 7 * cos(t)"
+                    },
+                    "r": 1.2,
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "group",
+                    "id": "piston",
+                    "y": {
+                      "=": "pin"
+                    },
+                    "label": "Piston",
+                    "children": [
+                      {
+                        "kind": "rect",
+                        "id": "pistonBody",
+                        "x": 33.6,
+                        "y": -3,
+                        "w": 22.8,
+                        "h": 7,
+                        "weight": "bold",
+                        "corners": "square"
+                      },
+                      {
+                        "kind": "line",
+                        "id": "ring1",
+                        "from": [
+                          33.6,
+                          -1.6
+                        ],
+                        "to": [
+                          56.4,
+                          -1.6
+                        ],
+                        "weight": "fine",
+                        "tone": "muted"
+                      },
+                      {
+                        "kind": "line",
+                        "id": "ring2",
+                        "from": [
+                          33.6,
+                          -0.4
+                        ],
+                        "to": [
+                          56.4,
+                          -0.4
+                        ],
+                        "weight": "fine",
+                        "tone": "muted"
+                      },
+                      {
+                        "kind": "circle",
+                        "id": "wristPin",
+                        "x": 45,
+                        "y": 1.2,
+                        "r": 1.1,
+                        "fill": "solid",
+                        "line": "none"
+                      }
+                    ]
+                  }
+                ],
+                "focus": [],
+                "note": "Simplified: one cylinder; real valves open a little early and close late"
+              }
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "do": "draw",
+          "target": "block"
+        },
+        {
+          "do": "draw",
+          "target": "crank",
+          "for": 0.4
+        },
+        {
+          "do": "draw",
+          "target": "piston",
+          "with": true,
+          "for": 0.4
+        },
+        {
+          "do": "appear",
+          "target": "inValve",
+          "for": 0.3
+        },
+        {
+          "do": "appear",
+          "target": "exValve",
+          "with": true,
+          "for": 0.3
+        },
+        {
+          "do": "move",
+          "target": "deg",
+          "from": 0,
+          "for": 2
+        }
+      ]
+    }
+  ]
+}

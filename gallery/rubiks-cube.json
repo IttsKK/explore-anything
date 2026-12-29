@@ -1,0 +1,46 @@
+{
+  "question": "Can you help me solve my Rubik's Cube?",
+  "shot": {
+    "click": "Use a practice cube",
+    "wait": 4
+  },
+  "lesson": {
+    "title": "Solve your Rubik's Cube",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Solve your Rubik's Cube"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Solve your cube",
+        "chapter": "c1",
+        "content": {
+          "text": "Show each side of your cube to the camera, then copy the turns on your own cube as they appear.",
+          "notes": [],
+          "controls": [],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "cube",
+                  "kind": "cube.guide",
+                  "state": {
+                    "goal": "learn",
+                    "start": "mine"
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

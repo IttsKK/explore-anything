@@ -1,0 +1,384 @@
+{
+  "title": "Counting handshakes",
+  "plan": [
+    "Five people meet",
+    "One person at a time",
+    "Counted twice, then halved"
+  ],
+  "steps": [
+    {
+      "text": "Five people meet, and each two shake hands once. Each line is one handshake.\n\nPredict first, then press play.",
+      "controls": [
+        "k"
+      ],
+      "readouts": [
+        {
+          "label": "Handshakes so far",
+          "of": "k",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "How many handshakes in all?",
+        "options": [
+          {
+            "label": "5",
+            "feedback": "Five lines, and D and E still haven't shaken hands. Everyone meets four other people, not one.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "k": 5
+                }
+              }
+            ]
+          },
+          {
+            "label": "10",
+            "correct": true,
+            "feedback": "A shakes 4 hands, then B has 3 new ones, C 2 and D 1: 4 + 3 + 2 + 1 = 10."
+          },
+          {
+            "label": "20",
+            "feedback": "Everyone has met here, and it's only 10 lines. 5 × 4 counts each handshake twice: A–B and B–A are one.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "k": 10
+                }
+              }
+            ]
+          },
+          {
+            "label": "25",
+            "feedback": "Here everyone has met everyone, and it's only 10 lines. 5 × 5 counts people shaking their own hand, and each pair twice.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "k": 10
+                }
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "k": 10
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "k": {
+              "value": 0,
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "label": "Handshakes",
+              "format": "0",
+              "play": {
+                "seconds": 8
+              }
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "room",
+              "kind": "diagram.scene",
+              "state": {
+                "groups": [
+                  {
+                    "id": "people",
+                    "count": 5,
+                    "layout": "circle",
+                    "shape": "person",
+                    "itemLabels": "letters"
+                  }
+                ],
+                "links": [
+                  {
+                    "id": "shakes",
+                    "in": "people",
+                    "pattern": "all-pairs",
+                    "shown": {
+                      "=": "k"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "A shakes hands with all {m} others: row A. B already met A, so only {n - 2} are new: row B. Each row is one shorter.\n\nThe last person has met everyone already, so gets no row: {n} people, {m} rows. Estimate, then press play.",
+      "controls": [
+        "g",
+        "j"
+      ],
+      "readouts": [
+        {
+          "label": "People",
+          "of": "n"
+        },
+        {
+          "label": "Handshakes",
+          "of": "H",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "estimate",
+        "prompt": "Ten people: how many handshakes?",
+        "guess": "g",
+        "answer": "45",
+        "within": 3,
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "n": 10,
+              "j": 45
+            }
+          }
+        ],
+        "feedback": "9 + 8 + 7 + … + 1 = 45: nine rows, each one shorter than the last."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "n": {
+              "value": 5,
+              "min": 2,
+              "max": 10,
+              "step": 1,
+              "label": "People",
+              "format": "0"
+            },
+            "j": {
+              "value": 0,
+              "min": 0,
+              "max": 45,
+              "step": 1,
+              "label": "Handshakes",
+              "format": "0",
+              "play": {
+                "seconds": 8
+              }
+            },
+            "g": {
+              "value": 0,
+              "min": 0,
+              "max": 70,
+              "step": 1,
+              "label": "Your guess",
+              "format": "0"
+            }
+          },
+          "formulas": {
+            "m": "n - 1",
+            "H": {
+              "expr": "n * (n - 1) / 2",
+              "format": "0"
+            }
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "room",
+              "state": {
+                "groups": [
+                  {
+                    "id": "people",
+                    "count": {
+                      "=": "n"
+                    },
+                    "layout": "circle",
+                    "shape": "person",
+                    "itemLabels": "letters"
+                  },
+                  {
+                    "id": "stairs",
+                    "count": {
+                      "=": "H"
+                    },
+                    "layout": "steps",
+                    "shape": "square",
+                    "filled": {
+                      "=": "j"
+                    },
+                    "label": "new handshakes by person",
+                    "rowLabels": "letters"
+                  },
+                  {
+                    "id": "guess",
+                    "count": {
+                      "=": "g"
+                    },
+                    "layout": "grid",
+                    "shape": "square",
+                    "label": "your guess: {guess}",
+                    "tone": "muted"
+                  }
+                ],
+                "links": [
+                  {
+                    "id": "shakes",
+                    "in": "people",
+                    "pattern": "all-pairs",
+                    "shown": {
+                      "=": "j"
+                    }
+                  }
+                ],
+                "notes": [
+                  {
+                    "text": "{shakes} handshakes",
+                    "place": "below"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Each of {n} people shakes {m} hands, a row each: {n * m}. But A–B is in A's row and B's: the hollow squares repeat the staircase. So halve it: n(n − 1) ÷ 2.",
+      "controls": [
+        "n"
+      ],
+      "readouts": [
+        {
+          "label": "People",
+          "of": "n"
+        },
+        {
+          "label": "Hands shaken",
+          "of": "n * m"
+        },
+        {
+          "label": "Handshakes",
+          "of": "H",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Double to 8 people: how many now?",
+        "options": [
+          {
+            "label": "Twice as many",
+            "feedback": "Twice is 12, but 6 people already make 15: everyone has more people to meet.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "n": 6
+                }
+              }
+            ]
+          },
+          {
+            "label": "About four times as many",
+            "correct": true,
+            "feedback": "28, up from 6: twice the people, each shaking about twice the hands."
+          },
+          {
+            "label": "Just 4 more",
+            "feedback": "That's 5 people. Each newcomer shakes everyone's hand, so each adds more.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "n": 5
+                }
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "n": 8
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "n": 4
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "room",
+              "state": {
+                "groups": [
+                  {
+                    "id": "people",
+                    "count": {
+                      "=": "n"
+                    },
+                    "layout": "circle",
+                    "shape": "person",
+                    "itemLabels": "letters"
+                  },
+                  {
+                    "id": "hands",
+                    "count": {
+                      "=": "n * m"
+                    },
+                    "layout": "grid",
+                    "columns": {
+                      "=": "m"
+                    },
+                    "shape": "square",
+                    "rowLabels": "letters",
+                    "filled": "staircase",
+                    "label": "{hands} hands shaken"
+                  }
+                ],
+                "links": [
+                  {
+                    "id": "shakes",
+                    "in": "people",
+                    "pattern": "all-pairs"
+                  }
+                ],
+                "notes": [
+                  {
+                    "text": "solid: new · hollow: repeats",
+                    "group": "hands",
+                    "place": "below",
+                    "tone": "muted"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "kit": "sketch",
+    "requires": ["sketch.drawing"],
+    "id": "four-stroke",
+    "use": "Four-stroke petrol engine, one cylinder. Scrub crank angle to compare piston, valves and spark. Simplified timing. Excludes diesel and two-stroke cycles.",
+    "terms": ["engine", "four-stroke", "combustion", "camshaft", "crankshaft", "petrol", "gasoline", "piston", "motorbike", "motorcycle", "compression", "intake", "exhaust", "spark", "ignition", "crank", "valve", "cam", "rev", "rpm"]
+  },
+  {
+    "kit": "sketch",
+    "requires": ["sketch.drawing"],
+    "id": "wing-lift",
+    "use": "Tilt a light plane’s wing at a fixed 100 kt. Compare downwash and lift through stall. Illustrative flow, no flight dynamics or speed control.",
+    "terms": ["airplane", "aeroplane", "aircraft", "plane", "flight", "fly", "flying", "wing", "airfoil", "aerofoil", "lift", "aerodynamics", "angle of attack", "downwash", "wing stall", "aerodynamic stall", "stall angle", "stalls", "stalled", "stalling"]
+  },
+  {
+    "kit": "sketch",
+    "requires": ["sketch.drawing"],
+    "id": "gpu-parallel",
+    "walkthrough": [
+      { "at": { "W": 96, "t": 0 }, "observe": "One CPU core colors one pixel at a time. A GPU divides the same picture among many workers. Each worker slot is a lane. More lanes let more pixels be colored at once." },
+      { "at": { "W": 96, "t": 12 }, "observe": "The CPU starts immediately. The GPU spends 8 ticks getting ready, then finishes its first batch of 96 pixels in 4 ticks. Tap Setup for more." },
+      { "at": { "W": 96, "t": 20 }, "observe": "The GPU finishes in three batches of 96, 96 and 64. The last batch leaves 32 workers idle because only 64 pixels remain." },
+      { "at": { "W": 96, "t": 256 }, "observe": "Both produced the same picture. The GPU won because the pixels could be worked on independently. Extra workers help less when each result depends on the previous one." }
+    ],
+    "use": "Compare one CPU core coloring pixels in sequence with GPU workers coloring a batch together. Model timings: 8 setup ticks plus 4 per batch.",
+    "terms": ["gpu", "gpus", "cpu vs gpu", "pixel shading", "gpu lanes", "graphics card", "graphics processor", "parallelism", "parallel", "workload", "throughput", "speedup", "cores", "shader"]
+  },
+  {
+    "kit": "sketch",
+    "requires": ["sketch.drawing"],
+    "id": "colour-palette",
+    "use": "Explore an RGB color wheel, three palette schemes and text contrast. Adjust lightness to reach 4.5:1. Paint mixing is approximate.",
+    "terms": ["colour", "palette", "hue", "complementary", "analogous", "triadic", "text contrast", "color contrast", "color wheel", "lightness"]
+  },
+  {
+    "kit": "sketch",
+    "requires": ["sketch.drawing"],
+    "id": "bike-pump",
+    "use": "Follow air through a bicycle pump and one-way valve. Compare barrel and tire pressures over eight strokes at constant temperature.",
+    "terms": ["bicycle pump", "bike pump", "tire pump", "tyre pump", "inflate a tire", "inflate a tyre", "pumping up tires", "bicycle tire"]
+  },
+  {
+    "kit": "camera",
+    "requires": ["camera.photo"],
+    "id": "portrait-blur",
+    "use": "Blur a portrait background with an 85 mm lens. Change aperture while shutter speed compensates. Keep the subject sharp and framed.",
+    "terms": ["portrait", "portraits", "background blur", "blurry background", "blurred background", "bokeh", "shallow depth of field"]
+  }
+]

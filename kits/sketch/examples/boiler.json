@@ -1,0 +1,117 @@
+{
+  "title": "Why your boiler plant won't condense",
+  "plan": ["One loop, two loads", "Why it comes back hot", "Find a day it condenses", "Check: the fix"],
+  "steps": [
+    {
+      "text": "Your plant as one loop: water leaves the boiler at {Ts}, goes through the **radiant ceiling panels**, then on through the air handler's coil, and back. Each load cools it a little (the pipes are coloured by how hot the water is), and the boiler only sees what's left after the last one.",
+      "beats": [
+        { "do": "appear", "target": "boiler" },
+        { "do": "draw", "target": "supply", "for": 0.6 },
+        { "do": "appear", "target": "panels" },
+        { "do": "draw", "target": "toAhu", "for": 0.5 },
+        { "do": "appear", "target": "ahu" },
+        { "do": "draw", "target": "ret", "for": 0.7 },
+        { "do": "flow", "target": "supplyPipe" },
+        { "do": "flow", "target": "toAhuPipe", "with": true },
+        { "do": "flow", "target": "retPipe", "with": true }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "To": { "value": 45, "min": 0, "max": 60, "step": 1, "label": "Outside", "format": "0 °F" },
+            "reset": { "value": 0, "min": 0, "max": 1, "label": "Supply", "control": "toggle", "choices": ["Fixed 180 °F", "Outdoor reset"] }
+          },
+          "formulas": {
+            "fP": "(65 - To) / 65",
+            "fA": "max(0, (55 - To) / 55)",
+            "Ts": { "expr": "180 - reset * 60 * (1 - fP)", "label": "Supply", "format": "0 °F" },
+            "tP": { "expr": "Ts - 20 * fP", "label": "After the panels", "format": "0 °F" },
+            "tR": { "expr": "tP - 40 * fA", "label": "Back to the boiler", "format": "0 °F" },
+            "dP": { "expr": "Ts - tP", "format": "0 °F" },
+            "ahuPct": { "expr": "fA * 100", "format": "0'%'" }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "plant",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [100, 64],
+                "shapes": [
+                  { "kind": "text", "id": "outside", "x": 50, "y": 30, "text": "Outside {} °F", "value": { "=": "To" }, "tone": "muted" },
+                  { "kind": "group", "id": "boiler", "children": [
+                    { "kind": "rect", "id": "cabinet", "x": 6, "y": 38, "w": 16, "h": 22, "label": "Boiler" },
+                    { "kind": "icon", "id": "flame", "name": "gas-flame", "x": 14, "y": 54, "size": 7, "tone": "hot" }
+                  ] },
+                  { "kind": "group", "id": "supply", "heat": { "=": "(Ts - 100) / 80" }, "children": [
+                    { "kind": "path", "id": "supplyPipe", "points": [[14, 38], [14, 10], [30, 10]], "weight": "bold" },
+                    { "kind": "text", "id": "tagS", "x": 16, "y": 24, "text": "{} °F", "value": { "=": "Ts" }, "align": "start", "tone": "ink" }
+                  ] },
+                  { "kind": "group", "id": "panels", "children": [
+                    { "kind": "rect", "id": "panel1", "x": 30, "y": 8, "w": 12, "h": 4, "corners": "square" },
+                    { "kind": "rect", "id": "panel2", "x": 44, "y": 8, "w": 12, "h": 4, "corners": "square" },
+                    { "kind": "rect", "id": "panel3", "x": 58, "y": 8, "w": 12, "h": 4, "corners": "square" },
+                    { "kind": "text", "id": "panelsName", "x": 50, "y": 17, "text": "Ceiling panels", "size": "small" }
+                  ] },
+                  { "kind": "group", "id": "toAhu", "heat": { "=": "(tP - 100) / 80" }, "children": [
+                    { "kind": "path", "id": "toAhuPipe", "points": [[70, 10], [85, 10], [85, 32]], "weight": "bold" },
+                    { "kind": "text", "id": "tagP", "x": 87, "y": 20, "text": "{} °F", "value": { "=": "tP" }, "align": "start", "tone": "ink" }
+                  ] },
+                  { "kind": "group", "id": "ahu", "children": [
+                    { "kind": "rect", "id": "ahuBox", "x": 76, "y": 32, "w": 18, "h": 16, "label": "Air handler" },
+                    { "kind": "icon", "id": "fan", "name": "fan", "x": 80.5, "y": 40, "size": 6, "tone": "muted" },
+                    { "kind": "path", "id": "coil", "points": [[84, 44], [86, 36], [88, 44], [90, 36], [92, 44]], "weight": "fine" }
+                  ] },
+                  { "kind": "group", "id": "ret", "heat": { "=": "(tR - 100) / 80" }, "children": [
+                    { "kind": "path", "id": "retPipe", "points": [[85, 48], [85, 56], [22, 56]], "weight": "bold" },
+                    { "kind": "arrow", "id": "back", "from": [60, 52.5], "to": [50, 52.5], "tone": "muted", "weight": "fine" },
+                    { "kind": "text", "id": "tagR", "x": 54, "y": 61, "text": "Back at {} °F", "value": { "=": "tR" }, "tone": "ink" }
+                  ] },
+                  { "kind": "icon", "id": "drip", "name": "droplet", "x": 27, "y": 47, "size": 5, "tone": "cool", "opacity": { "=": "tR < 130" }, "label": "Condensing" }
+                ],
+                "focus": [],
+                "note": "Simplified: constant flow, typical numbers, not your plant's"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "A condensing boiler only condenses when the water coming back is below the flue gas's **dew point**, about 130 °F on natural gas.\n\nOn a {To} day the panels take {dP} out, and the air handler barely needs its coil. The water comes back at {tR}. Follow the return pipe to see whether it is cool enough for condensation.",
+      "changes": [
+        { "do": "update", "patches": [{ "id": "plant", "state": { "focus": ["ret"] } }] }
+      ]
+    },
+    {
+      "text": "Colder days load the air handler more, so its coil pulls the water down further before it gets home.",
+      "controls": ["To"],
+      "task": {
+        "type": "goal",
+        "prompt": "Find the warmest whole-degree setting where this model still condenses.",
+        "when": "tR < 130 and tR + 20 / 65 + 40 / 55 >= 130",
+        "feedback": "About {To}. At the next warmer setting, the water returns at or above the dew point."
+      },
+      "changes": [{ "do": "update", "patches": [{ "id": "plant", "state": { "focus": ["outside", "coil"] } }] }]
+    },
+    {
+      "text": "**Outdoor reset** lowers the supply as it warms outside, so the whole loop runs cooler. A bypass or 3-way valve that sends supply straight back undoes it.",
+      "task": {
+        "type": "predict",
+        "prompt": "Turn on outdoor reset on a 45 °F day. Will the boiler condense?",
+        "options": [
+          { "label": "Yes", "correct": true, "feedback": "The supply drops to {Ts}, so the water comes back at {tR}: under the dew point." },
+          { "label": "No, it needs a colder day", "feedback": "Without reset it comes back at {tR}. Reset lowers the supply itself.", "shows": [{ "do": "update", "patches": [{ "id": "plant", "state": { "focus": ["ret"] } }] }] }
+        ],
+        "reveal": [{ "do": "set", "values": { "reset": 1 } }]
+      },
+      "changes": [
+        { "do": "set", "values": { "To": 45, "reset": 0 } },
+        { "do": "update", "patches": [{ "id": "plant", "state": { "focus": ["supply"] } }] }
+      ]
+    }
+  ]
+}

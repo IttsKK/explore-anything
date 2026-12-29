@@ -1,0 +1,676 @@
+{
+  "title": "Why a GPU is fast: one core vs many lanes",
+  "plan": [
+    "CPU vs GPU, side by side",
+    "Setup, then a batch",
+    "Why not 96× faster",
+    "Try other lane counts"
+  ],
+  "steps": [
+    {
+      "text": "A picture is thousands of pixels, each worked out on its own. A CPU has a few big, fast cores; here one core does one pixel per tick. A GPU has hundreds of small, slower workers called **lanes**. Each needs 4 ticks per pixel and the GPU takes 8 ticks to set up, but then they all work at once, a batch of pixels at a time.\n\nPress play on Time to race them. Tap any part of the drawing to see what it does.",
+      "controls": [
+        "W",
+        "t"
+      ],
+      "notes": [
+        {
+          "when": "gpuT > 256",
+          "tag": "Too few lanes",
+          "tone": "warn",
+          "text": "Each lane is 4× slower than the CPU core, so {W} lanes lose to it. A GPU only wins with lots of lanes."
+        },
+        {
+          "when": "waves == 1",
+          "tag": "One batch",
+          "tone": "ok",
+          "text": "Every pixel has its own lane, so it's one batch. The 8 ticks of setup are now most of the time, and more lanes can't beat that."
+        },
+        {
+          "when": "busy < 0.9",
+          "tag": "Idle lanes",
+          "tone": "warn",
+          "text": "The last batch has {lastWave} pixels for {W} lanes, so the rest sit idle. More lanes only help when they cut a whole batch."
+        },
+        {
+          "text": "8 ticks of setup, then {waves} batches of 4 ticks: the GPU is done after {gpuT}, the CPU after {N}."
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "W": {
+              "value": 96,
+              "min": 1,
+              "max": 256,
+              "step": 1,
+              "label": "GPU lanes",
+              "format": "0"
+            },
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 256,
+              "label": "Time",
+              "format": "0 ticks",
+              "play": {
+                "seconds": 4
+              }
+            }
+          },
+          "formulas": {
+            "N": {
+              "expr": "256",
+              "format": "0"
+            },
+            "L": "8",
+            "g": "4",
+            "waves": {
+              "expr": "ceil(N / W)",
+              "format": "0"
+            },
+            "lastWave": {
+              "expr": "N - W * (waves - 1)",
+              "format": "0"
+            },
+            "gpuT": {
+              "expr": "L + g * waves",
+              "format": "0 ticks"
+            },
+            "busy": "N / (waves * W)",
+            "speed": "N / gpuT",
+            "cpuDone": "min(N, floor(t))",
+            "gpuDone": "min(N, W * floor(max(0, t - L) / g))",
+            "gpuBusy": "min(N, W * ceil(max(0, t - L) / g))"
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "race",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  156,
+                  66
+                ],
+                "shapes": [
+                  {
+                    "kind": "text",
+                    "id": "cpuTitle",
+                    "x": 4,
+                    "y": 6,
+                    "text": "CPU: 1 core",
+                    "align": "start",
+                    "size": "small"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "gpuTitle",
+                    "x": 58,
+                    "y": 6,
+                    "text": "GPU: {} lanes",
+                    "value": {
+                      "=": "W"
+                    },
+                    "align": "start",
+                    "size": "small"
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "cpuGrid",
+                    "x": 4,
+                    "y": 9,
+                    "cell": 2.9,
+                    "rows": 16,
+                    "cols": 16,
+                    "tone": "accent-2",
+                    "shown": {
+                      "=": "min(N, ceil(t))"
+                    }
+                  },
+                  {
+                    "kind": "grid",
+                    "id": "gpuGrid",
+                    "x": 58,
+                    "y": 9,
+                    "cell": 2.9,
+                    "rows": 16,
+                    "cols": 16,
+                    "tone": "accent",
+                    "shown": {
+                      "=": "gpuBusy"
+                    }
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "cpuFull",
+                    "x": 4,
+                    "y": 9,
+                    "w": 46.4,
+                    "h": {
+                      "=": "2.9 * floor(cpuDone / 16)"
+                    },
+                    "tone": "accent-2",
+                    "fill": "solid",
+                    "line": "none",
+                    "corners": "square",
+                    "opacity": 0.85
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "cpuPart",
+                    "x": 4,
+                    "y": {
+                      "=": "9 + 2.9 * floor(cpuDone / 16)"
+                    },
+                    "w": {
+                      "=": "2.9 * mod(cpuDone, 16)"
+                    },
+                    "h": 2.9,
+                    "tone": "accent-2",
+                    "fill": "solid",
+                    "line": "none",
+                    "corners": "square",
+                    "opacity": 0.85
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "gpuFull",
+                    "x": 58,
+                    "y": 9,
+                    "w": 46.4,
+                    "h": {
+                      "=": "2.9 * floor(gpuDone / 16)"
+                    },
+                    "tone": "accent",
+                    "fill": "solid",
+                    "line": "none",
+                    "corners": "square",
+                    "opacity": 0.85
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "gpuPart",
+                    "x": 58,
+                    "y": {
+                      "=": "9 + 2.9 * floor(gpuDone / 16)"
+                    },
+                    "w": {
+                      "=": "2.9 * mod(gpuDone, 16)"
+                    },
+                    "h": 2.9,
+                    "tone": "accent",
+                    "fill": "solid",
+                    "line": "none",
+                    "corners": "square",
+                    "opacity": 0.85
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "cpuTrack",
+                    "x": 4,
+                    "y": 57.4,
+                    "w": 46.4,
+                    "h": 1.8,
+                    "tone": "accent-2",
+                    "line": "none",
+                    "corners": "square"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "cpuBar",
+                    "x": 4,
+                    "y": 57.4,
+                    "w": {
+                      "=": "0.18125 * min(t, N)"
+                    },
+                    "h": 1.8,
+                    "tone": "accent-2",
+                    "fill": "solid",
+                    "line": "none",
+                    "corners": "square"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "gpuTrack",
+                    "x": 58,
+                    "y": 57.4,
+                    "w": {
+                      "=": "0.18125 * min(gpuT, N)"
+                    },
+                    "h": 1.8,
+                    "tone": "accent",
+                    "line": "none",
+                    "corners": "square"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "setupTrack",
+                    "x": 58,
+                    "y": 57.4,
+                    "w": 1.45,
+                    "h": 1.8,
+                    "tone": "muted",
+                    "line": "none",
+                    "corners": "square"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "setupBar",
+                    "x": 58,
+                    "y": 57.4,
+                    "w": {
+                      "=": "0.18125 * min(t, L)"
+                    },
+                    "h": 1.8,
+                    "tone": "muted",
+                    "fill": "solid",
+                    "line": "none",
+                    "corners": "square"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "gpuBar",
+                    "x": 59.45,
+                    "y": 57.4,
+                    "w": {
+                      "=": "0.18125 * max(0, min(t, gpuT, N) - L)"
+                    },
+                    "h": 1.8,
+                    "tone": "accent",
+                    "fill": "solid",
+                    "line": "none",
+                    "corners": "square"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "cpuTime",
+                    "x": 4,
+                    "y": 64.4,
+                    "text": "256 ticks",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "gpuTime",
+                    "x": 58,
+                    "y": 64.4,
+                    "text": "{} ticks",
+                    "value": {
+                      "=": "gpuT"
+                    },
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "speedText",
+                    "x": 112,
+                    "y": 16,
+                    "text": "{}×",
+                    "value": {
+                      "=": "speed"
+                    },
+                    "digits": 1,
+                    "align": "start",
+                    "size": "large",
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "speedWord",
+                    "x": 112,
+                    "y": 26.5,
+                    "text": "GPU speed-up",
+                    "align": "start",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "wavesText",
+                    "x": 112,
+                    "y": 38,
+                    "text": "{} batches",
+                    "value": {
+                      "=": "waves"
+                    },
+                    "align": "start",
+                    "size": "small"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "busyText",
+                    "x": 112,
+                    "y": 49,
+                    "text": "lanes busy {}%",
+                    "value": {
+                      "=": "100 * busy"
+                    },
+                    "align": "start",
+                    "size": "small"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "busyTrack",
+                    "x": 112,
+                    "y": 53,
+                    "w": 40,
+                    "h": 1.8,
+                    "tone": "muted",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "busyFill",
+                    "x": 112,
+                    "y": 53,
+                    "w": {
+                      "=": "40 * busy"
+                    },
+                    "h": 1.8,
+                    "tone": "ok",
+                    "fill": "solid",
+                    "line": "none",
+                    "opacity": {
+                      "=": "busy > 0.999"
+                    }
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "busyFillWarn",
+                    "x": 112,
+                    "y": 53,
+                    "w": {
+                      "=": "40 * busy"
+                    },
+                    "h": 1.8,
+                    "tone": "warn",
+                    "fill": "solid",
+                    "line": "none",
+                    "opacity": {
+                      "=": "busy <= 0.999"
+                    }
+                  }
+                ],
+                "focus": [],
+                "note": "Simplified: real GPUs run lanes in groups of 32 and overlap setup with work",
+                "details": [
+                  {
+                    "title": "CPU core",
+                    "parts": [
+                      "cpuTitle",
+                      "cpuGrid",
+                      "cpuFull",
+                      "cpuPart"
+                    ],
+                    "text": "One big, fast core colours the pixels in order, one per tick: 256 pixels, 256 ticks. Real CPUs have a handful of these, built for step-by-step work where each step needs the last."
+                  },
+                  {
+                    "title": "GPU lanes",
+                    "parts": [
+                      "gpuTitle",
+                      "gpuGrid",
+                      "gpuFull",
+                      "gpuPart"
+                    ],
+                    "text": "Each lane is a small, simple worker: 4× slower than the CPU core, but every lane takes its own pixel at the same moment. Light squares are in progress, solid ones done."
+                  },
+                  {
+                    "title": "Setup",
+                    "parts": [
+                      "setupTrack",
+                      "setupBar"
+                    ],
+                    "text": "The grey start of the GPU's bar: 8 ticks to send the job over and hand each lane a pixel, while the CPU just starts. On a small job, this wait can cost more than the GPU saves."
+                  },
+                  {
+                    "title": "Time bars",
+                    "parts": [
+                      "cpuTrack",
+                      "cpuBar",
+                      "gpuTrack",
+                      "gpuBar",
+                      "cpuTime",
+                      "gpuTime"
+                    ],
+                    "text": "Each bar fills as its chip works, and its length is that chip's total time. The CPU's is one tick per pixel. The GPU's is 8 ticks of setup, then 4 ticks per batch."
+                  },
+                  {
+                    "title": "Batches",
+                    "parts": [
+                      "wavesText",
+                      "busyText",
+                      "busyTrack",
+                      "busyFill",
+                      "busyFillWarn"
+                    ],
+                    "text": "Lanes take pixels a batch at a time: pixels ÷ lanes, rounded up. The last batch often has fewer pixels than lanes, so some sit idle. Lanes busy is the share of lane time that did work."
+                  },
+                  {
+                    "title": "Speed-up",
+                    "parts": [
+                      "speedText",
+                      "speedWord"
+                    ],
+                    "text": "The CPU's time divided by the GPU's. It's far below the number of lanes: each lane is 4× slower, setup adds 8 ticks, and the last batch can leave lanes idle."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "beats": [
+        {
+          "do": "appear",
+          "target": "cpuGrid",
+          "for": 0.5
+        },
+        {
+          "do": "appear",
+          "target": "gpuGrid",
+          "with": true,
+          "for": 0.5
+        }
+      ]
+    },
+    {
+      "text": "Slowed to the first 24 ticks. For 8 ticks the GPU is only getting ready, while the CPU is already colouring. Then all {W} lanes start a pixel each and finish it together, 4 ticks later: a whole **batch** of {W} lands at once. Two more batches finish the picture.\n\nStep through with Time, at your own pace.",
+      "controls": [
+        "t"
+      ],
+      "locked": [
+        "W"
+      ],
+      "readouts": [
+        {
+          "label": "CPU pixels done",
+          "of": "cpuDone",
+          "format": "0",
+          "tone": "ink"
+        },
+        {
+          "label": "GPU pixels done",
+          "of": "gpuDone",
+          "format": "0",
+          "tone": "accent"
+        }
+      ],
+      "notes": [
+        {
+          "when": "t < L",
+          "tag": "Setup",
+          "text": "For the first 8 ticks the GPU only gets ready. The CPU has coloured {cpuDone} so far."
+        },
+        {
+          "when": "gpuDone >= N",
+          "tag": "Last batch",
+          "tone": "ok",
+          "text": "GPU done after {gpuT}: batches of {W}, {W}, then {lastWave}. The CPU has {cpuDone} of {N}."
+        },
+        {
+          "when": "gpuDone == 0",
+          "tag": "First batch",
+          "text": "All {W} lanes are working on their first pixel; it lands at tick {L + g}."
+        },
+        {
+          "text": "{ceil(gpuDone / W)} of {waves} batches done: {gpuDone} pixels. The CPU has {cpuDone}."
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 24,
+              "label": "Time",
+              "format": "0 ticks",
+              "play": {
+                "seconds": 6
+              }
+            }
+          }
+        },
+        {
+          "do": "set",
+          "values": {
+            "W": 96
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "race",
+              "state": {
+                "focus": [
+                  "setupTrack",
+                  "gpuGrid"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Full speed again. The GPU is done after {gpuT}; the CPU needs {N}. Press play to watch it catch up.\n\n{W} lanes, but only **{speed}× faster**, for three reasons: each lane is 4× slower, so {W} lanes do the work of {W / 4} CPU cores; setup adds 8 ticks; and the last batch has only {lastWave} pixels, so {W - lastWave} lanes sit idle.",
+      "controls": [
+        "t"
+      ],
+      "locked": [
+        "W"
+      ],
+      "readouts": [
+        {
+          "label": "GPU speed-up",
+          "of": "speed",
+          "format": "0.0×",
+          "tone": "accent"
+        },
+        {
+          "label": "CPU pixels done",
+          "of": "cpuDone",
+          "format": "0",
+          "tone": "ink"
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 20,
+              "min": 0,
+              "max": 256,
+              "label": "Time",
+              "format": "0 ticks",
+              "play": {
+                "seconds": 4
+              }
+            }
+          }
+        },
+        {
+          "do": "set",
+          "values": {
+            "W": 96
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "race",
+              "state": {
+                "focus": [
+                  "speedText",
+                  "busyText"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Now change GPU lanes and watch the batches, the finish time and the speed-up. With 4 lanes or fewer, the one CPU core wins. Extra lanes only help when they cut a whole batch: every count from 128 to 255 takes 2 batches. Once each pixel has its own lane, setup is most of the time.",
+      "controls": [
+        "W",
+        "t"
+      ],
+      "notes": [
+        {
+          "when": "gpuT > 256",
+          "tag": "Too few lanes",
+          "tone": "warn",
+          "text": "Each lane is 4× slower than the CPU core, so {W} lanes lose to it. A GPU only wins with lots of lanes."
+        },
+        {
+          "when": "waves == 1",
+          "tag": "One batch",
+          "tone": "ok",
+          "text": "Every pixel has its own lane, so it's one batch. The 8 ticks of setup are now most of the time, and more lanes can't beat that."
+        },
+        {
+          "when": "busy < 0.9",
+          "tag": "Idle lanes",
+          "tone": "warn",
+          "text": "The last batch has {lastWave} pixels for {W} lanes, so the rest sit idle. More lanes only help when they cut a whole batch."
+        },
+        {
+          "text": "8 ticks of setup, then {waves} batches of 4 ticks: the GPU is done after {gpuT}, the CPU after {N}."
+        }
+      ],
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "W": 96,
+            "t": 256
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "race",
+              "state": {
+                "focus": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

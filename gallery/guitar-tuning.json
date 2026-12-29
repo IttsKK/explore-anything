@@ -1,0 +1,211 @@
+{
+  "question": "Teach me to tune a guitar by ear",
+  "shot": {
+    "wait": 2.5
+  },
+  "lesson": {
+    "title": "Tuning a guitar by ear",
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "Tuning a guitar by ear"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Hear the wobble",
+        "chapter": "c1",
+        "content": {
+          "text": "Low E held at fret 5 should match the open A string next to it. Here A is slightly flat.\n\nPress **Pluck both**. The two sound waves drift in and out of step, so the loudness pulses: this is **beating**.",
+          "task": {
+            "type": "choice",
+            "prompt": "As the A string gets closer to the right note, what should the wobble do?",
+            "options": [
+              {
+                "label": "Slow down",
+                "correct": true,
+                "feedback": "Yes. The closer the pitches, the longer the waves take to drift out of step."
+              },
+              {
+                "label": "Speed up",
+                "correct": false,
+                "feedback": "The other way round: a bigger gap in pitch makes the waves drift apart faster, so a fast wobble means further off."
+              },
+              {
+                "label": "Stay the same speed",
+                "correct": false,
+                "feedback": "The speed is set by the gap between the two pitches, so it changes as the gap does."
+              }
+            ]
+          },
+          "notes": [],
+          "controls": [],
+          "readouts": [
+            {
+              "label": "Wobbles per second",
+              "of": "beat",
+              "format": "0.0"
+            }
+          ],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "stage": {
+                  "value": 1,
+                  "min": 1,
+                  "max": 3,
+                  "step": 1,
+                  "label": "Stage"
+                },
+                "peg": {
+                  "value": 20,
+                  "min": 0,
+                  "max": 100,
+                  "label": "Tuning peg",
+                  "format": "0"
+                },
+                "beat": {
+                  "value": 0,
+                  "measured": true,
+                  "min": 0,
+                  "max": 1,
+                  "format": "0.0"
+                },
+                "tuned": {
+                  "value": 0,
+                  "measured": true,
+                  "min": 0,
+                  "max": 1,
+                  "format": "0"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const names=['E','A','D','G','B','E'];\nconst hzs=[82.41,110,146.83,196,246.94,329.63];\nconst aim=[0,62,70,36,60,40];\nconst begin=[0,20,30,72,30,65];\nconst X0=120, FW=58, XR=488;\nconst sy=i=>190-i*28;\nexa.rect({x:78,y:34,w:42,h:172,r:8,fill:'brown',solid:true});\nexa.rect({x:X0,y:36,w:XR-X0,h:168,r:2,fill:'brown',solid:true});\nfor(let n=1;n<=6;n++) {__tick();exa.line({x1:X0+n*FW,y1:36,x2:X0+n*FW,y2:204,stroke:'silver',width:3});}\nexa.rect({x:X0-4,y:35,w:7,h:170,r:2,fill:'silver',solid:true});\nfor(let n=1;n<=6;n++) {__tick();exa.text(String(n),{x:X0+(n-0.5)*FW,y:217,size:12,tone:'muted',align:'center'});}\nexa.text('Fret',{x:100,y:217,size:12,tone:'muted',align:'center'});\nconst strings=[],pegs=[],labels=[];\nlet target=1,done=0,settled=false,still=0,vol=[0,0],phase=0,time=0,waiting=0,heard=false,lastY=null;\nconst hist=[];\nlet setting=false;\nfor(let i=0;i<6;i++){__tick();\n  strings.push(exa.path({points:[[80,sy(i)],[XR,sy(i)]],stroke:'gold',width:3.6-i*0.45}));\n  const g=exa.group({x:52,y:sy(i),rotate:0});\n  exa.rect({in:g,x:-15,y:-6,w:30,h:12,r:6,fill:'silver',solid:true});\n  exa.circle({in:g,x:0,y:0,r:4,fill:'grey'});\n  pegs.push(g);\n  labels.push(exa.text(names[i],{x:20,y:sy(i),size:15,bold:true,tone:'muted',align:'center'}));\n}\nconst finger=exa.circle({x:0,y:0,r:10,fill:'skinMid',solid:true});\nexa.text('Loudness of the two together',{x:20,y:248,size:13,tone:'muted'});\nexa.line({x1:20,y1:322,x2:480,y2:322,stroke:'axis'});\nconst trace=exa.path({points:[[20,322],[480,322]],closed:true,fill:'accentSoft',stroke:'accent',width:1.5});\nconst fretOf=()=>target===4?4:5;\nconst openHz=()=>hzs[target]*Math.pow(2,(exa.v.peg-aim[target])/1200);\nconst tRef=exa.sound.tone(110,{wave:'soft',volume:0.4});\nconst tOpen=exa.sound.tone(110,{wave:'soft',volume:0.4});\nfunction report(){ exa.out({beat:Math.abs(openHz()-hzs[target]),tuned:done}); }\nfunction pluck(a,b){\n  if(a&&b) phase=0;\n  vol=[a?1:0,b?1:0];\n  tRef.set({hz:hzs[target],volume:a?0.4:0});\n  tOpen.set({hz:openHz(),volume:b?0.4:0});\n  if(a) tRef.start(); else tRef.stop();\n  if(b) tOpen.start(); else tOpen.stop();\n  if(a&&b) heard=true;\n}\nfunction setup(i){\n  target=i;settled=false;still=0;heard=false;waiting=0;\n  vol=[0,0];tRef.stop();tOpen.stop();\n  strings.forEach((s,k)=>s.set({points:[[80,sy(k)],[XR,sy(k)]]}));\n  labels.forEach((l,k)=>l.set({tone:k===i?'accent':'muted'}));\n  finger.set({x:X0+(fretOf()-0.5)*FW,y:sy(i-1)});\n  setting=true; exa.set('peg',begin[i]); setting=false;\n  report();\n}\nexa.on('stage',s=>{\n  done=s===3?1:0;\n  setup(s===3?2:1);\n  exa.status(s===3?'Tune D: hold A at fret 5':'');\n});\nexa.on('peg',p=>{\n  if(!setting&&exa.v.stage>=2&&!settled&&p!==begin[target]&&Math.min(vol[0],vol[1])<0.15) pluck(true,true);\n  pegs[target].set({rotate:(p-begin[target])*4});\n  still=0;\n  if(!settled) report();\n});\npegs.forEach((g,i)=>g.drag((x,y)=>{\n  if(i!==target||exa.v.stage<2||settled) return;\n  if(lastY===null){ lastY=y; if(Math.min(vol[0],vol[1])<0.15) pluck(true,true); return; }\n  exa.set('peg',exa.clamp(exa.v.peg+(lastY-y)*0.5,0,100));\n  lastY=y;\n},()=>{lastY=null;}));\nstrings.forEach((s,i)=>s.click(()=>{ if(i===target) pluck(false,true); else if(i===target-1) pluck(true,false); }));\nexa.button('Pluck both',()=>pluck(true,true),{primary:true});\nexa.button('Fretted only',()=>pluck(true,false));\nexa.button('Open only',()=>pluck(false,true));\nfunction shape(i,x0,v){\n  const pts=[[80,sy(i)],[x0,sy(i)]];\n  for(let k=1;k<=20;k++){__tick(); const u=k/20; pts.push([x0+(XR-x0)*u,sy(i)+Math.sin(u*Math.PI)*7*v*Math.sin(time*(50+i*5))]); }\n  strings[i].set({points:pts});\n}\nexa.loop(dt=>{\n  time+=dt;\n  const hz=openHz();\n  phase+=Math.PI*(hz-hzs[target])*dt;\n  vol=vol.map(v=>v<0.02?0:v*Math.exp(-dt*0.45));\n  if(tRef.on){ if(vol[0]) tRef.set({volume:0.4*vol[0]}); else tRef.stop(); }\n  if(tOpen.on){ if(vol[1]) tOpen.set({hz,volume:0.4*vol[1]}); else tOpen.stop(); }\n  shape(target-1,X0+fretOf()*FW,vol[0]);\n  shape(target,X0,vol[1]);\n  const [a,b]=vol;\n  const loud=Math.sqrt(Math.max(0,a*a+b*b+2*a*b*Math.cos(2*phase)))/2;\n  hist.push([time,loud]);\n  while(hist.length&&hist[0][0]<time-4) {__tick();hist.shift();}\n  const top=hist.map(([t,l])=>[480-(time-t)*115,322-l*52]);\n  const bot=hist.map(([t,l])=>[480-(time-t)*115,322+l*52]).reverse();\n  if(top.length>1) trace.set({points:top.concat(bot)});\n  if(exa.v.stage>=2&&!settled&&heard&&lastY===null){\n    if(Math.abs(exa.v.peg-aim[target])<=3){ still+=dt; if(still>0.8){\n      settled=true; exa.set('peg',aim[target]); done++; report();\n      labels[target].set({tone:'ok'});\n      exa.status(names[target]+' is in tune: the wobble has gone');\n      pluck(true,true); waiting=2.5;\n    } }\n  }\n  if(settled&&waiting>0){ waiting-=dt; if(waiting<=0&&exa.v.stage===3){\n    if(target<5){ const n=target+1; setup(n); exa.status('Tune '+(n===5?'high E':names[n])+': hold '+names[n-1]+' at fret '+fretOf()); }\n    else exa.status('All six strings now match each other');\n  } }\n});",
+                    "params": {
+                      "stage": {
+                        "=": "stage"
+                      },
+                      "peg": {
+                        "=": "peg"
+                      }
+                    },
+                    "ranges": {
+                      "stage": {
+                        "min": 1,
+                        "max": 3,
+                        "step": 1
+                      },
+                      "peg": {
+                        "min": 0,
+                        "max": 100
+                      }
+                    }
+                  },
+                  "display": {}
+                }
+              ]
+            },
+            {
+              "do": "bind",
+              "binding": {
+                "from": {
+                  "component": "scene",
+                  "property": "beat"
+                },
+                "to": {
+                  "value": "beat"
+                }
+              }
+            },
+            {
+              "do": "bind",
+              "binding": {
+                "from": {
+                  "component": "scene",
+                  "property": "tuned"
+                },
+                "to": {
+                  "value": "tuned"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s2",
+        "title": "Tune the A string",
+        "chapter": "c1",
+        "content": {
+          "text": "Pluck both, then turn A's peg while they ring: drag it up or down, or use the slider. Pluck again whenever the sound fades.\n\nIf the wobble speeds up, you're turning the wrong way. Slow it until it disappears, then let go.",
+          "task": {
+            "type": "goal",
+            "prompt": "Bring the A string into tune",
+            "when": "tuned >= 1"
+          },
+          "notes": [],
+          "controls": [
+            "peg"
+          ],
+          "readouts": [
+            {
+              "label": "Wobbles per second",
+              "of": "beat",
+              "format": "0.0"
+            }
+          ],
+          "changes": [
+            {
+              "do": "set",
+              "values": {
+                "stage": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "s3",
+        "title": "Work across the strings",
+        "chapter": "c1",
+        "content": {
+          "text": "Each tuned string becomes the reference for the next. Use fret 5 every time, except **fret 4 on G** to tune B, because those two strings are closer in pitch.\n\nThe number is gone now, so listen. This tunes the guitar to itself; to match other instruments, first set low E from a piano or another reference.",
+          "task": {
+            "type": "goal",
+            "prompt": "Tune D, G, B and high E",
+            "when": "tuned >= 5"
+          },
+          "notes": [],
+          "controls": [
+            "peg"
+          ],
+          "readouts": [
+            {
+              "label": "Strings tuned",
+              "of": "tuned",
+              "format": "0"
+            }
+          ],
+          "changes": [
+            {
+              "do": "set",
+              "values": {
+                "stage": 3
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "title": "Area under a curve",
+  "plan": [
+    "Fill it with rectangles",
+    "Left or right?",
+    "Area up to a point"
+  ],
+  "steps": [
+    {
+      "text": "How much area sits under y = x²/4 + 1, from 0 to 4? Curves are hard to measure, but rectangles are easy: width times height.\n\nUse more, thinner rectangles and watch the total.",
+      "controls": [
+        "n"
+      ],
+      "readouts": [
+        {
+          "label": "Rectangles",
+          "of": "N",
+          "tone": "accent"
+        },
+        {
+          "label": "Their total",
+          "of": "L"
+        },
+        {
+          "label": "Gap to true area",
+          "of": "exact - L",
+          "format": "0.00"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Get the rectangles within 0.25 of the true area.",
+        "reach": {
+          "of": "exact - L",
+          "to": 0,
+          "within": 0.25
+        },
+        "feedback": "With {N} rectangles the total is {L}, nearly the true **{exact}**. Thinner rectangles miss less of the curve."
+      },
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "n": {
+              "value": 4,
+              "min": 1,
+              "max": 40,
+              "step": 1,
+              "label": "Rectangles",
+              "format": "0",
+              "play": {
+                "seconds": 5
+              }
+            },
+            "b": {
+              "value": 4,
+              "min": 0,
+              "max": 4,
+              "step": 0.01,
+              "label": "Up to",
+              "format": "0.00"
+            }
+          },
+          "formulas": {
+            "N": {
+              "expr": "round(n)",
+              "format": "0"
+            },
+            "h": "4 / N",
+            "L": {
+              "expr": "4 + h^3 / 4 * (N - 1) * N * (2*N - 1) / 6",
+              "format": "0.00"
+            },
+            "R": {
+              "expr": "L + h * (5 - 1)",
+              "format": "0.00"
+            },
+            "exact": {
+              "expr": "64/12 + 4",
+              "format": "0.00"
+            },
+            "A": {
+              "expr": "b^3 / 12 + b",
+              "format": "0.00"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "graph",
+              "kind": "math.plot",
+              "state": {
+                "functions": [
+                  {
+                    "expr": "x^2/4 + 1",
+                    "label": "y = x²/4 + 1",
+                    "domain": [
+                      0,
+                      5
+                    ]
+                  }
+                ],
+                "areas": [
+                  {
+                    "fn": 0,
+                    "side": "axis",
+                    "from": 0,
+                    "to": 4,
+                    "rects": {
+                      "=": "N"
+                    },
+                    "rule": "left",
+                    "tone": "accent"
+                  }
+                ],
+                "xRange": [
+                  -0.5,
+                  5
+                ],
+                "yRange": [
+                  0,
+                  6
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Heights from the **left** edge put every rectangle under this rising curve.\n\nNow use the **right** edge instead.",
+      "controls": [
+        "n"
+      ],
+      "readouts": [
+        {
+          "label": "Left total",
+          "of": "L"
+        },
+        {
+          "label": "Right total",
+          "of": "R",
+          "tone": "accent"
+        },
+        {
+          "label": "True area",
+          "of": "exact"
+        }
+      ],
+      "task": {
+        "type": "predict",
+        "prompt": "Will the total come out too big or too small?",
+        "options": [
+          {
+            "label": "Too big",
+            "correct": true,
+            "feedback": "Each right edge is the tallest point of its strip, so every rectangle pokes above the curve: {R}."
+          },
+          {
+            "label": "Too small",
+            "feedback": "That's the left edges: each rectangle sat under the curve, short of the shaded area. Right edges take the taller side.",
+            "shows": [
+              {
+                "do": "update",
+                "patches": [
+                  {
+                    "id": "graph",
+                    "state": {
+                      "areas": [
+                        {
+                          "fn": 0,
+                          "side": "axis",
+                          "from": 0,
+                          "to": 4,
+                          "tone": "muted"
+                        },
+                        {
+                          "fn": 0,
+                          "side": "axis",
+                          "from": 0,
+                          "to": 4,
+                          "rects": {
+                            "=": "N"
+                          },
+                          "rule": "left",
+                          "tone": "accent"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "update",
+            "patches": [
+              {
+                "id": "graph",
+                "state": {
+                  "areas": [
+                    {
+                      "fn": 0,
+                      "side": "axis",
+                      "from": 0,
+                      "to": 4,
+                      "rects": {
+                        "=": "N"
+                      },
+                      "rule": "right",
+                      "tone": "accent"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "n": 6
+          }
+        }
+      ]
+    },
+    {
+      "text": "Thin the rectangles all the way and the steps smooth into the curve. That limit is the **integral**: the exact area, here as far as x = {b}.",
+      "controls": [
+        "b"
+      ],
+      "readouts": [
+        {
+          "label": "Area so far",
+          "of": "A",
+          "tone": "accent"
+        }
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Move the right edge until the area is exactly 5.",
+        "reach": {
+          "of": "A",
+          "to": 5,
+          "within": 0.06
+        },
+        "feedback": "Area 5 runs out at x = {b}. The integral is a running total: each step right adds a strip as tall as the curve there."
+      },
+      "changes": [
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "graph",
+              "state": {
+                "areas": [
+                  {
+                    "fn": 0,
+                    "side": "axis",
+                    "from": 0,
+                    "to": {
+                      "=": "b"
+                    },
+                    "tone": "accent",
+                    "showValue": true
+                  }
+                ],
+                "guides": [
+                  {
+                    "x": {
+                      "=": "b"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

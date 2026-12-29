@@ -1,0 +1,494 @@
+{
+  "title": "How launch mode works",
+  "plan": [
+    "Arm it, then let go",
+    "Catch the moment",
+    "Why it's that quick",
+    "Check: a cold, wet road"
+  ],
+  "steps": [
+    {
+      "text": "**Launch mode** lives in Sport, behind the chequered flag on the drive-mode screen. Hold the brake and floor the accelerator together; when the screen says ready, let go of the brake.\n\nPress play to watch it.",
+      "controls": [
+        "t"
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 5,
+              "label": "Time",
+              "format": "0.0 s",
+              "play": {
+                "seconds": 5
+              }
+            },
+            "grip": {
+              "value": 1,
+              "min": 0.4,
+              "max": 1,
+              "label": "Grip",
+              "format": "0.0"
+            }
+          },
+          "formulas": {
+            "b": "min(1, max(0, (t - 1) / 0.3)) - min(1, max(0, (t - 2.4) / 0.15))",
+            "a": "min(1, max(0, (t - 1.4) / 0.3))",
+            "flag": "t > 0.6",
+            "ready": "t > 1.8 and t < 2.4",
+            "go": "max(0, t - 2.4)",
+            "mph": {
+              "expr": "min(24 * grip * go, 62)",
+              "label": "Speed",
+              "format": "0 mph"
+            },
+            "dist": "5.4 * grip * min(go, 2.6) ^ 2 + max(0, go - 2.6) * 27",
+            "rot": "dist / 0.4 * 57.3"
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "truck",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  100,
+                  62
+                ],
+                "shapes": [
+                  {
+                    "kind": "line",
+                    "id": "road",
+                    "from": [
+                      0,
+                      38
+                    ],
+                    "to": [
+                      100,
+                      38
+                    ],
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "group",
+                    "id": "body",
+                    "x": {
+                      "=": "3 + 1.45 * dist"
+                    },
+                    "y": 0,
+                    "children": [
+                      {
+                        "kind": "path",
+                        "id": "shell",
+                        "points": [
+                          [
+                            0,
+                            24
+                          ],
+                          [
+                            0,
+                            17
+                          ],
+                          [
+                            11,
+                            17
+                          ],
+                          [
+                            12,
+                            10
+                          ],
+                          [
+                            19,
+                            10
+                          ],
+                          [
+                            23,
+                            16
+                          ],
+                          [
+                            30,
+                            17
+                          ],
+                          [
+                            30,
+                            24
+                          ]
+                        ],
+                        "closed": true
+                      },
+                      {
+                        "kind": "group",
+                        "id": "rear",
+                        "x": 7,
+                        "y": 25,
+                        "rotate": {
+                          "=": "rot"
+                        },
+                        "children": [
+                          {
+                            "kind": "circle",
+                            "id": "rearTyre",
+                            "x": 0,
+                            "y": 0,
+                            "r": 4.2,
+                            "fill": "solid"
+                          },
+                          {
+                            "kind": "line",
+                            "id": "rearSpoke",
+                            "from": [
+                              0,
+                              -3
+                            ],
+                            "to": [
+                              0,
+                              3
+                            ],
+                            "tone": "muted"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "group",
+                        "id": "front",
+                        "x": 24,
+                        "y": 25,
+                        "rotate": {
+                          "=": "rot"
+                        },
+                        "children": [
+                          {
+                            "kind": "circle",
+                            "id": "frontTyre",
+                            "x": 0,
+                            "y": 0,
+                            "r": 4.2,
+                            "fill": "solid"
+                          },
+                          {
+                            "kind": "line",
+                            "id": "frontSpoke",
+                            "from": [
+                              0,
+                              -3
+                            ],
+                            "to": [
+                              0,
+                              3
+                            ],
+                            "tone": "muted"
+                          }
+                        ]
+                      }
+                    ],
+                    "scale": 1.3
+                  },
+                  {
+                    "kind": "group",
+                    "id": "brake",
+                    "x": 8,
+                    "y": 50,
+                    "rotate": {
+                      "=": "-25 * b"
+                    },
+                    "children": [
+                      {
+                        "kind": "rect",
+                        "id": "brakePad",
+                        "x": -3.5,
+                        "y": -6,
+                        "w": 7,
+                        "h": 11
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "group",
+                    "id": "accel",
+                    "x": 30,
+                    "y": 50,
+                    "rotate": {
+                      "=": "-25 * a"
+                    },
+                    "children": [
+                      {
+                        "kind": "rect",
+                        "id": "accelPad",
+                        "x": -2,
+                        "y": -7,
+                        "w": 4,
+                        "h": 13
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "text",
+                    "id": "brakeName",
+                    "x": 8,
+                    "y": 60,
+                    "text": "Brake",
+                    "size": "small"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "accelName",
+                    "x": 30,
+                    "y": 60,
+                    "text": "Accelerator",
+                    "size": "small"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "screen",
+                    "x": 48,
+                    "y": 42,
+                    "w": 46,
+                    "h": 18
+                  },
+                  {
+                    "kind": "text",
+                    "id": "sport",
+                    "x": 69,
+                    "y": 46.5,
+                    "text": "Sport",
+                    "size": "small",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "text",
+                    "id": "flagOn",
+                    "x": 69,
+                    "y": 51.5,
+                    "text": "Launch mode",
+                    "opacity": {
+                      "=": "flag"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "readyText",
+                    "x": 69,
+                    "y": 56.5,
+                    "text": "Ready: release brake",
+                    "tone": "ok",
+                    "opacity": {
+                      "=": "ready"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "id": "goText",
+                    "x": 69,
+                    "y": 56.5,
+                    "text": "{} mph",
+                    "value": {
+                      "=": "mph"
+                    },
+                    "tone": "accent",
+                    "opacity": {
+                      "=": "go > 0"
+                    }
+                  }
+                ],
+                "focus": [],
+                "note": "A generic pickup; the real screen's wording may differ"
+              }
+            },
+            {
+              "id": "speed",
+              "kind": "math.plot",
+              "state": {
+                "functions": [
+                  {
+                    "expr": "min(24 * g * max(0, x - 2.4), 62)",
+                    "tone": "accent"
+                  }
+                ],
+                "params": {
+                  "g": {
+                    "value": {
+                      "=": "grip"
+                    },
+                    "min": 0.4,
+                    "max": 1
+                  }
+                },
+                "points": [
+                  {
+                    "id": "now",
+                    "label": "",
+                    "x": {
+                      "=": "t"
+                    },
+                    "on": 0
+                  }
+                ],
+                "guides": [
+                  {
+                    "y": 60,
+                    "label": "60 mph"
+                  }
+                ],
+                "xRange": [
+                  0,
+                  5
+                ],
+                "yRange": [
+                  0,
+                  70
+                ],
+                "xLabel": "Time (s)",
+                "yLabel": "Speed (mph)"
+              },
+              "display": {
+                "sliders": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "The order matters: the brake holds the truck still while the accelerator goes down, so it starts from rest with everything ready.",
+      "controls": [
+        "t"
+      ],
+      "task": {
+        "type": "goal",
+        "prompt": "Stop the clock at the moment it's ready to launch.",
+        "when": "ready",
+        "snap": {
+          "t": 2.1
+        },
+        "feedback": "Ready: both pedals down, the truck still held. Let go of the brake and it goes."
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "t": 0.2
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "truck",
+              "state": {
+                "focus": [
+                  "brake",
+                  "accel",
+                  "screen"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "60 mph in 2.5 s averages about **1.1 g**: roughly as hard as good tyres can push on dry pavement. Past that the wheels just spin, so the car gives the tyres only what they can grip. How Rivian manages that slip isn't published.",
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "t": 5
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "truck",
+              "state": {
+                "focus": [
+                  "rear",
+                  "front"
+                ]
+              }
+            },
+            {
+              "id": "speed",
+              "state": {
+                "notes": [
+                  {
+                    "x": 3.4,
+                    "y": 30,
+                    "text": "1.1 g average",
+                    "tone": "accent"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Same truck, same launch, but the road is cold and wet.",
+      "task": {
+        "type": "predict",
+        "prompt": "How will the launch compare with the dry one?",
+        "options": [
+          {
+            "label": "Slower: the tyres can't push as hard",
+            "correct": true,
+            "feedback": "Yes: less grip, less push, whatever the motors can give. It reaches {mph} by the end."
+          },
+          {
+            "label": "The same: it's the motors that count",
+            "feedback": "That's the dry launch again. But at a standstill the motors already give more than the tyres can use.",
+            "shows": [
+              {
+                "do": "set",
+                "values": {
+                  "t": 5
+                }
+              }
+            ]
+          }
+        ],
+        "reveal": [
+          {
+            "do": "set",
+            "values": {
+              "grip": 0.6,
+              "t": 5
+            }
+          }
+        ]
+      },
+      "changes": [
+        {
+          "do": "set",
+          "values": {
+            "t": 0,
+            "grip": 1
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "truck",
+              "state": {
+                "focus": []
+              }
+            },
+            {
+              "id": "speed",
+              "state": {
+                "notes": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

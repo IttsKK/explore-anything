@@ -1,0 +1,58 @@
+{
+  "title": "Why shortages raise prices",
+  "plan": ["Why a shortage pushes prices up"],
+  "steps": [
+    {
+      "text": "At {p}, buyers want **{qd} apples** but sellers bring only **{qs}**. Buyers who miss out offer more, so the price climbs until the gap closes.",
+      "controls": ["p"],
+      "readouts": [{ "label": "Buyers want", "of": "qd", "tone": "accent" }, { "label": "Sellers bring", "of": "qs" }, { "label": "Gap", "of": "gap", "tone": "warn" }],
+      "task": {
+        "type": "goal",
+        "prompt": "Raise the price until the shortage is gone.",
+        "reach": { "of": "qs - qd", "to": 0, "within": 2.5 },
+        "snap": { "p": "eqP" },
+        "feedback": "At {p}, the **{qs} apples** sellers bring are exactly what buyers want."
+      },
+      "notes": [
+        { "when": "gap < 1", "tag": "Balanced", "tone": "ok", "text": "Every apple brought is bought." },
+        { "when": "qs > qd", "tag": "Surplus", "tone": "warn", "text": "**{gap} apples** go unsold at {p}, so sellers cut the price." },
+        { "tag": "Shortage", "tone": "warn", "text": "Buyers want **{gap} more apples** than there are, so the price gets bid up." }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": { "p": { "value": 3, "min": 1, "max": 8, "step": 0.05, "label": "Price", "format": "$0.00" } },
+          "formulas": {
+            "qd": { "expr": "max(0, 100 - 10*p)", "format": "0" },
+            "qs": { "expr": "max(0, 10*p)", "format": "0" },
+            "gap": { "expr": "abs(qs - qd)", "format": "0" },
+            "eqP": { "expr": "5", "format": "$0.00" }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "market",
+              "kind": "math.plot",
+              "state": {
+                "functions": [{ "expr": "(100 - x) / 10", "label": "Demand", "tone": "accent" }, { "expr": "x / 10", "label": "Supply" }],
+                "points": [
+                  { "id": "D", "label": "", "tone": "accent", "x": { "=": "qd" }, "y": { "=": "p" } },
+                  { "id": "S", "label": "", "tone": "ink", "x": { "=": "qs" }, "y": { "=": "p" } }
+                ],
+                "guides": [{ "y": { "=": "p" } }],
+                "segments": [{ "from": { "x": { "=": "qd" }, "y": { "=": "p" } }, "to": { "x": { "=": "qs" }, "y": { "=": "p" } }, "tone": "warn", "style": "band" }],
+                "xRange": [0, 120],
+                "yRange": [0, 10],
+                "xLabel": "Apples",
+                "yLabel": "Price"
+              },
+              "display": { "sliders": false }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

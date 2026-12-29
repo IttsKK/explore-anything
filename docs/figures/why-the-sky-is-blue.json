@@ -1,0 +1,299 @@
+{
+  "title": "Why the sky is blue",
+  "figures": true,
+  "plan": [
+    "Why the sky is blue"
+  ],
+  "steps": [
+    {
+      "text": "Air molecules scatter short, **blue** wavelengths several times more than red ones, so blue light reaches your eyes from every part of the sky.",
+      "notes": [
+        {
+          "tag": "Why not violet?",
+          "text": "Violet scatters even more, but sunlight carries less of it and your eyes barely pick it up."
+        }
+      ],
+      "changes": [
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "sky",
+              "kind": "sketch.drawing",
+              "state": {
+                "frame": [
+                  160,
+                  90
+                ],
+                "shapes": [
+                  {
+                    "kind": "rect",
+                    "id": "air",
+                    "x": 0,
+                    "y": 16,
+                    "w": 160,
+                    "h": 56,
+                    "corners": "square",
+                    "tone": "accent",
+                    "fill": "soft",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "text",
+                    "x": 4,
+                    "y": 67.5,
+                    "text": "Atmosphere",
+                    "size": "small",
+                    "align": "start",
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "rect",
+                    "id": "ground",
+                    "x": 0,
+                    "y": 72,
+                    "w": 160,
+                    "h": 18,
+                    "corners": "square",
+                    "tone": "muted",
+                    "fill": "soft",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "sun",
+                    "x": 12,
+                    "y": 8,
+                    "r": 5,
+                    "tone": "ink",
+                    "fill": "soft",
+                    "line": "solid",
+                    "weight": "bold"
+                  },
+                  {
+                    "kind": "text",
+                    "x": 20,
+                    "y": 6,
+                    "text": "Sun: white light",
+                    "size": "small",
+                    "align": "start"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "white",
+                    "from": [
+                      17,
+                      12
+                    ],
+                    "to": [
+                      59,
+                      38
+                    ],
+                    "weight": "bold"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "mol",
+                    "x": 62,
+                    "y": 40,
+                    "r": 1.8,
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "red",
+                    "from": [
+                      65,
+                      42
+                    ],
+                    "to": [
+                      103,
+                      66
+                    ],
+                    "tone": "muted",
+                    "line": "dashed"
+                  },
+                  {
+                    "kind": "text",
+                    "x": 101,
+                    "y": 69,
+                    "text": "Red goes straight on",
+                    "size": "small",
+                    "align": "end",
+                    "tone": "muted"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "b1",
+                    "from": [
+                      62,
+                      37
+                    ],
+                    "to": [
+                      62,
+                      24
+                    ],
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "b2",
+                    "from": [
+                      59.5,
+                      40
+                    ],
+                    "to": [
+                      47,
+                      40
+                    ],
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "b3",
+                    "from": [
+                      64.5,
+                      38.5
+                    ],
+                    "to": [
+                      76,
+                      31
+                    ],
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "b4",
+                    "from": [
+                      59.5,
+                      41.5
+                    ],
+                    "to": [
+                      49,
+                      50
+                    ],
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "text",
+                    "x": 56,
+                    "y": 57,
+                    "text": "Blue scatters",
+                    "size": "small",
+                    "align": "middle",
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "circle",
+                    "id": "mol2",
+                    "x": 126,
+                    "y": 34,
+                    "r": 1.8,
+                    "fill": "solid",
+                    "line": "none"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "white2",
+                    "from": [
+                      104,
+                      20
+                    ],
+                    "to": [
+                      123.5,
+                      32.5
+                    ],
+                    "tone": "muted",
+                    "weight": "fine"
+                  },
+                  {
+                    "kind": "arrow",
+                    "id": "b5",
+                    "from": [
+                      126.5,
+                      37
+                    ],
+                    "to": [
+                      131,
+                      58
+                    ],
+                    "tone": "accent"
+                  },
+                  {
+                    "kind": "group",
+                    "id": "you",
+                    "x": 133,
+                    "y": 72,
+                    "children": [
+                      {
+                        "kind": "circle",
+                        "x": 0,
+                        "y": -11.5,
+                        "r": 2.4,
+                        "fill": "none"
+                      },
+                      {
+                        "kind": "line",
+                        "from": [
+                          0,
+                          -9
+                        ],
+                        "to": [
+                          0,
+                          -3.5
+                        ]
+                      },
+                      {
+                        "kind": "line",
+                        "from": [
+                          0,
+                          -3.5
+                        ],
+                        "to": [
+                          -2.2,
+                          0
+                        ]
+                      },
+                      {
+                        "kind": "line",
+                        "from": [
+                          0,
+                          -3.5
+                        ],
+                        "to": [
+                          2.2,
+                          0
+                        ]
+                      },
+                      {
+                        "kind": "line",
+                        "from": [
+                          -2.5,
+                          -7
+                        ],
+                        "to": [
+                          2.5,
+                          -7
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "text",
+                    "x": 138,
+                    "y": 81,
+                    "text": "You see blue",
+                    "size": "small",
+                    "align": "middle"
+                  }
+                ],
+                "note": "Not to scale: molecules are far smaller and farther apart"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

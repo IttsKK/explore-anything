@@ -1,0 +1,203 @@
+{
+  "title": "Splitting a $12,000 festival budget",
+  "plan": [
+    "Split the budget",
+    "Same split, different local habits"
+  ],
+  "steps": [
+    {
+      "text": "Your $12,000 gets handed out first: some to **artists**, the rest to **local suppliers**. Drag the split and watch each column fill. Nothing is re-spent yet, so all $12,000 just lands in two places.",
+      "controls": [
+        "a"
+      ],
+      "readouts": [
+        {
+          "label": "Artists get",
+          "of": "artAmt",
+          "tone": "accent"
+        },
+        {
+          "label": "Suppliers get",
+          "of": "supAmt",
+          "tone": "accent"
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "a": {
+              "value": 50,
+              "min": 0,
+              "max": 100,
+              "label": "Artists' share",
+              "format": "0'%'"
+            }
+          },
+          "formulas": {
+            "b": "100 - a",
+            "artAmt": {
+              "expr": "12000*a/100",
+              "label": "Artists",
+              "format": "$0"
+            },
+            "supAmt": {
+              "expr": "12000*b/100",
+              "label": "Suppliers",
+              "format": "$0"
+            }
+          }
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "fest",
+              "kind": "flow.distribution",
+              "state": {
+                "pool": 12000,
+                "label": "Festival fund",
+                "format": "$0",
+                "recipients": [
+                  {
+                    "id": "art",
+                    "label": "Artists",
+                    "share": {
+                      "=": "a"
+                    },
+                    "spend": 0.5
+                  },
+                  {
+                    "id": "sup",
+                    "label": "Local suppliers",
+                    "share": {
+                      "=": "b"
+                    },
+                    "spend": 0.5
+                  }
+                ],
+                "rounds": 0,
+                "via": "Local shops",
+                "kept": "kept",
+                "at": 1
+              },
+              "display": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Now each group re-spends part of what it got at local shops. Artists might spend {pa} locally; suppliers {ps}. That money lands with someone else, who re-spends part of it, and so on. Play it, then change the two habits and compare **total local spending**.",
+      "controls": [
+        "pa",
+        "ps",
+        "t"
+      ],
+      "readouts": [
+        {
+          "label": "Local spending so far",
+          "of": "local",
+          "format": "$0",
+          "tone": "accent"
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "pa": {
+              "value": 0.4,
+              "min": 0,
+              "max": 1,
+              "label": "Artists spend locally",
+              "format": "0%"
+            },
+            "ps": {
+              "value": 0.7,
+              "min": 0,
+              "max": 1,
+              "label": "Suppliers spend locally",
+              "format": "0%"
+            },
+            "t": {
+              "value": 0,
+              "min": 0,
+              "max": 5,
+              "label": "Time",
+              "format": "0.00",
+              "play": {
+                "seconds": 8,
+                "loop": false
+              }
+            },
+            "local": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 100000
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "id": "bl",
+            "from": {
+              "component": "fest",
+              "property": "spent"
+            },
+            "to": {
+              "value": "local"
+            }
+          }
+        },
+        {
+          "do": "update",
+          "patches": [
+            {
+              "id": "fest",
+              "state": {
+                "rounds": 4,
+                "recipients": [
+                  {
+                    "id": "art",
+                    "label": "Artists",
+                    "share": {
+                      "=": "a"
+                    },
+                    "spend": {
+                      "=": "pa"
+                    }
+                  },
+                  {
+                    "id": "sup",
+                    "label": "Local suppliers",
+                    "share": {
+                      "=": "b"
+                    },
+                    "spend": {
+                      "=": "ps"
+                    }
+                  }
+                ],
+                "at": {
+                  "=": "t"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fresh": {
+    "fromScratch": true,
+    "question": "We raised $12,000 for a festival. Can I try splitting it between artists and local suppliers and see how much local spending follows if they spend different amounts locally?",
+    "model": "claude-sonnet-5-5",
+    "requestedModel": "claude-sonnet-5-5",
+    "provider": "claude",
+    "at": "2026-12-20T07:00:05.323Z",
+    "coverage": "Budgeting"
+  }
+}

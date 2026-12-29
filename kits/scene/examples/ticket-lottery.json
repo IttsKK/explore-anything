@@ -1,0 +1,126 @@
+{
+  "title": "Why you can't get a $30 ticket",
+  "plan": [
+    "100 seats, 500 fans"
+  ],
+  "steps": [
+    {
+      "text": "Press **Sell tickets** a few times: buyers arrive in random order. Then change the price. Low prices make you compete on luck; high prices, on money.",
+      "controls": [
+        "price"
+      ],
+      "readouts": [
+        {
+          "label": "Your chance (%)",
+          "of": "chance"
+        },
+        {
+          "label": "Willing but no seat",
+          "of": "missed"
+        },
+        {
+          "label": "Empty seats",
+          "of": "empty"
+        }
+      ],
+      "changes": [
+        {
+          "do": "define",
+          "values": {
+            "price": {
+              "value": 30,
+              "min": 5,
+              "max": 95,
+              "step": 5,
+              "label": "Ticket price",
+              "format": "$0"
+            },
+            "chance": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "0"
+            },
+            "missed": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "0"
+            },
+            "empty": {
+              "value": 0,
+              "measured": true,
+              "min": 0,
+              "max": 1,
+              "format": "0"
+            }
+          },
+          "formulas": {}
+        },
+        {
+          "do": "add",
+          "items": [
+            {
+              "id": "scene",
+              "kind": "scene.live",
+              "state": {
+                "code": "const SEATS = 100, X0 = 30, BW = 22, BASE = 333, MYMAX = 60;\nconst px = p => X0 + p / 5 * BW;\nexa.text('100 seats', {x: 27, y: 20, size: 13, tone: 'ink', bold: true});\n[['accent', 'wants one', 130], ['faint', 'too pricey', 216], ['ok', 'got in', 304], ['warn', 'missed out', 368]].forEach(([c, w, x]) => {\n  exa.circle({x, y: 20, r: 4, fill: c});\n  exa.text(w, {x: x + 9, y: 20, size: 12, tone: 'muted'});\n});\nconst seats = [];\nfor (let i = 0; i < SEATS; i++) {__tick();\n  const x = 34 + (i % 25) * 18, y = 46 + Math.floor(i / 25) * 18;\n  seats.push({x, y});\n  exa.circle({x, y, r: 7, fill: 'surface', stroke: 'axis', width: 1});\n}\nconst head = exa.text('', {x: 250, y: 135, size: 17, tone: 'ink', bold: true, align: 'center'});\nexa.line({x1: X0, y1: 343, x2: 470, y2: 343, stroke: 'axis'});\nfor (let p = 0; p <= 100; p += 20) {__tick();exa.text('$' + p, {x: px(p), y: 357, size: 12, tone: 'muted', align: 'center'});}\nexa.text('The most each fan would pay (made-up crowd; your limit is $60)', {x: 250, y: 380, size: 13, tone: 'muted', align: 'center'});\nconst line = exa.line({x1: 0, y1: 176, x2: 0, y2: 343, stroke: 'ink', width: 2});\nconst tag = exa.tag('$30', {x: 0, y: 166, tone: 'ink'});\nconst fans = [];\nlet me = null;\nfor (let b = 0; b < 20; b++) {__tick();for (let i = 0; i < 25; i++) {__tick();\n  const mine = b * 5 === MYMAX && i === 24;\n  const hx = X0 + b * BW + (i === 24 ? 11 : i % 2 ? 16 : 6);\n  const hy = BASE - Math.floor(i / 2) * 10 - (mine ? 3 : 0);\n  const f = {max: b * 5, hx, hy, mine, dot: exa.circle({x: hx, y: hy, r: mine ? 7 : 4, fill: 'faint'})};\n  if (mine) me = f;\n  fans.push(f);\n}}\nme.dot.set({stroke: 'ink', width: 2.5});\nme.dot.front();\nconst meText = exa.text('You', {x: me.hx, y: me.hy - 16, size: 12, tone: 'ink', bold: true, align: 'center'});\nlet run = 0, seed = 1;\nconst wants = p => fans.filter(f => f.max >= p);\nfunction reset() {\n  const p = exa.v.price;\n  fans.forEach(f => f.dot.set({x: f.hx, y: f.hy, fill: f.max >= p ? 'accent' : 'faint'}));\n  meText.show(true);\n}\nconst sell = exa.button('Sell tickets', async () => {\n  const id = ++run;\n  reset();\n  exa.status('');\n  sell.enable(false);\n  const p = exa.v.price, rnd = exa.random(seed++ * 7919);\n  const queue = wants(p).map(f => ({f, k: rnd()})).sort((a, b) => a.k - b.k).map(o => o.f);\n  const inn = queue.slice(0, SEATS), out = queue.slice(SEATS);\n  await exa.tween(2.6, k => {\n    if (id !== run) return;\n    inn.forEach((f, i) => {\n      const t = exa.clamp((k - 0.75 * i / SEATS) / 0.25, 0, 1);\n      if (f.mine && t > 0) meText.show(false);\n      f.dot.set({x: exa.lerp(f.hx, seats[i].x, t), y: exa.lerp(f.hy, seats[i].y, t), fill: t > 0 ? 'ok' : 'accent'});\n    });\n  });\n  if (id !== run) return;\n  out.forEach(f => f.dot.set({fill: 'warn'}));\n  sell.enable(true);\n  const mine = inn.includes(me) ? 'You got a seat (the outlined dot).' : me.max >= p ? 'You could afford it, but the seats ran out before your turn.' : 'You did not buy: $' + p + ' is over your $' + MYMAX + ' limit.';\n  exa.status(mine + (out.length ? ' ' + out.length + ' willing buyers missed out.' : inn.length < SEATS ? ' ' + (SEATS - inn.length) + ' seats stayed empty.' : ' Every willing buyer got in.'));\n}, {primary: true});\nexa.on('price', p => {\n  run++;\n  reset();\n  const n = wants(p).length;\n  line.set({x1: px(p), x2: px(p)});\n  tag.set({x: px(p), text: '$' + p});\n  head.set({text: n + ' fans want ' + SEATS + ' seats'});\n  exa.out({missed: Math.max(0, n - SEATS), empty: Math.max(0, SEATS - n), chance: MYMAX >= p ? Math.round(100 * Math.min(1, SEATS / n)) : 0});\n  sell.enable(true);\n  exa.status('');\n});\nexa.probe('by price', () => [10, 30, 60, 80, 90].map(p => p + ':' + wants(p).length).join(' '));",
+                "params": {
+                  "price": {
+                    "=": "price"
+                  }
+                },
+                "ranges": {
+                  "price": {
+                    "min": 5,
+                    "max": 95,
+                    "step": 5
+                  }
+                }
+              },
+              "display": {}
+            }
+          ]
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "chance"
+            },
+            "to": {
+              "value": "chance"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "missed"
+            },
+            "to": {
+              "value": "missed"
+            }
+          }
+        },
+        {
+          "do": "bind",
+          "binding": {
+            "from": {
+              "component": "scene",
+              "property": "empty"
+            },
+            "to": {
+              "value": "empty"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

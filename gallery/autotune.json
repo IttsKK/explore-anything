@@ -1,0 +1,71 @@
+{
+  "question": "How does autotune work?",
+  "shot": {
+    "wait": 6
+  },
+  "lesson": {
+    "title": "How autotune works",
+    "figures": true,
+    "chapters": [
+      {
+        "id": "c1",
+        "title": "How autotune works"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Pull a voice onto the notes",
+        "chapter": "c1",
+        "content": {
+          "text": "Autotune measures the pitch being sung, finds the nearest note in the song's key, and shifts the voice onto it. Drag up and down to sing, then give it more time to reach the note.",
+          "notes": [],
+          "controls": [
+            "time"
+          ],
+          "readouts": [],
+          "changes": [
+            {
+              "do": "define",
+              "values": {
+                "time": {
+                  "value": 0,
+                  "min": 0,
+                  "max": 400,
+                  "label": "Time to reach the note",
+                  "format": "0 ms"
+                }
+              },
+              "formulas": {}
+            },
+            {
+              "do": "add",
+              "items": [
+                {
+                  "id": "scene",
+                  "kind": "scene.live",
+                  "state": {
+                    "code": "const Y = m => 375 - (m - 59) * 25, L = 48, NOW = 500, SPEED = 90;\nconst notes = [[60,\"C\"],[62,\"D\"],[64,\"E\"],[65,\"F\"],[67,\"G\"],[69,\"A\"],[71,\"B\"]];\nconst nearest = m => notes.reduce((a, n) => Math.abs(n[0] - m) < Math.abs(a - m) ? n[0] : a, 60);\nconst follow = (c, want, dt, ms) => ms < 1 ? want : c + (want - c) * (1 - Math.exp(-dt * 1000 / ms));\nconst lane = exa.rect({x: L, y: 0, w: NOW - L + 24, h: 22, r: 6, fill: \"accentSoft\"});\nnotes.forEach(([m, n]) => {\n  exa.line({x1: L, y1: Y(m), x2: NOW + 24, y2: Y(m), stroke: \"grid\", width: 1.5});\n  exa.text(n, {x: 28, y: Y(m), size: 15, tone: \"muted\", bold: true, align: \"center\"});\n});\nexa.line({x1: L, y1: 20, x2: L + 24, y2: 20, stroke: \"warn\", width: 4});\nexa.text(\"Voice as sung\", {x: L + 32, y: 20, size: 14});\nexa.line({x1: 220, y1: 20, x2: 244, y2: 20, stroke: \"accent\", width: 4});\nexa.text(\"After autotune\", {x: 252, y: 20, size: 14});\nconst rawLine = exa.path({points: [[L, 200], [L + 1, 200]], stroke: \"warn\", width: 3});\nconst outLine = exa.path({points: [[L, 200], [L + 1, 200]], stroke: \"accent\", width: 4});\nconst rawDot = exa.circle({x: NOW, y: 200, r: 9, fill: \"warn\"});\nconst outDot = exa.circle({x: NOW, y: 200, r: 9, fill: \"accent\"});\n// sound wave close-ups\nconst X0 = 562, X1 = 786;\nexa.text(\"Sound wave going in\", {x: X0, y: 56, size: 14, bold: true});\nexa.text(\"Sound wave coming out\", {x: X0, y: 206, size: 14, bold: true});\nconst wIn = exa.path({points: [[X0, 120], [X1, 120]], stroke: \"warn\", width: 2.5});\nconst wOut = exa.path({points: [[X0, 270], [X1, 270]], stroke: \"accent\", width: 2.5});\nconst word = exa.text(\"\", {x: X0, y: 338, size: 14, bold: true});\nexa.text(\"Spacing change drawn 5× larger\", {x: X0, y: 362, size: 13, tone: \"muted\"});\nfunction wave(period, cy) {\n  const pts = [];\n  for (let x = 0; x <= X1 - X0; x += 2) {__tick();\n    let s = 0;\n    for (let k = 0; k * period <= x; k++) {__tick(); const d = x - k * period; if (d < 90) s += Math.exp(-d / 13) * Math.sin(d * 0.48); }\n    pts.push([X0 + x, cy - s * 48]);\n  }\n  return pts;\n}\n// the singer: aims a little off each note, slides in, wobbles\nconst tune = [[60,-.35,1],[64,.3,1],[67,-.35,1.4],[69,-.3,.8],[67,.3,1],[64,-.35,1],[62,.35,1],[60,.3,1.4]];\nconst total = tune.reduce((a, n) => a + n[2], 0);\nfunction aim(t) {\n  let u = t % total;\n  for (const [m, e, d] of tune) {__tick(); if (u < d) return m + e; u -= d; }\n  return 60;\n}\nconst wobble = t => 0.22 * Math.sin(t * 2 * Math.PI * 5.5);\nlet base = aim(0), c = 0, clock = 0, acc = 0, held = null, mode = \"\", hist = [];\nconst hz = m => 440 * Math.pow(2, (m - 69) / 12);\nconst tone = exa.sound.tone(262, {wave: \"reed\", volume: 0.4});\nfunction advance(dt) {\n  clock += dt;\n  base += ((held === null ? aim(clock) : held) - base) * (1 - Math.exp(-dt / 0.06));\n  const p = base + wobble(clock), target = nearest(p);\n  c = follow(c, target - p, dt, exa.v.time);\n  return {p, target, out: p + c};\n}\nfunction draw(s) {\n  const pts = i => hist.map(h => [NOW - (clock - h[0]) * SPEED, Y(h[i])]).concat([[NOW, Y(i === 1 ? s.p : s.out)]]);\n  if (hist.length > 1) { rawLine.set({points: pts(1)}); outLine.set({points: pts(2)}); }\n  rawDot.set({y: Y(s.p)}); outDot.set({y: Y(s.out)});\n  lane.set({y: Y(s.target) - 11});\n  const per = 46 * Math.pow(2, -(s.p - 65) / 12), shift = exa.clamp(c, -1.1, 1.1);\n  wIn.set({points: wave(per, 120)});\n  wOut.set({points: wave(per * Math.pow(2, -5 * shift / 12), 270)});\n  word.set({text: Math.abs(c) < 0.08 ? \"On the note: left alone\" : c > 0 ? \"Pulses closer: higher\" : \"Pulses further apart: lower\"});\n}\nfor (let i = 0; i < 150; i++) {__tick(); const s = advance(1 / 30); hist.push([clock, s.p, s.out]); }\nexa.loop(dt => {\n  dt = Math.min(dt, 0.05);\n  const s = advance(dt);\n  acc += dt;\n  if (acc > 0.025) { acc = 0; hist.push([clock, s.p, s.out]); }\n  while (hist.length && (clock - hist[0][0]) * SPEED > NOW - L) {__tick();hist.shift();}\n  draw(s);\n  if (tone.on) tone.set({hz: hz(mode === \"raw\" ? s.p : s.out)});\n});\nfunction listen(m) {\n  mode = mode === m ? \"\" : m;\n  if (mode) { if (!tone.on) tone.start(); } else tone.stop();\n  bRaw.label(mode === \"raw\" ? \"Stop\" : \"Hear the voice as sung\");\n  bOut.label(mode === \"out\" ? \"Stop\" : \"Hear it autotuned\");\n}\nconst bRaw = exa.button(\"Hear the voice as sung\", () => listen(\"raw\"));\nconst bOut = exa.button(\"Hear it autotuned\", () => listen(\"out\"), {primary: true});\nconst pad = exa.rect({x: L, y: 40, w: NOW - L + 24, h: 348, fill: \"surface\", opacity: 0.01});\npad.drag((x, y) => {\n  held = exa.clamp(59 + (375 - y) / 25, 59.3, 71.7);\n  if (!tone.on) tone.start();\n}, () => { held = null; if (!mode) tone.stop(); });\nexa.probe(\"0 ms lands exactly on notes; slow keeps wobble but centres it\", () => [0, 100, 400].map(ms => {\n  let k = 0, lo = 99, hi = -99, sum = 0, n = 0;\n  for (let i = 0; i < 600; i++) {__tick(); const t = i / 100, p = 63.65 + wobble(t); k = follow(k, nearest(p) - p, 0.01, ms); if (t > 4) { const o = p + k; lo = Math.min(lo, o); hi = Math.max(hi, o); sum += o; n++; } }\n  return {ms, lo, hi, mean: sum / n};\n}));",
+                    "params": {
+                      "time": {
+                        "=": "time"
+                      }
+                    },
+                    "ranges": {
+                      "time": {
+                        "min": 0,
+                        "max": 400
+                      }
+                    },
+                    "wide": true
+                  },
+                  "display": {}
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
