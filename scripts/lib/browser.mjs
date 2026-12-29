@@ -3,7 +3,7 @@
 // is a throwaway folder, removed by close(), or by its watcher if the script is killed
 // (see reaper.mjs).
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LAUNCH_FLAGS, PROFILE_PREFIX, removeProfile, stop, sweep, watch } from "./reaper.mjs";
@@ -44,12 +44,11 @@ if (process.platform === "darwin") spawn("caffeinate", ["-dimsu", "-w", String(p
 export async function openPage(url, { width = 768, height = 608, dark = false, scale = 2, reduced = false, waitFor = ".workspace", flags = [], before = "" } = {}) {
   const binary = BROWSERS.find(existsSync);
   if (!binary) throw new Error("No Chromium-based browser found.");
-  const port = 9300 + Math.floor(Math.random() * 600);
   // A throwaway profile per run (a few hundred MB once Chrome fills it), removed on close.
   sweep();
   const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX));
   // Its own process group, so the browser and its helpers stop together, whoever stops them.
-  const browser = spawn(binary, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--hide-scrollbars", ...(scale ? [`--force-device-scale-factor=${scale}`] : []), ...LAUNCH_FLAGS, ...flags, "about:blank"], { stdio: "ignore", detached: true });
+  const browser = spawn(binary, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--hide-scrollbars", ...(scale ? [`--force-device-scale-factor=${scale}`] : []), ...LAUNCH_FLAGS, ...flags, "about:blank"], { stdio: "ignore", detached: true });
   watch(browser.pid, profile);
   const onExit = () => stop(browser.pid);
   process.once("exit", onExit);
@@ -67,7 +66,9 @@ export async function openPage(url, { width = 768, height = 608, dark = false, s
     let version;
     for (let i = 0; i < 200 && !version; i++) {
       await sleep(100);
-      version = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json()).catch(() => undefined);
+      // The browser picks a free port and writes it in its profile, so browsers side by side never share one.
+      const port = existsSync(join(profile, "DevToolsActivePort")) && readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0];
+      if (port) version = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.json()).catch(() => undefined);
     }
     if (!version) throw new Error("Browser didn't start.");
     socket = new WebSocket(version.webSocketDebuggerUrl);
