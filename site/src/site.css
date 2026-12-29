@@ -1,0 +1,6 @@
+html, body { margin: 0; }
+body { background: #fff; }
+@media (prefers-color-scheme: dark) { body { background: #17181c; } }
+#app { font-family: var(--exa-f-ui); color: var(--exa-text); -webkit-font-smoothing: antialiased; }
+#app a { color: inherit; }
+#app :is(a, button):focus-visible { outline: 2px solid var(--exa-accent); outline-offset: 3px; border-radius: 4px; }

@@ -6,6 +6,13 @@ The most useful thing you can do is use Explore Anything on something you know w
 
 Made a good one? [Paste its link](https://github.com/IttsKK/explore-anything/issues/new?template=lesson.yml) and we'll add it to the [gallery](gallery). No pull request needed.
 
+If you'd rather open one:
+
+```sh
+pnpm gallery add "<the lesson's link>" --id boomerang --question "Why does a boomerang come back?" --by yourname
+pnpm gallery shots boomerang
+```
+
 We play every lesson and check its facts before it goes in.
 
 ## Change the code

@@ -21,6 +21,7 @@
     "playtest": "node scripts/playtest.mjs",
     "kit:check": "node scripts/kit-check.mjs",
     "lesson": "node scripts/lesson.mjs",
+    "dev:site": "pnpm --filter @explore/site dev",
     "gallery": "node scripts/gallery.mjs",
     "clip": "node scripts/clip.mjs",
     "release:check": "node scripts/release-check.mjs"

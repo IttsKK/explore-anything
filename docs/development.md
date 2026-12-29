@@ -7,6 +7,7 @@ pnpm install
 pnpm test          # unit tests
 pnpm check         # type checks across packages
 pnpm dev:web       # the renderer in a browser: ?view=demo (scripted) or ?view=gallery&kit=math
+pnpm dev:site      # the public site
 pnpm dev:app       # the desktop app (Tauri)
 pnpm try           # build everything and run the real `npx explore-anything setup` against it
 pnpm try:reset     # undo everything `try` installed
@@ -23,6 +24,7 @@ pnpm try:reset     # undo everything `try` installed
 | `server/` | The MCP server: the tools your AI calls |
 | `app/` | The desktop app (Tauri) |
 | `installer/` | The `explore-anything` command |
+| `site/` | The public site: the gallery, and the page that plays shared links |
 | `gallery/` | Picked lessons, one JSON file and one picture each |
 
 ## Ask it something
@@ -57,5 +59,8 @@ These drive a hidden browser. The first two need `pnpm dev:web` running.
 ```sh
 node scripts/live-check.mjs       # plays every example scene and looks for errors and stalls
 node scripts/hostile-check.mjs    # puts HTML and formulas everywhere a lesson has text
+node scripts/site-check.mjs       # builds the site and plays every page, desktop and phone
 node scripts/install-check.mjs    # after pnpm build: installs like a new user, into an empty home
 ```
+
+How releases work is in [`releasing.md`](releasing.md).

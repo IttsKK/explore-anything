@@ -2,9 +2,11 @@
 
 **Your AI can teach you anything.** Ask how something works, and about a minute later you're playing with it.
 
-<img src="docs/media/hero.webp" alt="Four Explore Anything lessons being played: picking a lock, cyclists drafting in a crosswind, damaging a QR code until it stops scanning, and a guided Rubik's Cube" width="100%">
+<a href="https://ittskk.github.io/explore-anything"><img src="docs/media/hero.webp" alt="Four Explore Anything lessons being played: picking a lock, cyclists drafting in a crosswind, damaging a QR code until it stops scanning, and a guided Rubik's Cube" width="100%"></a>
 
-**Not released yet.** The npm package, the Mac app download and the gallery you can play in a browser are on their way. Until then, you can run it from this repo.
+**[Play the lessons in your browser](https://ittskk.github.io/explore-anything)**, nothing to install.
+
+**Not released yet.** The npm package and the Mac app download are on their way. Until then, you can run it from this repo.
 
 ## Try it from source
 
@@ -24,21 +26,23 @@ Setup adds Explore Anything to each agent you pick, and lets Claude Code and Cod
 
 ## Things people wonder about
 
+Click one to play it.
+
 <table>
 <tr>
-<td width="33%" valign="top"><img src="gallery/bowline.jpg" alt=""><br>Teach me to tie a bowline</td>
-<td width="33%" valign="top"><img src="gallery/sailing.jpg" alt=""><br>How does a boat sail against the wind?</td>
-<td width="33%" valign="top"><img src="gallery/rubiks-cube.jpg" alt=""><br>Can you help me solve my Rubik's Cube?</td>
+<td width="33%" valign="top"><a href="https://ittskk.github.io/explore-anything/play/bowline/"><img src="gallery/bowline.jpg" alt=""><br>Teach me to tie a bowline</a></td>
+<td width="33%" valign="top"><a href="https://ittskk.github.io/explore-anything/play/sailing/"><img src="gallery/sailing.jpg" alt=""><br>How does a boat sail against the wind?</a></td>
+<td width="33%" valign="top"><a href="https://ittskk.github.io/explore-anything/play/rubiks-cube/"><img src="gallery/rubiks-cube.jpg" alt=""><br>Can you help me solve my Rubik's Cube?</a></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="gallery/autotune.jpg" alt=""><br>How does autotune work?</td>
-<td width="33%" valign="top"><img src="gallery/traffic-jams.jpg" alt=""><br>Why do traffic jams form out of nowhere?</td>
-<td width="33%" valign="top"><img src="gallery/rocket-landing.jpg" alt=""><br>How do rockets land standing up?</td>
+<td width="33%" valign="top"><a href="https://ittskk.github.io/explore-anything/play/autotune/"><img src="gallery/autotune.jpg" alt=""><br>How does autotune work?</a></td>
+<td width="33%" valign="top"><a href="https://ittskk.github.io/explore-anything/play/traffic-jams/"><img src="gallery/traffic-jams.jpg" alt=""><br>Why do traffic jams form out of nowhere?</a></td>
+<td width="33%" valign="top"><a href="https://ittskk.github.io/explore-anything/play/rocket-landing/"><img src="gallery/rocket-landing.jpg" alt=""><br>How do rockets land standing up?</a></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="gallery/quicksort.jpg" alt=""><br>How does quicksort work?</td>
-<td width="33%" valign="top"><img src="gallery/car-engine.jpg" alt=""><br>How does a car engine work?</td>
-<td width="33%" valign="top"><img src="gallery/wagon-wheel.jpg" alt=""><br>Why do wheels look like they spin backwards on video?</td>
+<td width="33%" valign="top"><a href="https://ittskk.github.io/explore-anything/play/quicksort/"><img src="gallery/quicksort.jpg" alt=""><br>How does quicksort work?</a></td>
+<td width="33%" valign="top"><a href="https://ittskk.github.io/explore-anything/play/car-engine/"><img src="gallery/car-engine.jpg" alt=""><br>How does a car engine work?</a></td>
+<td width="33%" valign="top"><a href="https://ittskk.github.io/explore-anything/play/wagon-wheel/"><img src="gallery/wagon-wheel.jpg" alt=""><br>Why do wheels look like they spin backwards on video?</a></td>
 </tr>
 </table>
 
