@@ -22,6 +22,7 @@ const config = {
 };
 const args = ["exec", "--json", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check", "-C", cwd];
 for (const [k, v] of Object.entries(config)) args.push("-c", `${k}=${v}`);
+if (process.env.AGENT_EFFORT) args.push("-c", `model_reasoning_effort=${toml(process.env.AGENT_EFFORT)}`);
 if (process.env.AGENT_MODEL) args.push("-m", process.env.AGENT_MODEL);
 args.push(prompt);
 

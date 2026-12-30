@@ -19,6 +19,11 @@ describe("filterAgents", () => {
   });
 });
 
+it("knows the desktop apps by what people call them", () => {
+  const all: Agent[] = [...agents, { id: "claude-desktop", name: "Claude Desktop" }];
+  expect(filterAgents(all, "chatgpt,claude").map((a) => a.id)).toEqual(["codex", "claude-desktop"]);
+});
+
 describe("parse", () => {
   it("defaults to setup", () => {
     expect(parse([]).command).toBe("setup");

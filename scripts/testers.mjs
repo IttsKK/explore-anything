@@ -1,6 +1,7 @@
 // Packs what someone without a terminal needs to try Explore Anything before it's on npm:
 //   explore-anything.mcpb             Claude's desktop app: double-click it. Claude brings its own Node.
 //   explore-anything-for-chatgpt.zip  ChatGPT's desktop app: unzip it and ask ChatGPT to install the folder.
+//   install.sh                        Mac, one pasted line instead: sets up both apps, with or without Node.
 //   pnpm build && node scripts/testers.mjs <a folder outside this repo>
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -37,6 +38,7 @@ try {
   for (const f of ["package.json", "package-lock.json"]) rmSync(join(chat, f), { force: true });
   cpSync(join(root, "scripts/testers/INSTALL.md"), join(chat, "INSTALL.md"));
   zip(work, "explore-anything-for-chatgpt.zip", "Explore Anything");
+  cpSync(join(root, "scripts/testers/install.sh"), join(out, "install.sh"));
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

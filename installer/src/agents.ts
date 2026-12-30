@@ -43,13 +43,16 @@ export async function detect(): Promise<Agent[]> {
     .filter((id) => mcpAgents[id].supportedTransports.includes("stdio"))
     .map((id) => {
       const skillId = SKILL_ID[id] ?? id;
-      return { id, name: mcpAgents[id].displayName, ...(skillDirs.get(skillId) ? { skill: skillId } : {}) };
+      return { id, name: id === "codex" ? "Codex / ChatGPT" : mcpAgents[id].displayName, ...(skillDirs.get(skillId) ? { skill: skillId } : {}) };
     });
 }
 
+/** What people call them. The ChatGPT desktop app reads the same settings file as Codex. */
+const ALIAS: Record<string, string> = { chatgpt: "codex", claude: "claude-desktop" };
+
 /** Applies --only / --exclude (comma-separated ids or names, case-insensitive). */
 export function filterAgents(all: Agent[], only?: string, exclude?: string): Agent[] {
-  const list = (s?: string) => (s ? s.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean) : []);
+  const list = (s?: string) => (s ? s.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean).map((x) => ALIAS[x] ?? x) : []);
   const matches = (a: Agent, keys: string[]) => keys.some((k) => a.id === k || a.name.toLowerCase() === k);
   const onlyKeys = list(only);
   const excludeKeys = list(exclude);
