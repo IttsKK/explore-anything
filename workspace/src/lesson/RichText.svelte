@@ -29,7 +29,7 @@
   {#each ps as runs, i (i)}
     <p>
       {#each runs as r, j (j)}
-        {#if "expr" in r}<span class="num" class:b={r.bold} class:i={r.italic}>{value(r.expr)}</span>{:else if r.bold && r.italic}<b><i>{r.text}</i></b>{:else if r.bold}<b>{r.text}</b>{:else if r.italic}<i>{r.text}</i>{:else}{r.text}{/if}
+        {#if "expr" in r}<span class="num" class:b={r.bold} class:i={r.italic}>{value(r.expr)}</span>{:else if r.code}<code>{r.text}</code>{:else if r.bold && r.italic}<b><i>{r.text}</i></b>{:else if r.bold}<b>{r.text}</b>{:else if r.italic}<i>{r.text}</i>{:else}{r.text}{/if}
       {/each}
     </p>
   {/each}
@@ -52,5 +52,6 @@
   p + p { margin-top: 0.6em; }
   b, .b { color: var(--exa-text); font-weight: 650; }
   .i { font-style: italic; }
+  code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--exa-text); background: var(--exa-stock); border-radius: 5px; padding: 1px 4px; overflow-wrap: anywhere; }
   .tag { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 2px; color: var(--tag, var(--exa-muted)); }
 </style>

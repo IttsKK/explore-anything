@@ -67,7 +67,7 @@ body { display: flex; flex-direction: column; justify-content: center; position:
 #over > * { position: absolute; left: 0; top: 0; }
 /* They shrink some of the way with the picture they sit on (fit in core.js). */
 #over > * { scale: var(--at, 1); }
-#over > [inert] { opacity: .45; }
+#over > [inert], #over.held > * { opacity: .45; }
 .own { display: grid; gap: 3px; max-width: 100%; }
 .own span { white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--exa-muted); }
 .own input { box-sizing: border-box; width: 100%; height: 34px; padding: 0 11px; border: 0; border-radius: 10px; font: inherit; font-size: 14px; color: var(--exa-text); background: var(--exa-raised); box-shadow: 0 0 0 1px var(--exa-rule); user-select: text; -webkit-user-select: text; }

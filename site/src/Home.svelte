@@ -67,7 +67,7 @@
         {:else}
           <p class="soon"><strong>Not released yet.</strong> Until it is, you can <a href="{project.github}#try-it-from-source">run it from source</a>.</p>
         {/if}
-        <p>Needs Node 22. Tested with Claude Code and Codex. Setup also connects Cursor, Gemini CLI, VS Code and other agents, which we haven't tested yet.</p>
+        <p>Needs Node 22. Tested with Claude Code and Codex. Setup also connects Cursor, Antigravity, VS Code and other agents, which we haven't tested yet.</p>
         <p>If it's useful, <a href={project.github}>star it on GitHub</a>. That's how other people find it.</p>
       </div>
     </section>

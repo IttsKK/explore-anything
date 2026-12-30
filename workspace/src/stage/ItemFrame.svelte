@@ -95,9 +95,9 @@
   /* The component's own box: a flex column, so its root fills it whether it uses flex: 1 or height: 100%. */
   .content { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
   .missing { margin: auto; color: var(--exa-muted); font-size: 13px; }
-  /* Drawn inside the frame: the stage clips anything outside it, and a frame often fills the stage. */
+  /* Behind what's in it, so it never covers a word. Drawn inside the frame: the stage clips anything outside it, and a frame often fills the stage. */
   .flash {
-    position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+    position: absolute; inset: 0; z-index: -1; border-radius: 16px; pointer-events: none;
     box-shadow: inset 0 0 0 2px var(--exa-ok), inset 0 0 0 8px var(--exa-ok-soft); opacity: 0; animation: flash 1.2s var(--exa-ease-out);
   }
   @keyframes flash { 15% { opacity: 0.9; } 100% { opacity: 0; } }

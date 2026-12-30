@@ -84,7 +84,11 @@ export async function openPage(url, { width = 768, height = 608, dark = false, s
     socket.addEventListener("message", (e) => {
       const msg = JSON.parse(String(e.data));
       if (msg.id && waiting.has(msg.id)) waiting.get(msg.id)(msg);
-      if (msg.method === "Target.attachedToTarget" && msg.params.targetInfo.type === "iframe") frames.push(msg.params.sessionId);
+      if (msg.method === "Target.attachedToTarget" && msg.params.targetInfo.type === "iframe") {
+        frames.push(msg.params.sessionId);
+        // Its console too: what goes wrong inside a scene is said there.
+        send("Runtime.enable", {}, msg.params.sessionId).catch(() => {});
+      }
       if (msg.method === "Target.detachedFromTarget") { const i = frames.indexOf(msg.params.sessionId); if (i >= 0) frames.splice(i, 1); }
       if (msg.method === "Page.screencastFrame") onFrame?.(msg.params);
       if (msg.method === "Debugger.paused") onPaused?.(msg.params);

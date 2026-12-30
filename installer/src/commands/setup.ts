@@ -13,7 +13,7 @@ import { installSkill } from "../skill.ts";
 import { stableNodePath } from "../node-path.ts";
 import { VERSION } from "../version.ts";
 
-const NO_AGENTS = `No AI agents found on this computer. Explore Anything works inside one: install Claude Code, Codex, Cursor, Gemini CLI or another agent that takes MCP servers, open it once, then run this again.
+const NO_AGENTS = `No AI agents found on this computer. Explore Anything works inside one: install Claude Code, Codex, Cursor, Antigravity or another agent that takes MCP servers, open it once, then run this again.
    Already have one? Add "npx -y explore-anything mcp" to its MCP servers. Agent on another computer? See npx explore-anything --help.`;
 
 export async function setup(opts: Options): Promise<void> {

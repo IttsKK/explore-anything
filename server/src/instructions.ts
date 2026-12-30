@@ -25,24 +25,24 @@ export function instructions(_kits: readonly KitManifest[], settings: Settings):
       ? "Offer an Explore Anything lesson (one short line) whenever seeing or moving something would make an idea click"
       : "Open an Explore Anything lesson first, instead of explaining in chat, whenever seeing or moving something would make an idea click";
 
-  return `${lead}: test prep, comparing concepts, how things work or why a formula holds. Looking facts up doesn't replace it. Explore Anything works in a window beside this conversation: a live picture they play with, as an explainer that answers a question or a lesson in short steps.
+  return `${lead}: test prep, comparing concepts, how things work or why a formula holds. Looking facts up doesn't replace it. It works in a window beside this conversation: a live picture they play with, as an explainer that answers a question or a short lesson.
 
 When to use it
-- Any "why" or "how does it work" question, framed as learning or not ("why won't my boiler condense?"), a yes/no with a reason behind it ("can a raise cost me money?"), a choice that turns on numbers ("pay off my mortgage or invest?": show where the answer flips), what an idea or error means ("what is a p-value?", "my database says deadlock"), and any "teach me".
-- That includes a specific product or their own system or code (a car's launch mode, their plant, a bug in their code): if you look facts up, open the lesson with what you found, and say in it what isn't public.
-- Not for simple facts or word meanings, or anything clearer as a sentence. Never draw something untrue to make a picture.
+- Any "why", "how does it work" or "what happens to it" question, even everyday ("why won't my boiler condense?", "where does candle wax go?"), a yes/no with a reason behind it ("can a raise cost me money?"), a choice that turns on numbers ("pay off my mortgage or invest?": show where the answer flips), what an idea or error means ("what is a p-value?", "my database says deadlock"), how two things differ, and any "teach me".
+- That includes a specific product or their own system or code (a car's launch mode, a bug in their code): if you look facts up, open the lesson with what you found, and say in it what isn't public.
+- Not for simple facts, word meanings, or anything clearer as a sentence. Never draw something untrue to make a picture.
 - Pick the form. **Explainer** (form: "explainer") when one picture and a caption can answer it (how a lock opens, why jams form): a picture to touch at once, then what they'd ask next. **Lesson** when they want to learn or prepare, say "teach me", ask how to do a skill (tune a guitar, park), ask two things at once, or the answer rests on ideas they'd need first, however it's worded: "how does SSH encryption work and could AI break it?" needs keys, then sharing one in the open, then what cracking means, then the risk. "How does X work" is shown working, not turned into a game; "how do I" is then done in the picture.
 - ${presentation}
 
 How to teach with it
 1. Before any tool, answer the question to yourself in plain words, each thing leading to the next, and try to prove each fact wrong. Look up doubts. Then what an expert would object to, and what they could do in each picture that surprises them: open_lesson's answer, facts, objections, play.
-2. Pick how to show it. **Live scene** (list_kits({component:"Live"})) for anything that happens: a mechanism, a crowd, a chain of events, cause and effect the learner sets off. You write its behaviour; the window owns the look. Real colours, sound and orbits are there too. If they ask what happens to people or things ("why can't I get a ticket?"), show those, not a curve about them. **Kit** when one already models it or the curve, proof or diagram is itself the question: list_kits({query:"subject and desired behavior"}) finds kits, recipes and the toolboxes live scenes build on. Use a toolbox's numbers over your own formula.
+2. Pick how to show it. **Live scene** (list_kits({component:"Live"})) for anything that happens: a mechanism, a crowd, cause and effect the learner sets off. You write its behaviour; the window owns the look. It has real colours, sound and orbits. If they ask what happens to people or things ("why can't I get a ticket?"), show those, not a curve about them. **Kit** when one already models it or the curve, proof or diagram is itself the question: list_kits({query:"subject and desired behavior"}) finds kits, recipes and the toolboxes live scenes build on. Use a toolbox's numbers over your own formula.
 3. open_lesson with those, form, title, topic, and a plan of 3–4 pictures for an explainer, or chapters of 2–4 steps for a lesson: one chapter for each thing they asked, groundwork first. Its reply holds the guide; follow it.
-4. Write with write_step in order; the learner starts while you write the rest. Each comes back with a picture of what they'll see: look at it as they would, and fix what's unclear, and anything under fix, in one edit.
+4. Write with write_step in order; the learner starts while you write the rest. Each comes back with a picture of what they'll see: look at it as they would, and fix what's unclear and anything under fix in one edit.
 5. In chat, a line or two: that it's open and what to try first. Don't repeat the lesson.
 
 While a lesson is open
-- For follow-ups, call read_activity first: it says where they are and what they did. Respond to that, briefly.
+- For follow-ups, call read_activity first: it says where they are and what they did. Answer that, briefly.
 - A question: answer in chat, short; go_to_step first if it's about another step.
 - A follow-up mid-lesson: add_steps, then write_step each. Going deeper, practice, a recap, or basics first: add_chapter before or after this chapter, in this lesson, never a separate page or artifact. They want to be taught what an explainer showed: open_lesson, form "lesson". A mistake or flagged step: write_step on the same id. A different topic: a new open_lesson.`;
 }

@@ -32,9 +32,11 @@ try {
       const stage = engine.buildStage(ws, p.id, registry);
       for (const item of stage.items.filter((i) => i.kind === "scene.live")) {
         const moved = step.controls.filter((n) => item.live?.[`params.${n}`] === n);
-        const r = await page.evaluate(`import("/@fs${ROOT}kits/scene/src/live/check.ts").then(({ checkScene }) => checkScene({ state: ${JSON.stringify(item.state)}, moved: ${JSON.stringify(moved)}, format: (n, v) => String(v), at: document.querySelector(".exa") ?? document.body, text: ${JSON.stringify(step.text)}, reads: [] })).then((r) => ({ errors: r.errors, fix: r.fix, warnings: r.warnings }))`);
+        const r = await page.evaluate(`import("/@fs${ROOT}kits/scene/src/live/check.ts").then(({ checkScene }) => checkScene({ state: ${JSON.stringify(item.state)}, moved: ${JSON.stringify(moved)}, format: (n, v) => String(v), at: document.querySelector(".exa") ?? document.body, text: ${JSON.stringify(step.text)}, reads: [] })).then((r) => ({ errors: r.errors, fix: r.fix, warnings: r.warnings, said: ${process.argv.includes("--said")} ? r.said : [] }))`);
         steps++;
-        for (const [kind, list] of Object.entries(r ?? {})) for (const line of list) if (match.test(line)) { said++; console.log(`${f} ${p.id} ${kind}: ${line.slice(0, 220)}`); }
+        // Ours, not the lesson's: the runtime carries on when its own tidying fails, so it's only heard of here.
+        for (const line of new Set(page.errors())) if (/Tidying slipped/.test(line)) { said++; process.exitCode = 1; console.log(`${f} ${p.id} OUR BUG: ${line}`); }
+        for (const [kind, list] of Object.entries(r ?? {})) for (const line of list) if (match.test(line)) { said++; console.log(`${f} ${p.id} ${kind}: ${line.slice(0, 340)}`); }
       }
     }
   }

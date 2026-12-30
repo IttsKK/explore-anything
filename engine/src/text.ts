@@ -4,13 +4,13 @@ import { sampleScopes } from "./samples.ts";
 import { valuesUnder, type ScopeModel } from "./scope.ts";
 
 /** A piece of a paragraph: plain words, or a live number worked out from the lesson's values. */
-export type Run = ({ text: string } | { expr: string }) & { bold?: boolean; italic?: boolean };
+export type Run = ({ text: string } | { expr: string }) & { bold?: boolean; italic?: boolean; code?: boolean };
 export type Paragraph = Run[];
 
 const LIVE = /\{([^{}]+)\}/g;
 
 /**
- * Reads lesson text: paragraphs split by blank lines, **bold**, *italic* and
+ * Reads lesson text: paragraphs split by blank lines, **bold**, *italic*, `code` and
  * {expr} for live numbers. Nothing else is markup, so text can't inject anything.
  * An asterisk is italic only round words (" *new* "), never in a sum like 2*p.
  */
@@ -26,8 +26,18 @@ const ITALIC = /(?<=^|[\s(“"'—–-])\*(?=[^\s*])([^*]*?[^\s*])\*(?=$|[\s.,;:
 
 function parseParagraph(p: string): Paragraph {
   const runs: Run[] = [];
+  let strong = false;
+  p.split(/`([^`]+)`/).forEach((piece, n) => {
+    if (n % 2) return void runs.push({ text: piece, code: true, ...(strong ? { bold: true } : {}) });
+    words(runs, piece, strong);
+    if (piece.split("**").length % 2 === 0) strong = !strong;
+  });
+  return runs;
+}
+
+function words(runs: Run[], p: string, strong: boolean) {
   p.split(/\*\*/).forEach((part, i) => {
-    const bold = i % 2 === 1;
+    const bold = (i % 2 === 1) !== strong;
     let at = 0;
     for (const m of part.matchAll(ITALIC)) {
       if (m.index > at) live(runs, part.slice(at, m.index), bold, false);
@@ -36,7 +46,6 @@ function parseParagraph(p: string): Paragraph {
     }
     if (at < part.length) live(runs, part.slice(at), bold, false);
   });
-  return runs;
 }
 
 function live(runs: Run[], part: string, bold: boolean, italic: boolean) {

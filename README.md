@@ -62,7 +62,7 @@ AI agents wrote these. We picked them, and had to correct facts or wording in mo
 | Claude Code | Tested the most |
 | Codex | Tested |
 | Hermes | Tested, [including on another computer](docs/remote-agents.md) |
-| Cursor, Gemini CLI, VS Code, Windsurf, OpenClaw and others | Setup connects them. Nobody has tested them properly yet: [tell us how it goes](https://github.com/IttsKK/explore-anything/issues/new) |
+| Cursor, Antigravity, VS Code, Devin (was Windsurf), OpenClaw and others | Setup connects them. Nobody has tested them properly yet: [tell us how it goes](https://github.com/IttsKK/explore-anything/issues/new) |
 
 ## How it works
 

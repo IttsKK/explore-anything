@@ -128,7 +128,7 @@ async function write(rt: WorkspaceRuntime, req: RequestOf<"write_step">) {
     ...(out.updated ? { updated: true } : {}),
     ...(tried?.fix.length ? { fix: tried.fix } : {}),
     ...(out.warnings.length ? { warnings: out.warnings } : {}),
-    ...(tried?.said.length ? { said: tried.said, check: "These are the numbers and words the learner will see. Check each against what you know, and that each is true at that setting, before moving on." } : {}),
+    ...(tried?.said.length ? { said: tried.said, check: "These are the numbers and words the learner will see. Check each against what you know, and that each is true at that setting, before moving on. A line given with two settings is said at both and everywhere between: work out what the picture shows at each, and split the line where it stops being true." } : {}),
     stage: summarise(rt, req.step),
     unwritten,
     next: tried?.fix.length ? "Fix what's under fix with one live edit (live:{edits}, revise:true, same step), then continue." : nextAfterWrite(out.warnings.length > 0, unwritten.length === 0, rt.workspace.figures, out.updated),
@@ -171,6 +171,12 @@ async function tryOut(rt: WorkspaceRuntime, ws: WorkspaceRuntime["workspace"], i
       const model = modelOf(stage);
       if (Object.keys(reported).length && goalMet(step.task, model.evaluate(reported), model, () => undefined).met) fix.push("The goal is already met as the picture opens, so there is nothing for them to do. Start it somewhere else, or ask for something they have to bring about");
     }
+    // 25 of what? A count is whole; a measurement with nothing after it leaves them guessing.
+    const bare = step.readouts.flatMap((r) => {
+      const from = stage.bindings.find((b) => b.from.component === item.id && targetsValue(b.to) && b.to.value === r.of)?.from.property, v = from ? report.start?.[from] : undefined;
+      return typeof v === "number" && !Number.isInteger(v) && /^[−-]?[\d.,]+$/.test(formatNumber(v, stage.values[r.of]?.format)) ? [`"${stage.values[r.of]?.label ?? r.of}" shows a bare ${formatNumber(v, stage.values[r.of]?.format)}`] : [];
+    });
+    if (bare.length) warnings.push(`${bare[0]}: put its unit in the number's format (0%, 0.0 kg), or in the label if it has none`);
     const silent = !report.publishes ? [] : stage.bindings.filter((b) => b.from.component === item.id && !report.publishes!.includes(b.from.property)).map((b) => b.from.property);
     // Of the rest, only what this step uses: numbers left from an earlier one are nobody's concern.
     const mute = [...new Set(silent)].filter((p) => reads.includes(p));

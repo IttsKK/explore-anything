@@ -28,6 +28,10 @@ interface Report {
   proved?: string[];
   /** What the status said after each button with a slider at either end. */
   elsewhere?: string[];
+  /** Each sum shown on the way along the sliders, and at which setting. */
+  sums?: [string, string][];
+  /** Words after a 1 that may be a plural, and where. */
+  ones?: [string, string][];
   /** Nothing is on screen that the step before didn't show. */
   same?: boolean;
 }
@@ -70,7 +74,35 @@ export function missingColours(text: string, hues: string[]): string[] {
   return gone.length ? [`The text says ${gone.join(" and ")}, but nothing ${gone.length > 1 ? "in those colours" : gone[0]} is drawn in any setting. Draw it in that colour (real things: red, orange, yellow, green, blue, purple, pink, brown…) or drop the word`] : [];
 }
 
-const LONGEST_MS = 20_000;
+// Endless loops stop themselves long before this. A slow computer working through a fluid isn't a broken scene (agents give up at 30 s).
+const LONGEST_MS = 25_000;
+/** "1 knots", "1 boats": a plural after a number that came down to one. */
+export function oneMany(text: string): string | undefined {
+  return [...text.matchAll(/(?:^|[^\d.,:/×$£€+−-])(1 ([a-z]{3,}s))\b/g)].find(([, , word = ""]) => !/(ss|us|is|ous)$|^(plus|minus|times|has|was|does|gets|means|equals|makes|gives|goes|stays|needs|takes|series|lens|yes|always|across|towards|less)$/.test(word))?.[1];
+}
+
+/**
+ * A sum on screen whose own figures don't add up, because each was rounded alone: "$1,610 − $1,232 = $379".
+ * Only a slip of rounding counts. Further out than that, it's in mixed units or says something else.
+ */
+export function sumOff(text: string): string | undefined {
+  if (/[≈~×*÷/^]|about/.test(text)) return;
+  const figure = String.raw`[−-]?[$£€]?\d[\d,]*(?:\.\d+)?`;
+  const word = String.raw`[^\d=+−≠<>-]{0,24}`;
+  const found = new RegExp(`(${figure}(?:${word}\\s[+−-]\\s${word}${figure})+)${word}=\\s?${word}(${figure})`).exec(text);
+  if (!found?.[1] || !found[2]) return;
+  const read = (s: string) => Number(s.replace(/[$£€,]/g, "").replace("−", "-"));
+  const places = (s: string) => /\.(\d+)/.exec(s)?.[1]?.length ?? 0;
+  const parts = [...found[1].matchAll(new RegExp(`(^|\\s[+−-]\\s)${word}?(${figure})`, "g"))].map(([, sign = "", value = ""]) => ({ sign, value }));
+  const result = found[2];
+  const all = [...parts.map((p) => p.value), result];
+  const least = 10 ** -Math.min(...all.map(places));
+  const sum = parts.reduce((total, p) => total + (/[−-]/.test(p.sign) ? -1 : 1) * read(p.value), 0);
+  const off = Math.abs(sum - read(result));
+  const mixed = new Set(all.map(places)).size > 1;
+  return !mixed && off > least * 0.5 && off < least * (parts.length + 0.5) ? found[0].trim() : undefined;
+}
+
 /** A frame that hasn't said hello by now never started, which is no fault of the code in it. */
 const START_MS = 5_000;
 /** A second run to compare with: not worth waiting long for. */
@@ -112,6 +144,8 @@ export async function checkScene({ state, moved, format, at, text = "", plays = 
   const several = moved.filter((n) => s.ranges[n] && n in s.params);
   if (several.length > 1) for (const [end, word] of [["min", "lowest"], ["max", "highest"]] as const)
     cases.push({ when: `with every slider at its ${word}`, values: { ...s.params, ...Object.fromEntries(several.map((n) => [n, s.ranges[n]![end]])) }, all: true });
+  if (several.length === 2) for (const [a, b] of [several, [...several].reverse()] as string[][])
+    cases.push({ when: `with ${a} at its lowest and ${b} at its highest`, values: { ...s.params, [a!]: s.ranges[a!]!.min, [b!]: s.ranges[b!]!.max }, all: true });
   const icons = await iconsIn(s.code);
   /** Runs the scene in a frame of its own: `ask` once it's ready, until the reply of that `type`. */
   const inFrame = async <T>(ask: Record<string, unknown>, type: string, late: (early: string[]) => T | undefined): Promise<T | undefined> => {
@@ -191,5 +225,9 @@ export async function checkScene({ state, moved, format, at, text = "", plays = 
     const outs = Object.entries(out).map(([k, v]) => `${k} = ${v === null ? "—" : Math.round(v * 1000) / 1000}`);
     if (numbers.length || outs.length) said.push(`${when}: ${[...numbers.map((n) => JSON.stringify(n)), ...outs].join(", ")}`.slice(0, 320));
   }
-  return { idle: [...idle], ...(report.picture ? { picture: report.picture } : {}), errors: report.errors.slice(0, 5), fix: [...(again ? [AGAIN] : []), ...(report.opens === false && !question && /(^|[.!?:]\s+)Watch\b/.test(text) && s.code.includes("exa.walk(") ? [SILENT] : []), ...(report.idle && !question && !moved.length && (s.wide || report.told?.length) ? [IDLE] : []), ...peeks(question, plays, report.buttons, s.code), ...shares, ...chapters, ...missingButtons(text, report.buttons), ...missingColours(text, report.hues ?? []), ...(report.same && !question ? [STILL] : []), ...report.fix.filter((f) => ![...idle].some((n) => f.startsWith(`Moving "${n}"`)))].slice(0, 6), warnings: [...(report.same && question ? [STILL] : []), ...drifts, ...report.warnings].slice(0, 6), start: report.seen.find((r) => r.when === "at the start")?.out ?? {}, said: [...said.slice(0, SAID), ...(report.elsewhere ?? []).slice(0, 8).map((t) => t.slice(0, 200))], claims, ...(report.warnings[0] === UNCHECKED ? {} : { publishes: Object.keys(Object.assign({}, ...report.seen.map((r) => r.out))) }) };
+  const wrong = (report.sums ?? []).map(([t, at]) => [sumOff(t), at] as const).find(([t]) => t);
+  const one = (report.ones ?? []).map(([t, at]) => [oneMany(t), at] as const).find(([t]) => t);
+  const plural = one ? [`At ${one[1]} it says "${one[0]}": one of them takes no s`] : [];
+  const sums = wrong ? [`At ${wrong[1]} it shows "${wrong[0]}", which doesn't add up: each figure was rounded alone. Round the parts first, then work the result out from those`] : [];
+  return { idle: [...idle], ...(report.picture ? { picture: report.picture } : {}), errors: report.errors.slice(0, 5), fix: [...(again ? [AGAIN] : []), ...sums, ...(report.opens === false && !question && /(^|[.!?:]\s+)Watch\b/.test(text) && s.code.includes("exa.walk(") ? [SILENT] : []), ...(report.idle && !question && !moved.length && (s.wide || report.told?.length) ? [IDLE] : []), ...peeks(question, plays, report.buttons, s.code), ...shares, ...chapters, ...missingButtons(text, report.buttons), ...missingColours(text, report.hues ?? []), ...(report.same && !question ? [STILL] : []), ...report.fix.filter((f) => ![...idle].some((n) => f.startsWith(`Moving "${n}"`)))].slice(0, 6), warnings: [...(report.same && question ? [STILL] : []), ...plural, ...drifts, ...report.warnings].slice(0, 6), start: report.seen.find((r) => r.when === "at the start")?.out ?? {}, said: [...said.slice(0, SAID), ...(report.elsewhere ?? []).slice(0, 14).map((t) => t.slice(0, 340))], claims, ...(report.warnings[0] === UNCHECKED ? {} : { publishes: Object.keys(Object.assign({}, ...report.seen.map((r) => r.out))) }) };
 }

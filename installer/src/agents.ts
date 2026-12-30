@@ -1,3 +1,5 @@
+import { accessSync, constants } from "node:fs";
+import { delimiter, join } from "node:path";
 import { agents as mcpAgents, detectGlobalAgents, type AgentType } from "add-mcp";
 import { getSupportedAgents } from "skills";
 
@@ -21,9 +23,21 @@ const SKILL_ID: Partial<Record<AgentType, string>> = {
   "grok-build": "grok",
 };
 
+/** add-mcp finds an agent by its settings folder, which these only make once opened: their command is enough. */
+const COMMAND: Partial<Record<AgentType, string>> = { antigravity: "agy", devin: "devin", "github-copilot-cli": "copilot" };
+
+function onPath(command: string, path = process.env.PATH ?? ""): boolean {
+  const names = process.platform === "win32" ? [`${command}.exe`, `${command}.cmd`] : [command];
+  return path.split(delimiter).filter(Boolean).some((dir) => names.some((name) => {
+    try { accessSync(join(dir, name), constants.X_OK); return true; } catch { return false; }
+  }));
+}
+
 /** Every agent installed on this machine that can run a local MCP server. */
 export async function detect(): Promise<Agent[]> {
-  const detected = await detectGlobalAgents();
+  const found = await detectGlobalAgents();
+  const more = (Object.keys(COMMAND) as AgentType[]).filter((id) => !found.includes(id) && onPath(COMMAND[id]!));
+  const detected = [...found, ...more];
   const skillDirs = new Map(getSupportedAgents().map((a) => [a.id, a.globalSkillsDir]));
   return detected
     .filter((id) => mcpAgents[id].supportedTransports.includes("stdio"))

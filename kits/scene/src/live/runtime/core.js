@@ -35,6 +35,11 @@
     try { return fn(...args); } catch (e) { fail(e); }
   };
 
+  /** Tidying of ours (moving labels, spacing buttons): if it slips, the lesson goes on untidied. Logged for us, never blamed on the scene. */
+  const polish = (fn, otherwise) => (...args) => {
+    try { return fn(...args); } catch (e) { console.error(`Tidying slipped in ${fn.name}: ${e?.message ?? e}`); return otherwise; }
+  };
+
   // Loops in the author's code call this (server/src/live-code.ts adds it): one that never ends stops with a message instead of freezing the window.
   let ticks = 0;
   let turn = 0;
@@ -165,7 +170,7 @@
   // In a narrow window the picture shrinks; its words shrink less, so they can still be read.
   let small = 1;
   const stageBox = () => { const r = svg.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H); return { k, left: r.left + (r.width - W * k) / 2, top: r.top + (r.height - H * k) / 2 }; };
-  function fit() {
+  const fit = polish(function fit() {
     const { k, left, top } = stageBox();
     if (!(k > 0)) return;
     small = Math.min(1.2, Math.max(1, 0.82 / k));
@@ -193,10 +198,30 @@
       b.x += right;
       a.x -= Math.min(meet - right, Math.max(0, a.x - a.half - from));
     }
+    // Three of them, or a really narrow picture: laid side by side in their order, smaller if that's what it takes.
+    const rows = [];
+    for (const b of shown) { const r = rows.find((r) => Math.abs(r[0].y - b.y) < Math.min(r[0].tall, b.tall)); if (r) r.push(b); else rows.push([b]); }
+    for (const r of rows) {
+      if (!r.some((b, i) => i && b.x - r[i - 1].x < b.half + r[i - 1].half)) continue;
+      const gap = 6, fits = Math.min(1, Math.max(0.6, (to - from - gap * (r.length - 1)) / r.reduce((sum, b) => sum + b.half * 2, 0)));
+      const whole = r.reduce((sum, b) => sum + b.half * 2 * fits, gap * (r.length - 1)), middle = (r[0].x + r.at(-1).x) / 2;
+      let x = Math.max(from, Math.min(to - whole, middle - whole / 2));
+      for (const b of r) { b.half *= fits; b.x = x + b.half; x += b.half * 2 + gap; b.b.style.setProperty("--at", String(at * fits)); }
+    }
+    // One above another: spread down the picture, or a tap lands on the wrong one.
+    const stacks = [];
+    for (const b of [...shown].sort((a, b) => a.y - b.y)) { const c = stacks.find((c) => Math.abs(c.at(-1).x - b.x) < c.at(-1).half + b.half && b.y - c.at(-1).y < (c.at(-1).tall + b.tall) * 1.6); if (c) c.push(b); else stacks.push([b]); }
+    for (const c of stacks) {
+      if (!c.some((b, i) => i && b.y - c[i - 1].y < b.tall + c[i - 1].tall)) continue;
+      // The first stays where it is, so nothing lands on the words over it; the rest follow down, a little smaller if short of room.
+      const gap = 5, all = c.reduce((sum, b) => sum + b.tall * 2, 0), fits = Math.min(1, Math.max(0.82, (c.at(-1).y - c[0].y + c[0].tall + c.at(-1).tall - gap * (c.length - 1)) / all));
+      let y = Math.max(top, Math.min(top + H * k - all * fits - gap * (c.length - 1), c[0].y - c[0].tall * fits));
+      for (const b of c) { b.tall *= fits; b.y = y + b.tall; y += b.tall * 2 + gap; b.b.style.setProperty("--at", String(Number(b.b.style.getPropertyValue("--at")) * fits)); }
+    }
     for (const { b, x, y } of boxes) b.style.translate = `calc(${x}px - 50%) calc(${y}px - 50%)`;
     for (const t of svg.querySelectorAll("text")) tight.add(t);
     snug();
-  }
+  });
   /** Words made larger for a small window that would run past the picture's edge: only as large as fits. */
   const tight = new Set();
   function snug() {
@@ -240,7 +265,7 @@
    * On a phone a wide picture is under half its size. Each word grows until it can be read or is about to
    * touch another word, a shape beside it, the side of the shape it's in, or the picture's edge.
    */
-  function grow() {
+  const grow = polish(function grow() {
     grewAt = performance.now();
     const { k, left, top } = stageBox();
     if (!phone()) return;
@@ -260,14 +285,23 @@
       // Letters don't fill their line: two rows may come that much closer.
       const tall = own === t ? h * 0.38 : h / 2;
       const at = (by, dx = 0, dy = 0) => { const ww = w * by, x1 = x + dx - (anchor === "end" ? ww : anchor === "middle" ? ww / 2 : 0); return [x1, y + dy - tall * by, x1 + ww, y + dy + tall * by]; };
-      words.push({ own, at, by: 1, dx: 0, dy: 0, was: [dx, dy], most: Math.max(small, Math.min(2.4, READABLE / (size * k))), h: h * 1.3, like: `${size}|${t.style.fontWeight}|${anchor}`, inside: [], beside: [], apart: [], y });
+      words.push({ own, at, by: 1, dx: 0, dy: 0, was: [dx, dy], most: Math.max(small, Math.min(2.4, READABLE / (size * k))), h: h * 1.3, like: `${size}|${t.style.fontWeight}|${anchor}`, inside: [], beside: [], apart: [], x, y });
     }
     if (!words.length || words.length > 120) return;
     const meets = (a, b, gap = 0) => a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] && b[1] < a[3];
     const holds = (a, b) => a[0] <= b[0] && a[1] <= b[1] && a[2] >= b[2] && a[3] >= b[3];
     // What a word may not grow over: filled shapes, buttons, and the short lines and arrows of a legend. Long lines pass behind words.
     const shapes = [...svg.querySelectorAll("rect,circle,path,line")].slice(0, 700).filter((e) => !e.closest("defs,clipPath,[data-boxed]") && !e.dataset.glow && (e.tagName === "line" || (e.style.fill !== "none" && e.style.fill !== "") || (e.style.stroke !== "none" && parseFloat(e.style.strokeWidth) >= 3 && still(e))) && shownIn(e));
-    for (const [e, b] of [...shapes.map((e) => [e, boxOf(e)]), ...[...over.children].filter((e) => !e.hidden).map((e) => [e, boxOf(e)])]) {
+    // An open curve is where its line runs, not the whole box around it.
+    const along = (e) => {
+      const b = boxOf(e);
+      if (e.tagName !== "path" || (e.style.fill !== "none" && e.style.fill !== "") || Math.max(b[2] - b[0], b[3] - b[1]) < 45) return [[e, b]];
+      const long = e.getTotalLength(), m = e.getScreenCTM(), n = Math.min(24, Math.ceil((long * k) / 14));
+      if (!long || !m) return [];
+      const at = Array.from({ length: n + 1 }, (_, i) => { const p = e.getPointAtLength((long * i) / n).matrixTransform(m); return [p.x, p.y]; });
+      return at.slice(1).map((p, i) => [e, [Math.min(p[0], at[i][0]) - 1, Math.min(p[1], at[i][1]) - 1, Math.max(p[0], at[i][0]) + 1, Math.max(p[1], at[i][1]) + 1]]);
+    };
+    for (const [e, b] of [...shapes.flatMap(along), ...[...over.children].filter((e) => !e.hidden).map((e) => [e, boxOf(e)])]) {
       const across = Math.max(b[2] - b[0], b[3] - b[1]);
       if (e.tagName === "line") { if (across > 45) continue; b[1] -= 1; b[3] += 1; }
       const vast = (b[2] - b[0]) * (b[3] - b[1]) > 0.5 * W * H * k * k;
@@ -281,7 +315,12 @@
       }
     }
     // A number centred on its tick, or a row of centred names, says where it is: it isn't moved sideways off that.
-    for (const w of words) w.fixed = w.like.endsWith("|middle") && (/^[−-]?[\d.,]+\s?\S{0,5}$/.test(w.own.textContent.trim()) || words.filter((o) => o.like === w.like && Math.abs(o.y - w.y) < 1.5).length > 2);
+    for (const w of words) {
+      const kin = words.filter((o) => o !== w && o.like === w.like), row = kin.filter((o) => Math.abs(o.y - w.y) < 1.5).length, col = kin.filter((o) => Math.abs(o.x - w.x) < 1.5).length;
+      w.fixed = col > 0 || (w.like.endsWith("|middle") && (/^[−-]?[\d.,]+\s?\S{0,5}$/.test(w.own.textContent.trim()) || row > 1));
+      // Nor does one word of a row hop off its line.
+      if (row || words.some((o) => o !== w && Math.abs(o.y - w.y) < 1.5 && Math.max(o.at(1)[0] - w.at(1)[2], w.at(1)[0] - o.at(1)[2]) < 40)) w.h = 0;
+    }
     for (const w of words) w.apart = words.filter((o) => o !== w && !meets(w.at(1), o.at(1)));
     const clear = (w, by, dx, dy) => {
       const b = w.at(by, dx, dy);
@@ -322,7 +361,7 @@
       own.style.setProperty("--small", by.toFixed(3));
       own.style.translate = dx || dy ? `${f1(dx / k)}px ${f1(dy / k)}px` : "";
     }
-  }
+  });
   const over = document.getElementById("over");
   const resized = new ResizeObserver(() => realFrame(fit));
   resized.observe(svg);
@@ -438,7 +477,8 @@
   }
   /** 0.30000000000000004 is never what the author meant to show. */
   const tidy = (text) => String(text ?? "").replace(/\d+\.\d{7,}(?!\d)/g, (n) => String(Math.abs(n) >= 1 ? Math.round(n * 100) / 100 : Number(Number(n).toPrecision(2))));
-  const write = (el, text) => { const said = tidy(text); if (el.textContent !== said) { el.textContent = said; if (small > 1) tight.add(el); } };
+  // (Two spaces or more are meant: the page would run them into one.)
+  const write = (el, text) => { const said = tidy(text).replace(/ {2,}/g, (gap) => "\u00a0".repeat(gap.length)); if (el.textContent !== said) { el.textContent = said; if (small > 1) tight.add(el); } };
   /** About how wide words are, without waiting for layout. */
   const wide = (text, size) => String(text ?? "").length * size * 0.58;
   /** A curve through every point, without overshooting much. */
@@ -457,6 +497,25 @@
     if (!pale.has(css)) pale.set(css, Math.abs(brightness(css) - brightness("var(--exa-stock)")) < 0.45);
     el.style.stroke = pale.get(css) ? "none" : "var(--exa-stock)";
   }
+  /** On a card or sign with a colour of its own the panel's halo would smear: those words go without. */
+  const plated = (el) => {
+    const m = el.getScreenCTM?.(), b = el.getBBox?.();
+    if (!m || !b?.width) return false;
+    const mid = new DOMPoint(b.x + b.width / 2, b.y + b.height / 2).matrixTransform(m);
+    let top;
+    for (const e of svg.querySelectorAll("rect,circle,path")) {
+      if (!(e.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) || !e.style.fill || e.style.fill === "none" || Number(e.style.opacity || 1) < 0.9 || !shownIn(e)) continue;
+      const back = e.getScreenCTM();
+      if (back && e.isPointInFill(mid.matrixTransform(back.inverse()))) top = e;
+    }
+    if (!top) return false;
+    // A shaded card is as light as each of its stops.
+    const shade = /url\(["']?#([^"')]+)/.exec(top.style.fill)?.[1];
+    const cards = shade ? [...(document.getElementById(shade)?.querySelectorAll("stop") ?? [])].map((e) => brightness(getComputedStyle(e).stopColor)) : [brightness(top.style.fill)];
+    const words = brightness(el.style.fill), paper = brightness("var(--exa-stock)");
+    // On a mid grey it only smudges words that already stand out from the card.
+    return cards.length > 0 && cards.every((c) => (!shade && Math.abs(c - paper) > 0.45) || (Math.abs(c - paper) > 0.2 && Math.abs(words - c) > 0.3));
+  };
   /** Words on a coloured pill: white, or dark on one too pale for white (ink at night, yellow). */
   const papery = new Map();
   function onPill(css) {
@@ -610,6 +669,7 @@
       (into ? into.el : svg).appendChild(this.el);
       this.set(rest);
       // Once the scene has drawn what it's on and been laid out.
+      if (kind === "text" && rest.halo === undefined) realFrame(() => { if (this.el.isConnected && plated(this.el)) { this.el.style.stroke = "none"; this.el.dataset.halo = "off"; this.props.halo = false; } });
       if (["circle", "rect", "path", "line"].includes(kind) && [rest.fill, rest.stroke, rest.tone].includes("ink")) realFrame(() => { if (onBody(this.el)) { inked.add(this.el); this.set({}); } });
     }
     /** Changes any of its properties; the rest stay. */
@@ -628,7 +688,13 @@
     /** A figure stands on its x, y; the rest are centred there. */
     #follow() { attr(this.hit, { cx: f1(this.props.x), cy: f1(this.props.y - (this.kind === "figure" ? (this.props.size ?? 120) * 0.5 : 0)) }); }
     show(on = true) { this.el.style.display = on ? "" : "none"; if (this.hit) this.hit.style.display = on ? "" : "none"; return this; }
-    front() { this.el.parentNode.appendChild(this.el); if (this.hit) this.hit.parentNode.appendChild(this.hit); return this; }
+    front() {
+      const last = this.hit ?? this.el, on = this.el.parentNode;
+      // Moving a part the learner has hold of lets go of it: the others go behind it instead.
+      if (this.held) while (last.nextSibling) on.insertBefore(last.nextSibling, this.el);
+      else on.append(this.el, ...(this.hit ? [this.hit] : []));
+      return this;
+    }
     remove() { this.el.remove(); this.hit?.remove(); lit.get(this.el)?.g.remove(); lit.delete(this.el); }
     /** Small dots get a finger-sized area to press. */
     #press() {
@@ -663,25 +729,31 @@
       const el = this.#press();
       el.style.cursor = "grab";
       el.style.touchAction = "none";
-      grabs.push({ part: this, el, move: safely(move), end: safely((...at) => end?.(...at)) });
+      // Written as (x, y, end) => … it's told of the letting go as well.
+      const drop = (x, y) => { if (move.length > 2) move(x, y, true); end?.(x, y); };
+      grabs.push({ part: this, el, move: safely((x, y) => move(x, y, false)), end: safely(drop) });
       let held = false, moved = false, from;
-      el.addEventListener("pointerdown", (e) => { held = true; moved = false; from = [e.clientX, e.clientY]; hold(true); el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing"; e.preventDefault(); });
-      el.addEventListener("pointermove", safely((e) => { // A press that doesn't go anywhere is no drag: nothing hops to the pointer, and nothing is taken as their answer.
-        if (held && (moved ||= Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 3)) { const at = point(e); move(at.x, at.y); } }));
+      el.addEventListener("pointerdown", (e) => { held = this.held = true; moved = false; from = [e.clientX, e.clientY]; hold(true); addEventListener("pointermove", go); addEventListener("pointerup", up); addEventListener("pointercancel", up); el.style.cursor = "grabbing"; e.preventDefault(); });
+      const go = safely((e) => {
+        if (!held) return;
+        // A press that doesn't go anywhere is no drag: nothing hops to the pointer, and nothing is taken as their answer.
+        // Taken hold of only now: caught at the press, a tap on something inside this would never reach it.
+        if (!moved && (moved = Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 3)) el.setPointerCapture(e.pointerId);
+        if (moved) { const at = point(e); move(at.x, at.y, false); }
+      });
       const up = safely((e) => {
         if (!held) return;
-        held = false;
+        held = this.held = false;
+        for (const [k, f] of [["pointermove", go], ["pointerup", up], ["pointercancel", up]]) removeEventListener(k, f);
         hold(false);
         el.style.cursor = "grab";
         if (!moved) return;
         const at = point(e);
-        end?.(at.x, at.y);
+        drop(at.x, at.y);
         if (pending.size) for (const [n, v] of pending) post({ type: "set", name: n, value: v, done: true });
         else post({ type: "record", text: "Dragged a part of the picture" });
         pending.clear();
       });
-      el.addEventListener("pointerup", up);
-      el.addEventListener("pointercancel", up);
       return this;
     }
   }
@@ -693,6 +765,8 @@
   // ---- the lesson's values ----
   const values = { ...boot.values };
   const watchers = [];
+  /** The watcher running now. One that starts a walkthrough or questions sets the stage: it isn't run again to redraw it. */
+  let watcher;
   /** Settings the code has read since this was last cleared. */
   const used = new Set();
   const pending = new Map();
@@ -833,9 +907,9 @@
     on(name, fn) {
       const names = [name].flat();
       names.forEach(known);
-      const run = Array.isArray(name) ? () => fn({ ...values }) : () => fn(values[name]);
-      watchers.push({ names, fn: run });
-      watch(() => safely(run)());
+      const w = { names, fn: () => { const was = watcher; watcher = w; try { return Array.isArray(name) ? fn({ ...values }) : fn(values[name]); } finally { watcher = was; } } };
+      watchers.push(w);
+      watch(() => safely(w.fn)());
     },
     /** fn(n) as the learner taps answer n of the step's question, before they lock it in; 0 for none. */
     guess(fn) { guessers.push(fn); safely(fn)(guessed); },
@@ -986,7 +1060,7 @@
   const fields = [];
   let step;
   const shots = {};
-  window.__EXA_KIT__ = (install) => install(exa, { kinds: KINDS, NS, f1, num, paint, post, shots, tour: (w) => ((walk = w).step = step), tried: (c) => { calls = c; }, over, fit, fields, values, changed, walking: () => !!walk?.on, checking, safely, redraw: () => { if (Object.keys(values).length) for (const w of watchers) watch(() => safely(w.fn)(values)); }, row, say, fixes, touched: () => touched, svg, layers, colour: (c) => rgbOf(paint(c)), point });
+  window.__EXA_KIT__ = (install) => install(exa, { kinds: KINDS, NS, f1, num, paint, post, shots, tour: (w) => ((walk = w).step = step), tried: (c) => { calls = c; }, over, fit, fields, values, changed, walking: () => !!walk?.on, checking, safely, redraw: () => { if (Object.keys(values).length) for (const w of watchers) if (!w.tells) watch(() => safely(w.fn)(values)); }, tells: () => { if (watcher) watcher.tells = true; }, row, say, fixes, touched: () => touched, svg, layers, colour: (c) => rgbOf(paint(c)), point });
   window.exa = exa;
 
   // ---- checking: run it, move every slider, press every button, and look ----
@@ -1064,6 +1138,12 @@
       if (/NaN|undefined|Infinity|\[object/.test(t.text)) errors.push(`A label reads "${cut(t.text)}" ${when}`);
       if (t.x1 < -2 || t.y1 < -1 || t.x2 > W + 2 || t.y2 > H + 3) fixes.add(`"${cut(t.text)}" runs off the picture ${when} (it spans x ${Math.round(t.x1)}…${Math.round(t.x2)}, y ${Math.round(t.y1)}…${Math.round(t.y2)}; the picture is ${W}×${H})`);
     }
+    // Words on a sign that's too short for them.
+    const plates = [...svg.querySelectorAll("rect")].filter((e) => !e.closest("defs,clipPath,[data-boxed]") && e.style.fill !== "none" && Number(e.style.opacity || 1) > 0.6 && shownIn(e)).slice(0, 200).map((e) => { const b = e.getBoundingClientRect(); return { x1: (b.left - left) / scale, y1: (b.top - top) / scale, x2: (b.right - left) / scale, y2: (b.bottom - top) / scale }; });
+    for (const t of texts) {
+      const tall = t.y2 - t.y1, r = plates.findLast((r) => r.y1 <= t.y1 + 2 && r.y2 >= t.y2 - 2 && r.y2 - r.y1 < tall * 2.4 && t.x1 < r.x1 - 1 && t.x2 > r.x2 + 1 && r.x2 - r.x1 > (t.x2 - t.x1) * 0.6);
+      if (r) notes.add(`"${cut(t.text)}" is wider than the box behind it ${when}: make the box ${Math.ceil(t.x2 - t.x1 + 16)} wide`);
+    }
     for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
       const [a, b] = [texts[i], texts[j]];
       if (Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1) > 3 && Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1) > 4) fixes.add(`"${cut(a.text)}" and "${cut(b.text)}" overlap ${when}`);
@@ -1113,10 +1193,17 @@
   }
   /** Words with the edge of a solid shape behind them that wasn't there as the step opened. */
   const settled = new WeakMap();
-  function edged(opening = false) {
+  const edged = polish(function edged(opening = false) {
     const out = [];
     const all = W * H * stageBox().k ** 2;
     const lines = [...svg.querySelectorAll("line")].slice(0, 160).filter((l) => shownIn(l) && Number(l.style.opacity || 1) > 0.5 && !l.style.strokeDasharray && parseFloat(l.style.strokeWidth || "2") >= 2);
+    // A curve is thin and has no box worth the name: followed along its length.
+    const curves = [...svg.querySelectorAll("path")].filter((e) => e.style.fill === "none" && e.style.stroke !== "none" && parseFloat(e.style.strokeWidth || "2") >= 1.5 && !e.style.strokeDasharray && Number(e.style.opacity || 1) > 0.5 && !e.closest("defs,clipPath,[data-boxed]") && shownIn(e)).slice(0, 40).map((e) => {
+      const long = e.getTotalLength(), m = e.getScreenCTM(), n = Math.min(160, Math.ceil(long / 5));
+      // A line not drawn yet has no points to ask for, and asking is an error.
+      if (!long || !m) return { e, points: [] };
+      return { e, points: Array.from({ length: n + 1 }, (_, i) => { const p = e.getPointAtLength((long * i) / Math.max(1, n)).matrixTransform(m); return [p.x, p.y]; }) };
+    });
     for (const t of svg.querySelectorAll("text")) {
       // A card's number or a key's note goes about with its own thing, and passes over others.
       if (t.parentNode !== svg || t.textContent.trim().length < 4 || !shownIn(t) || behind(t)) continue;
@@ -1127,12 +1214,13 @@
       }
       for (const [e, n] of under) if (n === points.length) under.delete(e);
       else { const r = e.getBoundingClientRect(); if (r.width * r.height > all * 0.3) under.delete(e); }
+      for (const c of curves) if (c.points.some(([x, y]) => x > b.left + 2 && x < b.right - 2 && y > b.top + b.height * 0.2 && y < b.bottom - b.height * 0.2)) under.set(c.e, 1);
       for (const l of lines) { const half = (parseFloat(l.style.strokeWidth || "2") / 2) * stageBox().k; if (runs(l, b.left + 2 - half, b.right - 2 + half, b.top + b.height * 0.2 - half, b.bottom - b.height * 0.2 + half)) under.set(l, 1); }
       if (opening) settled.set(t, new Set(under.keys()));
       else if ([...under.keys()].some((e) => !settled.get(t)?.has(e))) out.push(cut(t.textContent.trim()));
     }
     return out;
-  }
+  }, []);
   /** A small drawing in a big panel reads as unfinished. */
   function fills() {
     const all = [...svg.querySelectorAll("rect,circle,line,path,text")].filter((e) => shownIn(e) && !e.closest("clipPath")).map((e) => e.getBoundingClientRect()).concat(layers.map((l) => l.box())).filter((b) => b.width || b.height);
@@ -1161,6 +1249,8 @@
       if (at - woke < 12) return;
       await new Promise((go) => { slice.port1.onmessage = go; slice.port2.postMessage(0); });
       woke = performance.now();
+      // A rest between two stretches of work: neither is a loop that never ends. (The timer that would say so waits behind these messages.)
+      turn = 0;
       away += woke - at;
     };
     const run = async (seconds) => {
@@ -1213,11 +1303,13 @@
       // The settings are what they are when it hands over: the picture should be of them.
       const left = visible(), said = say.textContent;
       const names = Object.keys(cases[0].values).filter((n) => cases.some((c) => c.values[n] !== cases[0].values[n]));
-      for (const w of watchers) if (w.names.some((n) => names.includes(n))) safely(w.fn)(values);
+      for (const w of watchers) if (w.names.some((n) => names.includes(n))) { turn = 0; safely(w.fn)(values); }
       if (steady === 0 && names.length && loops.size <= 1 && visible() !== left) notes.add(`When the walkthrough ends the picture isn't what its sliders say (${names.map((n) => `${n} = ${f1(values[n])}`).join(", ")}): in done, draw it for the settings as they stand`);
       say.textContent = said;
       // Back to how it hands over.
+      turn = 0;
       walk.start();
+      turn = 0;
       walk.finish();
     }
     // Then each case they're asked to call: what it says and shows once they have.
@@ -1243,7 +1335,7 @@
     if (calls?.on) calls.next();
     const started = clock();
     // A fluid works itself out in here too: it gets the time for that, and the author isn't told their code is slow.
-    const room = layers.length ? 2 : 1;
+    const room = layers.length ? 1.4 : 1;
     let frames = 0;
     const controls = () => (pad?.on ? pad.given.map((k) => pad.names[k]) : []);
     let shown = [];
@@ -1314,7 +1406,7 @@
     for (const el of taps.filter((e) => e.isConnected && shownIn(e)).slice(0, 8)) {
       if (errors.length || clock() - started > 2750 * room) break;
       take(cases[0].values);
-      if (walk && !calls?.on) { walk.start(); walk.finish(); }
+      if (walk && !calls?.on) { turn = 0; walk.start(); turn = 0; walk.finish(); }
       turn = 0;
       await run(0.4);
       if (!el.isConnected || !shownIn(el)) continue;
@@ -1349,7 +1441,6 @@
       for (const [t, times] of crossed) if (times > 1) through(t, `after "${name}" ${when}`);
       frames += 130;
       await null;
-      elsewhere.push(`"${name}" ${when}: ${say.textContent || "says nothing"}`);
       take(cases[0].values);
     }
     /** Things drawn as groups (a person, a car, a machine) that are in the picture. */
@@ -1426,6 +1517,63 @@
       g.end(at.x, at.y);
       await run(0.3);
     }
+    // Every sentence it can say, and the two settings furthest apart where it says it: one written for the start is
+    // often false somewhere in between, where nobody looked.
+    const lines = new Map();
+    /** Every sum on screen on the way, with where: rounded piece by piece, it's out by one at some settings only. */
+    const sums = new Map();
+    const ones = new Map();
+    const add = (setting) => { for (const t of [say, ...svg.querySelectorAll("text")]) { const s = t.textContent; if (s.includes("=") && s.length < 200 && sums.size < 150 && !sums.has(s) && (t === say || shownIn(t))) sums.set(s, setting); else if (ones.size < 20 && /(^|[^\d.,:/×$£€+−-])1 [a-z]{3,}s\b/.test(s)) ones.set(s, setting); } };
+    const hear = (setting, of = "", v = 0) => {
+      add(setting);
+      const text = say.textContent.trim();
+      if (!text) return;
+      const key = text.replace(/[\d.,−-]+/g, "#"), was = lines.get(key), now = { text, setting, v };
+      if (!was) lines.set(key, { of, first: now, last: now });
+      else if (was.of === of && v < was.first.v) was.first = now;
+      else if (was.of === of && v > was.last.v) was.last = now;
+    };
+    const began = clock(), spare = () => clock() - began < (layers.length ? 1200 : 3000) && !errors.length;
+    const listen = async (seconds, setting, of, v) => { turn = 0; for (let i = 0; i < seconds && spare(); i++) { await run(1); await null; hear(setting, of, v); } };
+    const from = cases[0].values;
+    const swept = Object.keys(from).filter((n) => cases.some((c) => !c.all && c.values[n] !== from[n]));
+    for (const n of swept) {
+      const ends = cases.filter((c) => !c.all && c.values[n] !== from[n]).map((c) => c.values[n]).concat(from[n]);
+      const [lo, hi] = [Math.min(...ends), Math.max(...ends)], whole = ends.every(Number.isInteger) && hi - lo < 40;
+      for (const k of [0, 0.5, 0.25, 0.75, 0.12, 0.88, 1]) {
+        if (!spare()) break;
+        const v = whole ? Math.round(lo + (hi - lo) * k) : lo + (hi - lo) * k, at = `${n} = ${f1(v)}`;
+        take({ ...from, [n]: v });
+        await listen(loops.size ? 14 : 1, at, n, v);
+        for (const i of buttons().map((_, i) => i).slice(0, 3)) for (let press = 0; press < 2; press++) {
+          const b = buttons()[i];
+          if (!b || b.hidden || b.disabled || !spare()) break;
+          const name = b.textContent;
+          b.click();
+          await listen(5, `${at} after "${name}"`, n, v);
+          // A switch: pressed again, it goes back.
+          if (b.textContent === name) break;
+        }
+      }
+      // A sum is off at one setting in five or so: more of them, quickly.
+      if (sums.size) for (let i = 0; i <= 40 && spare(); i++) {
+        const v = whole ? Math.round(lo + ((hi - lo) * i) / 40) : lo + ((hi - lo) * i) / 40;
+        take({ ...from, [n]: v });
+        await run(0.05);
+        add(`${n} = ${f1(v)}`);
+      }
+      take(from);
+    }
+    for (const g of grabs.filter((g) => g.el.isConnected && shownIn(g.el)).slice(0, 3)) for (const [x, y] of [[0.2, 0.3], [0.5, 0.5], [0.8, 0.3], [0.35, 0.7], [0.65, 0.7], [0.5, 0.15], [0.5, 0.85]]) {
+      if (!spare()) break;
+      g.move(W * x, H * y);
+      g.end(W * x, H * y);
+      await listen(1, `with something dragged to ${Math.round(W * x)},${Math.round(H * y)}`, "drag", W * x + H * y);
+    }
+    take(from);
+    for (const { first, last } of [...lines.values()].slice(0, 12)) elsewhere.push(first.setting === last.setting ? `${JSON.stringify(first.text)} at ${first.setting}` : `${JSON.stringify(first.text)} at ${first.setting}, and still ${first.text === last.text ? "" : `${JSON.stringify(last.text)} `}at ${last.setting}`);
+    // On its own time: what comes after has as long as it had.
+    away += clock() - began;
     take(cases[0].values);
     if (steady !== undefined && !errors.length && !calls?.on) {
       const odd = replay().findIndex((b, i) => b[steady] !== first[i][steady]);
@@ -1466,7 +1614,7 @@
     }
     if (skins()) fixes.add("Someone is drawn by hand from shapes in skin colours. People are exa.figure({x, y, size, hands, feet}) in every lesson: say where the hands and feet go and it does the rest");
     const picture = errors.length ? undefined : await Promise.race([shots.sheet?.(), new Promise((r) => setTimeout(r, 2500))]).catch(() => undefined);
-    post({ type: "report", picture, opens, idle: !buttons().length && !fields.length && !calls?.on && !pad && !typists.length && !svg.querySelector(".hot"), told: walk ? walk.beats.map((b) => b.say) : [], proved, elsewhere, errors: [...new Set(errors)], fix: [...fixes], warnings: [...notes], seen, hues: [...hues], same, buttons: { shown, hidden: buttons().map((b) => b.textContent).filter((t) => !shown.includes(t)) } });
+    post({ type: "report", picture, opens, idle: !buttons().length && !fields.length && !calls?.on && !pad && !typists.length && !svg.querySelector(".hot"), told: walk ? walk.beats.map((b) => b.say) : [], proved, elsewhere, sums: [...sums], ones: [...ones], errors: [...new Set(errors)], fix: [...fixes], warnings: [...notes], seen, hues: [...hues], same, buttons: { shown, hidden: buttons().map((b) => b.textContent).filter((t) => !shown.includes(t)) } });
   }
 
   /**

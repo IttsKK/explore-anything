@@ -1,6 +1,6 @@
 // exa.walk: the answer, played a beat at a time, with one set of controls in every lesson: play, back, on, and "try it".
 // Each beat says one thing while one thing happens. Then the picture is the learner's.
-__EXA_KIT__((exa, { checking, safely, row, say, tour, svg, post, fixes, fit, values, changed }) => {
+__EXA_KIT__((exa, { checking, safely, row, say, tour, svg, post, fixes, fit, fields, values, changed, tells }) => {
   const ICON = {
     back: "M10.5 3.5 6 8l4.5 4.5", next: "M5.5 3.5 10 8l-4.5 4.5", play: "M5 3.2v9.6L12.6 8z", pause: "M5.2 3.5v9M10.8 3.5v9",
     again: "M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.6h-2.6",
@@ -44,6 +44,7 @@ __EXA_KIT__((exa, { checking, safely, row, say, tour, svg, post, fixes, fit, val
     if (typeof reset !== "function") throw new Error("exa.walk needs reset: () => put everything back as it was before the first beat. Going back plays from there");
     const long = beats.findIndex((b) => b.say.split(/\s+/).length > 24);
     if (long >= 0) fixes.add(`Beat ${long + 1} says ${beats[long].say.split(/\s+/).length} words at once: one short sentence for each thing that happens`);
+    tells();
     now?.end();
     dress();
     const list = beats.map((b) => ({ ...b, seconds: Math.max(0.2, b.seconds ?? 1.5) }));
@@ -96,6 +97,7 @@ __EXA_KIT__((exa, { checking, safely, row, say, tour, svg, post, fixes, fit, val
         w.go(list.length - 1, true);
         while (w.t < list[w.at].seconds) w.move(1 / 60);
         w.close();
+        for (const f of fields) f.first();
         say.textContent = "";
         done?.();
         post({ type: "record", text: "Watched the walkthrough" });
@@ -103,7 +105,7 @@ __EXA_KIT__((exa, { checking, safely, row, say, tour, svg, post, fixes, fit, val
       /** The lesson went on to another step, or came back to this one. */
       leave() { if (w.on) w.finish(); again.b.hidden = true; w.left = true; },
       back() { if (w.left && !w.on) again.b.hidden = false; w.left = false; },
-      /** While it plays, the lesson's sliders and numbers wait; once the last beat has played they're the learner's to take. */
+      /** The lesson's sliders and numbers wait until the picture is of them, not of the last beat. */
       tell(on) { if (on !== w.told) post({ type: "touring", on: (w.told = on) }); },
       close() { w.tell(false); w.on = false; w.playing = false; row.classList.remove("walking"); svg.classList.remove("walking"); bar.hidden = true; again.b.hidden = false; fit(); },
       end() { w.stop(); w.close(); again.b.hidden = true; },
@@ -114,7 +116,7 @@ __EXA_KIT__((exa, { checking, safely, row, say, tour, svg, post, fixes, fit, val
       if (w.t < b.seconds) { w.move(dt); if (w.t >= b.seconds) w.words(); }
       w.held += dt;
       if (w.t < b.seconds || w.held < Math.max(reading(b.say), b.seconds + 0.9)) return;
-      if (w.at < list.length - 1) w.next(); else { w.playing = false; w.state(); w.words(); w.tell(false); }
+      if (w.at < list.length - 1) w.next(); else { w.playing = false; w.state(); w.words(); }
     });
     now = w;
     tour(w);
@@ -122,6 +124,6 @@ __EXA_KIT__((exa, { checking, safely, row, say, tour, svg, post, fixes, fit, val
     return { restart: () => w.start(), stop: () => w.end(), get on() { return w.on; } };
   };
   // It has played: reaching into the picture takes it over, "Try it" or not.
-  svg.addEventListener("pointerdown", () => { if (now?.on && !now.playing && !now.told) now.finish(); });
+  svg.addEventListener("pointerdown", () => { if (now?.on && !now.playing && now.at === now.beats.length - 1 && now.t >= now.beats[now.at].seconds) now.finish(); });
   void checking;
 });

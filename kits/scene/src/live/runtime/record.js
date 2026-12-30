@@ -46,11 +46,11 @@ __EXA_KIT__((exa, { kinds, NS, paint }) => {
     let kept = [];
     const n = columns.length;
     // The first column names the row and gets what the others leave.
-    const each = n > 1 ? Math.min(w / n, 96) : 0;
+    const each = n > 1 ? Math.min(w / n, Math.max(96, w / (n + 0.4))) : 0;
     const right = (i) => x + w - 8 - (n - 1 - i) * each;
     const cell = (into, i, text, y, p) => exa.text(String(text), { in: into, x: i ? right(i) : x + 8, y, align: i ? "right" : "left", size: 13, ...p });
     const head = exa.group({ in: root });
-    columns.forEach((c, i) => cell(head, i, c, y + ROW / 2, { size: 12, tone: "muted" }));
+    columns.forEach((c, i) => cell(head, i, c, y + ROW / 2 - 2, { size: 12, tone: "muted" }));
     exa.line({ in: head, x1: x, y1: y + ROW, x2: x + w, y2: y + ROW, stroke: "axis", width: 1.25 });
     function draw(fresh) {
       body.el.replaceChildren();

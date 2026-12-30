@@ -1,12 +1,13 @@
 // exa.cases: call it, then see. A few real cases, one at a time: they say what will happen, the picture does it.
-__EXA_KIT__((exa, { safely, row, say, post, tried, redraw }) => {
+__EXA_KIT__((exa, { safely, row, over, say, post, tried, redraw, tells }) => {
   const dots = document.createElement("div");
   dots.className = "dots calls";
   dots.hidden = true;
   row.append(dots);
   let now;
   // Each question sets the picture up for itself, so sliders under it would say something else: they wait until it's over.
-  const hold = (on) => post({ type: "calling", on });
+  // So do the buttons in the picture: pressed now, they'd show something other than what's asked.
+  const hold = (on) => { over.inert = on; over.classList.toggle("held", on); post({ type: "calling", on }); };
   addEventListener("resize", () => { row.style.minHeight = ""; });
   exa.cases = (list, { reset, done } = {}) => {
     if (!Array.isArray(list) || !list.length) throw new Error("exa.cases takes a list: [{ask, options, answer, show, why}]");
@@ -16,6 +17,7 @@ __EXA_KIT__((exa, { safely, row, say, post, tried, redraw }) => {
       if (typeof c.show !== "function") throw new Error(`Case ${i + 1} needs show: () => …, the picture doing it once they've called it`);
       if (!c.why) throw new Error(`Case ${i + 1} needs why: one sentence, said once the picture has shown it`);
     }
+    tells();
     now?.stop();
     const made = [];
     let at = 0, right = 0, turn = 0, open = false;
@@ -56,17 +58,24 @@ __EXA_KIT__((exa, { safely, row, say, post, tried, redraw }) => {
       post({ type: "record", text: `"${c.ask}" Said "${o}": ${good ? "right" : `wrong, it's "${c.answer}"`}` });
       await c.show(good);
       if (mine !== turn) return;
-      say.textContent = `${good ? "Right." : "Not this one."} ${c.why}`;
+      say.textContent = `${good ? "Right." : `It's “${c.answer.replace(/[.]$/, "")}”.`} ${c.why}`;
       run.quiet = true;
       run.late = undefined;
       if (at < list.length - 1) press("Next one", () => { at++; ask(); }, true);
       else {
         // The last one's reason stays up until they've read it; what done() says comes on a press.
         post({ type: "record", text: `Called ${right} of ${list.length} right` });
-        done?.({ right, of: list.length });
         row.classList.remove("calling");
-        const end = run.late || `${right} of ${list.length} right.`;
-        press("How did I do?", () => { clean(); redraw(); run.quiet = false; hold(false); say.textContent = end; press("Start again", () => run.start()); }, true);
+        press("How did I do?", () => {
+          clean();
+          redraw();
+          run.late = undefined;
+          done?.({ right, of: list.length });
+          run.quiet = false;
+          hold(false);
+          say.textContent = run.late || `${right} of ${list.length} right.`;
+          press("Start again", () => run.start());
+        }, true);
       }
     });
     const run = {

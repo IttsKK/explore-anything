@@ -44,8 +44,10 @@ __EXA_KIT__((exa, { over, fit, safely, post, fields, walking }) => {
       show(on = true) { box.hidden = !on; fit(); return handle; },
       at(nx, ny) { Object.assign(box.dataset, { x: nx, y: ny }); fit(); return handle; },
     };
-    fields.push({ label, field, tries: number ? [min ?? 0, max ?? 1e6, ""] : ["", "a", "The quick brown fox, 42 times! ".repeat(6).slice(0, length)], set: (v) => { field.value = String(v); field.dispatchEvent(new Event("input")); } });
-    if (!walking()) tell();
+    // Made while a walkthrough has the picture: its first call comes when that hands over, so there always is one.
+    let owed = walking();
+    fields.push({ first: () => { if (owed) { owed = false; tell(); } }, label, field, tries: number ? [min ?? 0, max ?? 1e6, ""] : ["", "a", "The quick brown fox, 42 times! ".repeat(6).slice(0, length)], set: (v) => { field.value = String(v); field.dispatchEvent(new Event("input")); } });
+    if (!owed) tell();
     return handle;
   };
 });

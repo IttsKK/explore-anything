@@ -64,6 +64,7 @@ export function lookGuide(step: string, facts: readonly string[] = [], last = fa
 - Do the numbers agree with the words, as it opens and after each run? "Good signal" in the bad bedroom, or 58% beside "50-50", undoes the lesson. Chance needs thousands of runs, or the exact odds beside them.
 - Would they understand the answer from these pictures and their one-line captions alone? What would they still ask "but why?" about?
 - Follow each thing that moves, turns, bends or changes, one at a time: is it the right way round, does it start where it really starts (light bends at the lens, not before it), and does it only go where it could (a secret key never leaves its computer, a phone doesn't pass through a wall)?
+- Every line under the picture: is it true at both settings it's listed with, and between them? "It came back" where it only kept falling, "closer" where it got worse and "a sliver" at 40% are the mistakes lessons make most.
 - Do the numbers shown add up to the verdict, with nothing hidden (the same two readings can't pass once and fail once), and does no rounded number say otherwise?
 - Is anything on screen doing no work: a number that never tells them anything, a graph that has gone flat, a label over something, a big empty area?
 - Is it plain what to do, beside the thing it acts on?${play ? `
