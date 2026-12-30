@@ -218,6 +218,31 @@
       let y = Math.max(top, Math.min(top + H * k - all * fits - gap * (c.length - 1), c[0].y - c[0].tall * fits));
       for (const b of c) { b.tall *= fits; b.y = y + b.tall; y += b.tall * 2 + gap; b.b.style.setProperty("--at", String(Number(b.b.style.getPropertyValue("--at")) * fits)); }
     }
+    // A button keeps its size while a phone's picture shrinks under it: off any words it has come to cover, if there's room close by.
+    if (phone()) {
+      const side = to;
+      const boxOf = (e) => e.getBoundingClientRect();
+      const words = [...svg.querySelectorAll("text")].filter((t) => t.textContent.trim() && shownIn(t)).slice(0, 80).map(boxOf);
+      // Shapes count for less, and a backdrop or the card it sits on for nothing.
+      const things = [...svg.querySelectorAll("rect,circle")].filter((e) => !e.closest("defs,clipPath,[data-boxed]") && !e.dataset.glow && shownIn(e)).slice(0, 300).map(boxOf).filter((r) => r.width * r.height < 0.3 * W * H * k * k);
+      const share = (b, x, y, r, trim) => Math.max(0, Math.min(x + b.half, r.right) - Math.max(x - b.half, r.left)) * Math.max(0, Math.min(y + b.tall, r.bottom - trim) - Math.max(y - b.tall, r.top + trim));
+      const over = (b, x, y) => {
+        let all = 0;
+        for (const w of words) all += share(b, x, y, w, 2);
+        for (const r of things) if (!(r.left <= b.x - b.half && r.right >= b.x + b.half && r.top <= b.y && r.bottom >= b.y)) all += share(b, x, y, r, 0) * 0.4;
+        return all;
+      };
+      const beside = (b, x, y) => shown.every((o) => o === b || Math.abs(o.x - x) >= o.half + b.half + 3 || Math.abs(o.y - y) >= o.tall + b.tall + 3);
+      for (const b of shown) {
+        let best = over(b, b.x, b.y), at;
+        if (!best) continue;
+        for (const far of [5, 10, 15, 20, 26, 34, 44, 56]) for (const [dx, dy] of [[0, far], [0, -far], [far, 0], [-far, 0]]) {
+          const [x, y] = [b.x + dx, b.y + dy];
+          if (best && x - b.half >= from && x + b.half <= side && y - b.tall >= top && y + b.tall <= top + H * k && beside(b, x, y) && over(b, x, y) < best) { best = over(b, x, y); at = [x, y]; }
+        }
+        if (at) [b.x, b.y] = at;
+      }
+    }
     for (const { b, x, y } of boxes) b.style.translate = `calc(${x}px - 50%) calc(${y}px - 50%)`;
     for (const t of svg.querySelectorAll("text")) tight.add(t);
     snug();
@@ -308,7 +333,7 @@
       for (const w of words) {
         const here = w.at(1);
         // A legend's words stay on the row of their line or dot.
-        if (across < 45 && b[2] <= here[0] && here[0] - b[2] < 14 && b[1] < here[3] && here[1] < b[3]) w.h = 0;
+        if (across < 45 && b[2] <= here[0] && here[0] - b[2] < 14 && b[1] < here[3] && here[1] < b[3]) { w.h = 0; w.key = true; }
         // Touching it by a letter as drawn, it still has to come off it.
         if (!meets(here, b) || (e.style.fill === "none" && Math.min(here[2] - b[0], b[2] - here[0]) < (here[2] - here[0]) * 0.2)) w.beside.push(b);
         else if (!vast && (e.tagName === "rect" || e.tagName === "circle") && holds(b, w.at(1))) w.inside.push(b);
@@ -349,6 +374,8 @@
     const kinds = new Map();
     for (const w of words) kinds.set(w.like, Math.min(kinds.get(w.like) ?? 9, w.by));
     for (const w of words) if (kinds.get(w.like) >= w.by * 0.82) w.by = kinds.get(w.like);
+    // A legend's last entry has all the room to its right: it doesn't outgrow the others.
+    for (const w of words) if (w.key) for (const o of words) if (o.key && o !== w && o.like === w.like && Math.abs(o.y - w.y) < 1.5) w.by = Math.min(w.by, o.by * 1.2);
     // Settled, a word that fits where it was drawn goes back there.
     for (const w of words) if ((w.dx || w.dy) && clear(w, w.by, 0, 0)) w.dx = w.dy = 0;
     for (const w of words) {
@@ -458,12 +485,13 @@
     if (el.tagName === "rect") return p.w >= 120 && p.h >= 80;
     if (!Array.isArray(p.points)) return false;
     const across = (i) => { const all = p.points.map((q) => q[i]); return Math.max(...all) - Math.min(...all); };
-    return across(0) >= 30 && across(1) >= 30;
+    return across(0) >= 44 && across(1) >= 44;
   };
   const EDGE = `color-mix(in oklab, var(--exa-text) 40%, ${DARK})`;
   function shaped(el, p, { fill, stroke, width }) {
     const big = bulk(el, p);
-    if (big && p.stroke === undefined) stroke = new Colour(EDGE);
+    // Black on the dark panel is lost without an edge; on the light one the edge is as dark as it is.
+    if ((big || p.fill === "black") && p.stroke === undefined) stroke = new Colour(EDGE);
     const dark = (c) => (c === "ink" && (big || inked.has(el)) ? new Colour(DARK) : c);
     const flat = paint(dark(p.fill ?? fill));
     const body = p.solid && flat !== "none" && !flat.startsWith("url");
@@ -475,8 +503,8 @@
     el.style.strokeLinecap = p.dash ? "butt" : "round";
     el.style.strokeLinejoin = "round";
   }
-  /** 0.30000000000000004 is never what the author meant to show. */
-  const tidy = (text) => String(text ?? "").replace(/\d+\.\d{7,}(?!\d)/g, (n) => String(Math.abs(n) >= 1 ? Math.round(n * 100) / 100 : Number(Number(n).toPrecision(2))));
+  /** 0.30000000000000004 is never what the author meant to show, nor is "a 8 s gap" once the number has moved. */
+  const tidy = (text) => String(text ?? "").replace(/\d+\.\d{7,}(?!\d)/g, (n) => String(Math.abs(n) >= 1 ? Math.round(n * 100) / 100 : Number(Number(n).toPrecision(2)))).replace(/((?:^|[.!?…] )A|(?:^|\s)a) (?=8|1[18](?![\d,]))/g, "$1n ");
   // (Two spaces or more are meant: the page would run them into one.)
   const write = (el, text) => { const said = tidy(text).replace(/ {2,}/g, (gap) => "\u00a0".repeat(gap.length)); if (el.textContent !== said) { el.textContent = said; if (small > 1) tight.add(el); } };
   /** About how wide words are, without waiting for layout. */
@@ -497,6 +525,24 @@
     if (!pale.has(css)) pale.set(css, Math.abs(brightness(css) - brightness("var(--exa-stock)")) < 0.45);
     el.style.stroke = pale.get(css) ? "none" : "var(--exa-stock)";
   }
+  /** Plain words that had to change ink to show on what they're drawn on. */
+  const reinked = new WeakMap();
+  const PALE = "oklch(0.97 0.003 270)";
+  /** Looks again at what a word is on: the scene has just drawn it, it moved, or night fell. */
+  function seat(part) {
+    const { el, props } = part;
+    if (!el.isConnected || (props.halo === false && !part.seated)) return;
+    if (part.seated) delete props.halo;
+    reinked.delete(el);
+    delete el.dataset.halo;
+    part.set({});
+    part.seated = plated(el);
+    if (!part.seated) return;
+    if (!PLAIN.has(props.tone ?? props.fill ?? "text")) reinked.delete(el);
+    props.halo = false;
+    part.set({});
+  }
+  const PLAIN = new Set(["text", "ink", "muted", "white", "black"]);
   /** On a card or sign with a colour of its own the panel's halo would smear: those words go without. */
   const plated = (el) => {
     const m = el.getScreenCTM?.(), b = el.getBBox?.();
@@ -513,6 +559,8 @@
     const shade = /url\(["']?#([^"')]+)/.exec(top.style.fill)?.[1];
     const cards = shade ? [...(document.getElementById(shade)?.querySelectorAll("stop") ?? [])].map((e) => brightness(getComputedStyle(e).stopColor)) : [brightness(top.style.fill)];
     const words = brightness(el.style.fill), paper = brightness("var(--exa-stock)");
+    // Night turned the words pale on a ball that stays white, or day dark on a black one: they take the other ink.
+    if (cards.length && cards.every((c) => Math.abs(c - paper) > 0.45 && Math.abs(words - c) < 0.25)) reinked.set(el, words > 0.5 ? DARK : PALE);
     // On a mid grey it only smudges words that already stand out from the card.
     return cards.length > 0 && cards.every((c) => (!shade && Math.abs(c - paper) > 0.45) || (Math.abs(c - paper) > 0.2 && Math.abs(words - c) > 0.3));
   };
@@ -582,7 +630,7 @@
       el.style.fontSize = `calc(${size}px * var(--small, 1))`;
       sizes.set(el, size);
       el.style.fontWeight = p.bold ? 700 : size > 18 ? 700 : 500;
-      el.style.fill = paint(p.tone ?? p.fill ?? "text");
+      el.style.fill = reinked.get(el) ?? paint(p.tone ?? p.fill ?? "text");
       // A halo in the panel's colour keeps a label readable where it crosses a line.
       const css = el.style.fill;
       if (p.halo === false || p.on) { el.style.stroke = "none"; el.dataset.halo = "off"; }
@@ -650,6 +698,8 @@
     }],
   };
 
+  /** Words the scene wrote, to look at again when the colours change. */
+  const words = new Set();
   const targets = [];
   /** Parts with a click, for the check to try. */
   const taps = [];
@@ -669,12 +719,14 @@
       (into ? into.el : svg).appendChild(this.el);
       this.set(rest);
       // Once the scene has drawn what it's on and been laid out.
-      if (kind === "text" && rest.halo === undefined) realFrame(() => { if (this.el.isConnected && plated(this.el)) { this.el.style.stroke = "none"; this.el.dataset.halo = "off"; this.props.halo = false; } });
+      // (Not while checking: it lands a frame sooner or later, and two runs alike must read alike.)
+      if (!checking && kind === "text" && rest.halo === undefined) { words.add(this); realFrame(() => seat(this)); }
       if (["circle", "rect", "path", "line"].includes(kind) && [rest.fill, rest.stroke, rest.tone].includes("ink")) realFrame(() => { if (onBody(this.el)) { inked.add(this.el); this.set({}); } });
     }
     /** Changes any of its properties; the rest stay. */
     set(props) {
       if (watching) placed(this, props);
+      if (reinked.has(this.el) && ((props.x ?? this.props.x) !== this.props.x || (props.y ?? this.props.y) !== this.props.y)) realFrame(() => seat(this));
       Object.assign(this.props, props);
       const p = this.props;
       KINDS[this.kind][1](this.el, p);
@@ -848,8 +900,8 @@
     b.setAttribute("aria-label", word);
     b.title = `${word} (${k === "space" ? "space bar" : k + " arrow key"})`;
     if (GLYPHS[k]) b.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${GLYPHS[k]}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    // Which way is left is plain; what up and down do isn't.
-    if (k !== "left" && k !== "right") b.append(word);
+    // Which way is left is plain, unless it does something else here ("Pull string in"); what up and down do isn't.
+    if ((k !== "left" && k !== "right") || !/\b(left|right|west|east|back|backwards?|forwards?)\b/i.test(word)) b.append(word);
     b.addEventListener("pointerdown", (e) => { b.setPointerCapture(e.pointerId); press(k, true); });
     for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(end, () => press(k, false));
     b.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -1671,7 +1723,7 @@
       for (const b of row.querySelectorAll("button:not(.step), .skip")) b.inert = !!e.data.buttons;
       for (const b of over.children) b.inert = !!e.data.buttons;
     }
-    if (e.data.type === "theme") { document.documentElement.style.cssText = e.data.css; pale.clear(); for (const t of svg.querySelectorAll("text[data-halo]")) if (t.dataset.halo !== "off") halo(t, t.dataset.halo); papery.clear(); for (const t of svg.querySelectorAll("text[data-pill]")) t.style.fill = onPill(t.dataset.pill); }
+    if (e.data.type === "theme") { document.documentElement.style.cssText = e.data.css; pale.clear(); for (const t of svg.querySelectorAll("text[data-halo]")) if (t.dataset.halo !== "off") halo(t, t.dataset.halo); papery.clear(); for (const w of words) if (w.el.isConnected) seat(w); else words.delete(w); for (const t of svg.querySelectorAll("text[data-pill]")) t.style.fill = onPill(t.dataset.pill); }
     if (e.data.type === "trial") void trial(e.data.start, e.data.values, e.data.plays ?? [], e.data.reads ?? []);
     if (e.data.type === "check") void check(e.data.cases, e.data.plays ?? [], e.data.options ?? 0, e.data.was);
   });

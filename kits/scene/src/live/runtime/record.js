@@ -4,6 +4,12 @@ __EXA_KIT__((exa, { kinds, NS, paint }) => {
   const TERM = /\{(?:([a-zA-Z0-9]+):)?([^{}]+)\}/g;
   kinds.sum = ["text", (el, p) => {
     const size = p.size ?? 16;
+    // Kept whole: one that has grown past the picture's side is moved in.
+    const keep = () => {
+      if (el.dataset.off) el.style.translate = el.dataset.off = "";
+      const b = el.getBBox(), by = b.width > exa.W - 12 ? 6 - b.x : Math.max(0, 6 - b.x) || Math.min(0, exa.W - 6 - b.x - b.width);
+      if (b.width && by) el.style.translate = el.dataset.off = `${by}px 0`;
+    };
     if (el.dataset.sum === undefined) el.append(document.createElementNS(NS, "tspan"));
     kinds.text[1](el, { ...p, size, text: el.textContent });
     const said = String(p.text ?? "");
@@ -25,10 +31,11 @@ __EXA_KIT__((exa, { kinds, NS, paint }) => {
     }
     put(said.slice(at));
     el.replaceChildren(...spans);
+    keep();
   }];
   /** The working behind a number, live: exa.sum("{4} + {5} = {ok:9}", {x, y}). set with the next words. */
   exa.sum = (text, p) => {
-    const part = exa.part("sum", { align: "center", x: exa.W / 2, ...p, text });
+    const part = exa.part("sum", { align: p?.x < 100 ? "left" : "center", x: exa.W / 2, ...p, text });
     const plain = part.set.bind(part);
     part.set = (next) => plain(typeof next === "string" ? { text: next } : next);
     return part;

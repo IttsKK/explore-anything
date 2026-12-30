@@ -6,7 +6,7 @@
 //   node scripts/coverage.mjs                      every question in docs/kits/coverage.json
 //   node scripts/coverage.mjs btree dominant7      just these ids
 // Options (env): PAR=4 agents at once, MODEL=sonnet, TAG=cover (lesson and log names), BANK=<questions.json>,
-// AGENT=codex or cursor to ask that one instead of Claude Code
+// AGENT=codex, cursor or antigravity to ask that one instead of Claude Code
 //
 // Each lesson is saved to kits/<the kit it used most>/review/lessons/<TAG>-<id>.json, so it
 // shows in the studio as fresh-<kit>-<TAG>-<id>, with a contact sheet of every step in
@@ -28,7 +28,7 @@ const PAR = Number(process.env.PAR ?? 4);
 if (!Number.isInteger(PAR) || PAR < 1) throw new Error("PAR must be a positive integer.");
 if (!/^[a-z0-9][a-z0-9-]*$/.test(TAG)) throw new Error("TAG must contain lowercase letters, digits or hyphens.");
 const PORT_TIMEOUT = 60_000;
-const provider = ["codex", "cursor"].includes(process.env.AGENT) ? process.env.AGENT : "claude";
+const provider = ["codex", "cursor", "antigravity"].includes(process.env.AGENT) ? process.env.AGENT : "claude";
 const scratch = process.env.FROM_SCRATCH === "1";
 // BANK=<file> asks the questions in another file of the same shape: a one-off question without editing the banks.
 const bank = JSON.parse(readFileSync(process.env.BANK ? resolve(process.env.BANK) : join(ROOT, scratch ? "docs/kits/demos.json" : "docs/kits/coverage.json"), "utf8")).questions;
@@ -163,8 +163,11 @@ async function sheet(name, file, expectedSteps, retry = true) {
   let page;
   try {
     page = await openPage(`http://localhost:${PORT}/?view=demo&lesson=${name}&auto=1&pace=0&embed`, { width: 880, height: 620, scale: 1 });
-    await sleep(3500);
-    const n = await page.evaluate("exa.workspace.plan.filter((step) => step.id in exa.workspace.steps).length");
+    // Each step is checked before it's drawn, and a heavy one takes a while.
+    const count = () => page.evaluate("exa.workspace?.plan.filter((step) => step.id in exa.workspace.steps).length ?? 0");
+    let n = 0;
+    for (const until = Date.now() + 40_000; Date.now() < until && (n = await count()) < expectedSteps; ) await sleep(300);
+    await sleep(1500);
     if (n !== expectedSteps) throw new Error(`Expected ${expectedSteps} rendered steps, got ${n}`);
     const shots = [];
     for (let i = 0; i < n; i++) {

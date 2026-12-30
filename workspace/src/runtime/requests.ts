@@ -128,7 +128,7 @@ async function write(rt: WorkspaceRuntime, req: RequestOf<"write_step">) {
     ...(out.updated ? { updated: true } : {}),
     ...(tried?.fix.length ? { fix: tried.fix } : {}),
     ...(out.warnings.length ? { warnings: out.warnings } : {}),
-    ...(tried?.said.length ? { said: tried.said, check: "These are the numbers and words the learner will see. Check each against what you know, and that each is true at that setting, before moving on. A line given with two settings is said at both and everywhere between: work out what the picture shows at each, and split the line where it stops being true." } : {}),
+    ...(tried?.said.length ? { said: tried.said, check: "These are the numbers and words the learner will see. Check each against what you know, and that each is true at that setting, before moving on. A line given with two settings is said at both and everywhere between: work out what the picture shows at each, and split the line where it stops being true. Where a sentence switches at a limit, compare the numbers as they're shown, rounded: at 85.2 against 85.4 it says \"not boiling until 85\" beside an 85." } : {}),
     stage: summarise(rt, req.step),
     unwritten,
     next: tried?.fix.length ? "Fix what's under fix with one live edit (live:{edits}, revise:true, same step), then continue." : nextAfterWrite(out.warnings.length > 0, unwritten.length === 0, rt.workspace.figures, out.updated),

@@ -39,3 +39,13 @@ export async function writeRecord(record: InstallRecord): Promise<void> {
   await mkdir(dirname(paths.install()), { recursive: true });
   await writeFile(paths.install(), JSON.stringify(record, null, 2) + "\n");
 }
+
+/** Agents connected on an earlier run stay on the record, so remove undoes them too. One that failed this time may still be connected from before. */
+export function mergeAgents(before: AgentRecord[] = [], now: AgentRecord[]): AgentRecord[] {
+  const merged = new Map(before.map((a) => [a.id, a]));
+  for (const a of now) {
+    const was = merged.get(a.id);
+    merged.set(a.id, { ...was, ...a, mcp: a.mcp || !!was?.mcp });
+  }
+  return [...merged.values()];
+}

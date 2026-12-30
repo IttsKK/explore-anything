@@ -6,7 +6,7 @@ import { downloadApp, hasApp, installLocalApp } from "../app.ts";
 import type { Options } from "../args.ts";
 import { addClaudeSettings } from "../claude.ts";
 import { configureMcp } from "../mcp.ts";
-import { readRecord, writeRecord, type AgentRecord } from "../record.ts";
+import { mergeAgents, readRecord, writeRecord, type AgentRecord } from "../record.ts";
 import { checkConnectUrl, hostOf, removeConnect, writeConnect } from "../remote.ts";
 import { installServerFile } from "../server-file.ts";
 import { installSkill } from "../skill.ts";
@@ -103,7 +103,7 @@ export async function setup(opts: Options): Promise<void> {
       }
     }
     const remoteApp = connect ? hostOf(connect) : undefined;
-    await writeRecord({ version: VERSION, ...(appPath && !connect ? { appPath } : {}), serverPath, node, agents: records, ...(remoteApp ? { remoteApp } : {}), installedAt: new Date().toISOString() });
+    await writeRecord({ version: VERSION, ...(appPath && !connect ? { appPath } : {}), serverPath, node, agents: mergeAgents(previous?.agents, records), ...(remoteApp ? { remoteApp } : {}), installedAt: new Date().toISOString() });
   } catch (e) {
     s.error("Install failed");
     throw e;

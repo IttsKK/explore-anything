@@ -5,7 +5,8 @@ __EXA_KIT__((exa) => {
     const base = 10 ** Math.floor(Math.log10(raw));
     return base * [1, 2, 2.5, 5, 10].find((m) => base * m >= raw - 1e-12);
   };
-  const digitsOf = (step) => Math.min(4, Math.max(0, -Math.floor(Math.log10(step) + 1e-9), Math.abs(step * 100 - Math.round(step * 100)) < 1e-9 && Math.abs(step * 10 - Math.round(step * 10)) > 1e-9 ? 2 : 0));
+  /** As many decimals as it takes to write the step in full: 2.5 needs one. */
+  const digitsOf = (step) => { for (let d = 0; d < 4; d++) if (Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) < 1e-6) return d; return 4; };
   let made = 0;
 
   exa.plot = ({ x = 46, y = 20, w = 430, h = 330, xRange = [0, 10], yRange = [0, 10], xLabel = "", yLabel = "", xFormat, yFormat, grid = true } = {}) => {

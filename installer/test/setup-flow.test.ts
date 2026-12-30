@@ -21,7 +21,7 @@ vi.mock("../src/agents.ts", () => ({ detect: async () => [], filterAgents: (a: u
 vi.mock("../src/app.ts", () => ({ downloadApp: async () => "/Apps/Explore Anything.app", installLocalApp: async () => "/Apps/Explore Anything.app", hasApp: () => true }));
 vi.mock("../src/claude.ts", () => ({ addClaudeSettings: async () => {} }));
 vi.mock("../src/mcp.ts", () => ({ configureMcp: () => ({ ok: true }) }));
-vi.mock("../src/record.ts", () => ({ readRecord: async () => ({appPath:"/Apps/Explore Anything.app"}), writeRecord: async () => {} }));
+vi.mock("../src/record.ts", async (real) => ({ ...(await real<object>()), readRecord: async () => ({appPath:"/Apps/Explore Anything.app"}), writeRecord: async () => {} }));
 vi.mock("../src/remote.ts", () => ({ checkConnectUrl: (u: string) => u, hostOf: (u: string) => u, removeConnect: async () => {}, writeConnect: async () => {} }));
 vi.mock("../src/server-file.ts", () => ({ installServerFile: async () => "/s.mjs" }));
 vi.mock("../src/skill.ts", () => ({ installSkill: async () => ({ installed: [], failed: [] }) }));

@@ -39,7 +39,8 @@ export function drawCurves(board: JXG.Board, p: Palette, state: PlotState, displ
     const color = toneColor(p, f.tone);
     const look = f.dashed ? { strokeWidth: p.stroke2, dash: 2, strokeOpacity: 0.45 } : { strokeWidth: p.stroke };
     const graph = board.create("functiongraph", [(x: number) => fn()(x), from, to], { ...quiet, fixed: true, strokeColor: color, lineCap: "round", ...look }) as JXG.Curve;
-    if (!f.dashed) labels.curve((x) => piece()(x), x0, x1);
+    // A faint "before" curve may run behind a name; one with a name of its own may not.
+    if (!f.dashed || f.label) labels.curve((x) => piece()(x), x0, x1);
     if (display.labels && f.label) {
       // Spots along the visible end of the curve, just above or below it, square to it; a
       // little further out at each, for when shading or rectangles crowd the curve.

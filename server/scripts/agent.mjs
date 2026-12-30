@@ -12,8 +12,8 @@ import { join } from "node:path";
 
 const prompt = process.argv.slice(2).join(" ");
 if (!prompt) throw new Error("Usage: node server/scripts/agent.mjs <prompt>");
-// AGENT=codex or cursor runs that one instead (agent-codex.mjs, agent-cursor.mjs).
-if (process.env.AGENT === "codex" || process.env.AGENT === "cursor") {
+// AGENT=codex, cursor or antigravity runs that one instead (agent-codex.mjs and so on).
+if (["codex", "cursor", "antigravity"].includes(process.env.AGENT)) {
   await import(`./agent-${process.env.AGENT}.mjs`);
   // The imported script owns the child process and exit status.
 } else {
