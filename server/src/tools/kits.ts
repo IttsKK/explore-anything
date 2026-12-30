@@ -186,7 +186,9 @@ export function registerKitTools(server: McpServer, ctx: ToolContext): void {
           }),
         );
       }
-      return ok(describeKits(ctx.kits, "summary"));
+      // An agent that asks for everything, then sees no cat among the graphs, gives up: the scene it writes comes first.
+      const all = describeKits(ctx.kits, "summary");
+      return ok(live ? [{ id: "scene.live", use: YOURS }, ...all] : all);
     },
   );
 }
