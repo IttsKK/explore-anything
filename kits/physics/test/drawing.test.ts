@@ -55,7 +55,10 @@ describe("where the graph goes", () => {
 
   it("keeps the graph under a wide scene, and hides it in a short panel", () => {
     expect(areasFor(500, 440, true, 2.5, 8).side).toBe(false);
-    expect(areasFor(500, 250, true, 0.4, 8).graph).toBeUndefined();
+    expect(areasFor(500, 250, true, 2.5, 8).graph).toBeUndefined();
+    expect(areasFor(500, 150, true, 0.4, 8).graph).toBeUndefined();
+    // A tall, narrow scene keeps its size with the graph beside it.
+    expect(areasFor(500, 250, true, 0.4, 8).side).toBe(true);
     expect(areasFor(500, 440, false, 0.4, 8).graph).toBeUndefined();
   });
 });

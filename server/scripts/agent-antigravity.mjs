@@ -47,6 +47,6 @@ function show(event) {
   if (event.event === "result") {
     const r = event.result ?? {}, u = r.usage ?? {};
     console.log(`\n── reply (${Math.round(r.duration_seconds ?? 0)}s, tokens out ${u.output_tokens ?? 0}, in ${u.input_tokens ?? 0}, cached ${u.cache_read_tokens ?? 0}) ──\n${r.response ?? ""}`);
-    if (r.status && r.status !== "SUCCESS") console.log(`status ${r.status}`);
+    if (r.status && r.status !== "SUCCESS") console.log(`status ${r.status}: ${r.error ?? "no reason given"}`);
   }
 }

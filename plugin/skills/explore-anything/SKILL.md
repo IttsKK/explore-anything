@@ -1,6 +1,6 @@
 ---
 name: explore-anything
-description: Show, don't just tell. Open an Explore Anything lesson whenever seeing and doing would make an idea click better than a paragraph - why a formula is true, how something grows or changes, a counting pattern, a sum, a curve, motion over time, a shape or angle - in any subject the kits can draw, even when the user didn't ask to learn. Open it first, before explaining; never end a reply by offering one.
+description: Show, don't just tell. Use for any "why" or "how does it work" question and any "teach me", in any subject (why prices rise in a shortage, how lock picking works, whether a raise can cost money, why a formula is true), even when the user didn't ask to learn. Opens an Explore Anything lesson, a live picture they play with, in a window beside the chat. Open it first, before explaining; never answer in chat and then offer one. Not for simple facts, definitions or tasks.
 ---
 
 # Explore Anything

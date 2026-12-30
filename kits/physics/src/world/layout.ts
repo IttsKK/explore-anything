@@ -6,7 +6,8 @@ import { fitBounds, type Mapper } from "./view.ts";
  * under the scene, or beside it when that draws the scene noticeably bigger: a
  * tall scene (a drop from a height) in a wide panel. The choice depends only on
  * the panel and the setup's shape, so it holds still while a run plays or
- * glides. Below MIN_GRAPH_H the graph hides before the scene shrinks.
+ * glides. Below MIN_GRAPH_H the graph stands beside or
+ * hides, before the scene shrinks.
  */
 
 export interface Box {
@@ -31,6 +32,9 @@ const UNDER = 0.36;
 const BESIDE = 0.42;
 const MIN_GRAPH_H = 300;
 const MIN_BESIDE_W = 440;
+const MIN_BESIDE_H = 170;
+/** In a short panel, how much of its size the scene must keep for a graph to stand beside it. */
+const KEEP = 0.85;
 /** How much bigger beside must draw the scene before it's chosen. */
 const GAIN = 1.25;
 
@@ -38,14 +42,17 @@ const GAIN = 1.25;
 export function areasFor(w: number, h: number, graph: boolean, aspect: number, pad: number): Areas {
   const whole = { l: 0, t: 0, r: w, b: h };
   const shrink = (b: Box): Box => ({ l: b.l + pad, t: b.t + pad, r: b.r - pad, b: b.b - pad });
-  if (!graph || h < MIN_GRAPH_H) return { scene: whole, inner: shrink(whole), graph: undefined, side: false };
   const a = Math.max(0.05, aspect);
   const scaleOf = (sw: number, sh: number) => Math.min(sw / a, sh);
+  // Too short for a graph underneath: beside still works, where the scene keeps nearly all its size.
+  const short = h < MIN_GRAPH_H;
+  const roomBeside = w >= MIN_BESIDE_W && h >= MIN_BESIDE_H && scaleOf(w - Math.round(w * BESIDE) - 2 * pad, h - 2 * pad) >= KEEP * scaleOf(w - 2 * pad, h - 2 * pad);
+  if (!graph || (short && !roomBeside)) return { scene: whole, inner: shrink(whole), graph: undefined, side: false };
   const underH = Math.round(h * UNDER);
   const besideW = Math.round(w * BESIDE);
   const under = scaleOf(w - 2 * pad, h - underH - 2 * pad);
   const beside = scaleOf(w - besideW - 2 * pad, h - 2 * pad);
-  if (w >= MIN_BESIDE_W && beside > under * GAIN) {
+  if (short || (w >= MIN_BESIDE_W && beside > under * GAIN)) {
     const scene = { l: 0, t: 0, r: w - besideW, b: h };
     return { scene, inner: shrink(scene), graph: { l: w - besideW + pad, t: pad, r: w - pad, b: h - 4 }, side: true };
   }
