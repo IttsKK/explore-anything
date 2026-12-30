@@ -1,10 +1,12 @@
 // exa.cases: call it, then see. A few real cases, one at a time: they say what will happen, the picture does it.
-__EXA_KIT__((exa, { safely, row, say, post, tried }) => {
+__EXA_KIT__((exa, { safely, row, say, post, tried, redraw }) => {
   const dots = document.createElement("div");
   dots.className = "dots calls";
   dots.hidden = true;
   row.append(dots);
   let now;
+  // Each question sets the picture up for itself, so sliders under it would say something else: they wait until it's over.
+  const hold = (on) => post({ type: "calling", on });
   addEventListener("resize", () => { row.style.minHeight = ""; });
   exa.cases = (list, { reset, done } = {}) => {
     if (!Array.isArray(list) || !list.length) throw new Error("exa.cases takes a list: [{ask, options, answer, show, why}]");
@@ -32,16 +34,18 @@ __EXA_KIT__((exa, { safely, row, say, post, tried }) => {
     const ask = () => {
       clean();
       open = true;
+      run.quiet = false;
       const c = list[at];
       dots.children[at].className = "is";
       reset?.();
       c.begin?.();
       say.textContent = c.ask;
+      run.quiet = true;
       for (const o of c.options) press(o, () => call(o));
     };
     const call = safely(async (o) => {
       if (!open) return;
-      open = false;
+      open = run.quiet = false;
       const c = list[at], mine = ++turn;
       const good = o === c.answer;
       if (good) right++;
@@ -53,27 +57,28 @@ __EXA_KIT__((exa, { safely, row, say, post, tried }) => {
       await c.show(good);
       if (mine !== turn) return;
       say.textContent = `${good ? "Right." : "Not this one."} ${c.why}`;
+      run.quiet = true;
+      run.late = undefined;
       if (at < list.length - 1) press("Next one", () => { at++; ask(); }, true);
       else {
         // The last one's reason stays up until they've read it; what done() says comes on a press.
         post({ type: "record", text: `Called ${right} of ${list.length} right` });
-        const why = say.textContent;
         done?.({ right, of: list.length });
         row.classList.remove("calling");
-        const end = say.textContent === why ? `${right} of ${list.length} right.` : say.textContent;
-        say.textContent = why;
-        press("How did I do?", () => { clean(); say.textContent = end; press("Start again", () => run.start()); }, true);
+        const end = run.late || `${right} of ${list.length} right.`;
+        press("How did I do?", () => { clean(); redraw(); run.quiet = false; hold(false); say.textContent = end; press("Start again", () => run.start()); }, true);
       }
     });
     const run = {
       start() {
         at = 0; right = 0; turn++;
+        hold(true);
         row.classList.add("toured", "calling");
         dots.hidden = false;
         dots.replaceChildren(...list.map(() => document.createElement("i")));
         ask();
       },
-      stop() { turn++; open = false; clean(); row.style.minHeight = ""; row.classList.remove("calling"); dots.hidden = true; if (now === run) now = undefined; },
+      stop() { turn++; open = run.quiet = false; clean(); hold(false); row.style.minHeight = ""; row.classList.remove("calling"); dots.hidden = true; if (now === run) now = undefined; },
       get on() { return now === run; },
       get right() { return right; },
       /** For the check: every case, answered wrong and right in turn. */

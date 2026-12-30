@@ -10,8 +10,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     permissions: { contents: write }
+    outputs: { app: "${{ steps.app.outputs.app }}" }
     steps:
       - uses: actions/checkout@v7
+      - id: app
+        run: echo "app=$(jq .macApp protocol/src/project.json)" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm }
@@ -21,8 +24,10 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Explore Anything $GITHUB_REF_NAME" --generate-notes
         env: { GH_TOKEN: "${{ github.token }}" }
 
+  # Skipped until "macApp" is on in protocol/src/project.json: that needs Apple's signing secrets.
   mac:
     needs: check
+    if: needs.check.outputs.app == 'true'
     runs-on: macos-latest
     permissions: { contents: write }
     strategy: { matrix: { include: [{ target: aarch64-apple-darwin, arch: arm64 }, { target: x86_64-apple-darwin, arch: x64 }] } }
@@ -57,7 +62,8 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
 
   publish:
-    needs: mac
+    needs: [check, mac]
+    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.mac.result == 'success' || needs.mac.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions: { contents: write, id-token: write }
     steps:

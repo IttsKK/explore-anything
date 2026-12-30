@@ -3,6 +3,7 @@ import raw from "./project.json" with { type: "json" };
 /**
  * Where Explore Anything lives in public, in one place (project.json; scripts read the same file).
  * `published`: the site and repo are up, so links to them work. Until then nothing offers a link that goes nowhere.
+ * `macApp`: a signed Mac app is attached to releases, so setup downloads it. Without it, lessons open in the browser there too.
  */
 export const project = {
   ...raw,

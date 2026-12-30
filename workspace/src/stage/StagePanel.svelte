@@ -86,7 +86,7 @@
       {held}
       current={rt.current}
       model={rt.model}
-      locked={(n) => !!rt.touring || controlLocked(rt, n)}
+      locked={(n) => !!rt.touring || !!rt.calling || controlLocked(rt, n)}
       playing={rt.playing}
       unplaced={guess}
       onchange={(n, v, s) => rt.setValue(n, v, s)}
@@ -98,6 +98,7 @@
 
 <style>
   .stage { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--exa-stock); border-radius: var(--exa-radius-lg); padding: 12px 14px 10px; }
+  @container exa-window (max-width: 479.98px) { .stage { padding-inline: 6px; } .stage > :global(.controls), .stage > :global(.readouts) { padding-inline: 8px; } }
   .stage.dense { padding-block: 8px 6px; }
   /* Everything on the panel keeps to the grid's width, centred, however wide the window. */
   .stage > :global(*) { width: 100%; max-width: var(--inner); margin-inline: auto; box-sizing: border-box; }

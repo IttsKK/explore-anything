@@ -90,7 +90,7 @@
   {#if mode === "ask"}
     <div class="words">
       <h3>{mixed ? "Start with a mixed-up cube" : "Show it your cube"}</h3>
-      <p>{trouble ? FAIL[trouble] : `${mixed ? "If yours is solved, turn it about 20 times first, any way you like. Then hold" : "Hold"} it up to the camera and turn it when it says. The picture never leaves this computer.`}</p>
+      <p>{trouble ? FAIL[trouble] : `${mixed ? "If yours is solved, turn it about 20 times first, any way you like. Then hold" : "Hold"} it up to the camera and turn it when it says. The picture stays on your device.`}</p>
     </div>
     <div class="ways">
       {#if trouble !== "none"}<button class="main" onclick={scan}>{trouble ? "Try the camera again" : "Scan my cube"}</button>{/if}

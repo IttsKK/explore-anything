@@ -97,5 +97,8 @@
   .icon:active { transform: scale(0.94); }
   /* Sits where the title starts, so the title moves over by the button and its gap. */
   .home { flex: none; margin: 0 -4px 0 -6px; }
+  @container exa-window (max-height: 440px) { .header { height: 34px; } }
+  /* Nothing can hover here, so it's always shown. */
+  @media (hover: none) { .header > * { opacity: 1; } .spark, .icon:not(.on) { display: none; } .header .icon.on { opacity: 1; pointer-events: auto; } }
   @media (prefers-reduced-motion: reduce) { .header > *, .icon { transition: none; } }
 </style>

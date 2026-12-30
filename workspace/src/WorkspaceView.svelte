@@ -116,6 +116,11 @@
     .lesson.bare { grid-template-rows: minmax(0, 1fr); }
     .bare :global(.stage) { display: none; }
   }
+  /* A phone: the picture gets the width, not the space round it. */
+  @container exa-window (max-width: 479.98px) {
+    .lesson { padding: 0 6px 10px; }
+    .lesson :global(.steps) { padding-inline: 8px; }
+  }
   /* A big window (full screen): the steps read a size up, in a column that grows to match. */
   @container exa-window (min-width: 1440px) and (min-height: 860px) {
     .lesson { grid-template-columns: minmax(0, 1fr) clamp(250px, 26%, 420px); }

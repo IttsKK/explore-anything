@@ -9,10 +9,10 @@ import { VERSION } from "./version.ts";
 
 /**
  * Where release builds are downloaded from: one zip per platform, attached to
- * the release for this installer's version, once the repository is public;
+ * the release for this installer's version, once there's a signed app;
  * EXPLORE_RELEASE_BASE overrides it (e.g. for testing a local server).
  */
-export const RELEASE_BASE: string | undefined = project.published ? `${project.github}/releases/download/v{version}` : undefined;
+export const RELEASE_BASE: string | undefined = project.published && project.macApp ? `${project.github}/releases/download/v{version}` : undefined;
 
 /** The asset name for this machine, e.g. "Explore-Anything-macos-arm64.zip". */
 export function assetName(): string {
@@ -45,7 +45,7 @@ export async function installLocalApp(source: string): Promise<string> {
 /** Downloads the app for this machine and installs it, returning its installed path. */
 export async function downloadApp(): Promise<string> {
   const base = process.env.EXPLORE_RELEASE_BASE ?? RELEASE_BASE;
-  if (!base) throw new Error("The Explore Anything app hasn't been published yet. For a local build, run setup with --app <path to Explore Anything.app>.");
+  if (!base) throw new Error("The Explore Anything app isn't out yet. For a local build, run setup with --app <path to Explore Anything.app>.");
   const url = `${base.replace("{version}", VERSION).replace(/\/$/, "")}/${assetName()}`;
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Couldn't download the Explore Anything app (${response.status} from ${url}).`);

@@ -109,6 +109,8 @@ for (const name of keep.sort()) {
   const d = strokes(set.icons[name].body);
   if (d) paths[name] = d;
 }
+// People who ask for a bolt mean lightning; the set's own is the kind with a nut.
+paths.bolt = "M13.25 2.75L5.5 13.25h5.75L10.25 21.25L18.5 10.5h-6.25z";
 const names = Object.keys(paths);
 // One file per first letter, so a drawing loads only the few it uses.
 rmSync(join(out, "shards"), { recursive: true, force: true });

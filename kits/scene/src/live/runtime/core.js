@@ -90,6 +90,7 @@
     last = t;
     if (dt > 0 && !restarting) advance(dt);
     if (tight.size) snug();
+    else if (small > 1 && performance.now() - grewAt > 350) grow();
     realFrame(frame);
   }
   if (!checking) realFrame(frame);
@@ -169,6 +170,8 @@
     if (!(k > 0)) return;
     small = Math.min(1.2, Math.max(1, 0.82 / k));
     svg.style.setProperty("--small", String(small));
+    grewAt = -1e9;
+    if (!phone()) for (const e of svg.querySelectorAll("text, [data-boxed]")) if (grown.delete(e)) { e.style.removeProperty("--small"); e.style.translate = ""; }
     svg.style.clipPath = `inset(${(svg.clientHeight - H * k) / 2}px ${(svg.clientWidth - W * k) / 2}px round 10px)`;
     const at = Math.min(1, Math.max(0.72, k * 1.1));
     const [from, to] = [left, left + W * k];
@@ -197,6 +200,11 @@
   /** Words made larger for a small window that would run past the picture's edge: only as large as fits. */
   const tight = new Set();
   function snug() {
+    if (phone()) {
+      // A counter writes its words every frame; its room is looked at a few times a second.
+      if (grewAt < 0 || performance.now() - grewAt > 120) { tight.clear(); grow(); }
+      return;
+    }
     if (small > 1 && tight.size) {
       const { k, left } = stageBox(), right = left + W * k;
       for (const t of tight) {
@@ -211,6 +219,109 @@
       }
     }
     tight.clear();
+  }
+  /** Each word's own size, before a small window changes it. */
+  const sizes = new WeakMap();
+  /** How much larger each is drawn now, and since when there's been room for more. */
+  const grown = new WeakMap();
+  /** On a phone, words are drawn this big if there's room, in CSS pixels. */
+  const READABLE = 10.5;
+  let grewAt = -1e9;
+  /** Outlines (a coil, a rail) are walls for words only while they stand still: a turning spoke or a growing curve isn't. */
+  const stoodAt = new WeakMap();
+  function still(e) {
+    const b = e.getBoundingClientRect(), at = [b.left, b.top, b.width, b.height].map(Math.round).join(), was = stoodAt.get(e);
+    if (was?.at === at) return grewAt - was.since > 900;
+    stoodAt.set(e, { at, since: grewAt });
+    return false;
+  }
+  const phone = () => !checking && small > 1 && stageBox().k * 13 * small < READABLE;
+  /**
+   * On a phone a wide picture is under half its size. Each word grows until it can be read or is about to
+   * touch another word, a shape beside it, the side of the shape it's in, or the picture's edge.
+   */
+  function grow() {
+    grewAt = performance.now();
+    const { k, left, top } = stageBox();
+    if (!phone()) return;
+    const edge = [left + 2, top + 1, left + W * k - 2, top + H * k - 1];
+    const boxOf = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+    const words = [];
+    for (const t of svg.querySelectorAll("text")) {
+      const size = sizes.get(t);
+      if (!size || !t.textContent.trim() || !shownIn(t)) continue;
+      const own = t.parentNode.dataset?.boxed ? t.parentNode : t;
+      const { by: now = Number(own.style.getPropertyValue("--small")) || small, dx = 0, dy = 0 } = grown.get(own) ?? {};
+      const b = boxOf(own), w = (b[2] - b[0]) / now, h = (b[3] - b[1]) / now;
+      // Turned on its side, or off the picture: left as it is.
+      if (!(w > 0) || h > size * k * 2.6 || b[0] > edge[2] || b[2] < edge[0]) continue;
+      const anchor = own === t ? t.getAttribute("text-anchor") : "middle", y = (b[1] + b[3]) / 2 - dy;
+      const x = (anchor === "end" ? b[2] : anchor === "middle" ? (b[0] + b[2]) / 2 : b[0]) - dx;
+      // Letters don't fill their line: two rows may come that much closer.
+      const tall = own === t ? h * 0.38 : h / 2;
+      const at = (by, dx = 0, dy = 0) => { const ww = w * by, x1 = x + dx - (anchor === "end" ? ww : anchor === "middle" ? ww / 2 : 0); return [x1, y + dy - tall * by, x1 + ww, y + dy + tall * by]; };
+      words.push({ own, at, by: 1, dx: 0, dy: 0, was: [dx, dy], most: Math.max(small, Math.min(2.4, READABLE / (size * k))), h: h * 1.3, like: `${size}|${t.style.fontWeight}|${anchor}`, inside: [], beside: [], apart: [], y });
+    }
+    if (!words.length || words.length > 120) return;
+    const meets = (a, b, gap = 0) => a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] && b[1] < a[3];
+    const holds = (a, b) => a[0] <= b[0] && a[1] <= b[1] && a[2] >= b[2] && a[3] >= b[3];
+    // What a word may not grow over: filled shapes, buttons, and the short lines and arrows of a legend. Long lines pass behind words.
+    const shapes = [...svg.querySelectorAll("rect,circle,path,line")].slice(0, 700).filter((e) => !e.closest("defs,clipPath,[data-boxed]") && !e.dataset.glow && (e.tagName === "line" || (e.style.fill !== "none" && e.style.fill !== "") || (e.style.stroke !== "none" && parseFloat(e.style.strokeWidth) >= 3 && still(e))) && shownIn(e));
+    for (const [e, b] of [...shapes.map((e) => [e, boxOf(e)]), ...[...over.children].filter((e) => !e.hidden).map((e) => [e, boxOf(e)])]) {
+      const across = Math.max(b[2] - b[0], b[3] - b[1]);
+      if (e.tagName === "line") { if (across > 45) continue; b[1] -= 1; b[3] += 1; }
+      const vast = (b[2] - b[0]) * (b[3] - b[1]) > 0.5 * W * H * k * k;
+      for (const w of words) {
+        const here = w.at(1);
+        // A legend's words stay on the row of their line or dot.
+        if (across < 45 && b[2] <= here[0] && here[0] - b[2] < 14 && b[1] < here[3] && here[1] < b[3]) w.h = 0;
+        // Touching it by a letter as drawn, it still has to come off it.
+        if (!meets(here, b) || (e.style.fill === "none" && Math.min(here[2] - b[0], b[2] - here[0]) < (here[2] - here[0]) * 0.2)) w.beside.push(b);
+        else if (!vast && (e.tagName === "rect" || e.tagName === "circle") && holds(b, w.at(1))) w.inside.push(b);
+      }
+    }
+    // A number centred on its tick, or a row of centred names, says where it is: it isn't moved sideways off that.
+    for (const w of words) w.fixed = w.like.endsWith("|middle") && (/^[−-]?[\d.,]+\s?\S{0,5}$/.test(w.own.textContent.trim()) || words.filter((o) => o.like === w.like && Math.abs(o.y - w.y) < 1.5).length > 2);
+    for (const w of words) w.apart = words.filter((o) => o !== w && !meets(w.at(1), o.at(1)));
+    const clear = (w, by, dx, dy) => {
+      const b = w.at(by, dx, dy);
+      return holds(edge, b) && w.inside.every((s) => holds(s, [b[0] - 1, b[1], b[2] + 1, b[3]])) && !w.beside.some((s) => meets(b, s, 2)) && !w.apart.some((o) => meets(b, o.at(o.by, o.dx, o.dy), 3));
+    };
+    /** Where it could stand at this size: where it is, or a nudge away. */
+    const spot = (w, by) => {
+      if (clear(w, by, w.dx, w.dy)) return [w.dx, w.dy];
+      if (clear(w, by, ...w.was)) return w.was;
+      for (const far of [3, 6, 10, 15]) for (const [dx, dy] of [[-far, 0], [far, 0], [0, -far], [0, far]]) if (Math.abs(dy) <= w.h && !(dx && w.fixed) && clear(w, by, dx, dy)) return [dx, dy];
+    };
+    // All a little at a time, so neighbours share the room between them.
+    for (let going = true; going; ) {
+      going = false;
+      for (const w of words) if (w.by < w.most && !w.stuck) {
+        const next = Math.min(w.most, w.by * 1.06), to = spot(w, next);
+        if (to) { w.by = next; [w.dx, w.dy] = to; going = true; } else w.stuck = true;
+      }
+    }
+    // No room at all: a little larger regardless, unless that runs off the picture.
+    for (const w of words) if (w.by < small) {
+      const b = w.at(small), past = Math.max(edge[0] - b[0], b[2] - edge[2], 0);
+      if (!past && !w.beside.some((s) => meets(b, s)) && !w.apart.some((o) => meets(b, o.at(o.by, o.dx, o.dy)))) Object.assign(w, { by: small, dx: 0, dy: 0 });
+    }
+    // Words of a kind stay the same size where that costs little: a scale's numbers, a row of names.
+    const kinds = new Map();
+    for (const w of words) kinds.set(w.like, Math.min(kinds.get(w.like) ?? 9, w.by));
+    for (const w of words) if (kinds.get(w.like) >= w.by * 0.82) w.by = kinds.get(w.like);
+    // Settled, a word that fits where it was drawn goes back there.
+    for (const w of words) if ((w.dx || w.dy) && clear(w, w.by, 0, 0)) w.dx = w.dy = 0;
+    for (const w of words) {
+      const { own, by, dx, dy } = w;
+      const was = grown.get(own);
+      // Smaller at once, before anything touches; larger only when the room has lasted, so moving names don't pulse.
+      if (was && (by > was.by * 1.08 || ((dx !== was.dx || dy !== was.dy) && clear(w, was.by, was.dx, was.dy)))) { if (!was.room) { was.room = grewAt; continue; } if (grewAt - was.room < 1200) continue; }
+      else if (was && by > was.by * 0.97 && dx === was.dx && dy === was.dy) { was.room = 0; continue; }
+      grown.set(own, { by, dx, dy, room: 0 });
+      own.style.setProperty("--small", by.toFixed(3));
+      own.style.translate = dx || dy ? `${f1(dx / k)}px ${f1(dy / k)}px` : "";
+    }
   }
   const over = document.getElementById("over");
   const resized = new ResizeObserver(() => realFrame(fit));
@@ -273,6 +384,8 @@
     for (const body of bodied) {
       if (!body.isConnected) { bodied.delete(body); continue; }
       const back = body.getScreenCTM();
+      // An outline or an arch that goes round it isn't on it.
+      if (el.style.fill === "none") { const [a, c] = [el.getBoundingClientRect(), body.getBoundingClientRect()]; if (a.width > c.width || a.height > c.height) continue; }
       if (body !== el && back && body.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && body.isPointInFill(mid.matrixTransform(back.inverse()))) return !papered(body, el, mid);
     }
     return false;
@@ -354,7 +467,31 @@
   function label(el, text, x, y, size, weight, fill) {
     attr(el, { x: f1(x), y: f1(y), "text-anchor": "middle", "dominant-baseline": "central" });
     Object.assign(el.style, { fontSize: `calc(${size}px * var(--small, 1))`, fontWeight: weight, fill, stroke: "none" });
+    sizes.set(el, size);
     write(el, text);
+  }
+  /** A car from the side, wheels on the ground at its x, y: they turn as it goes along. */
+  function sideCar(el, p) {
+    const [body, glass, post, back, front] = kids(el, "path", "path", "line", "g", "g");
+    const [x, y, s] = [num(p, "x"), num(p, "y"), num(p, "size", 60) / 60];
+    const at = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${f1(x + a * s)} ${f1(y + b * s)}`);
+    attr(body, { d: at("M-30 -7L-30 -13Q-30 -16 -26 -16.5L-20 -17Q-15 -26 -8 -26L4 -26Q10 -26 16 -17.5L25 -15.5Q30 -14.5 30 -10L30 -7Q30 -5 28 -5L-28 -5Q-30 -5 -30 -7Z") });
+    shaped(body, p, { fill: "muted", stroke: /^(white|silver|surface)$/.test(p.fill) ? "muted" : "none", width: 1.25 });
+    attr(glass, { d: at("M-15.5 -17Q-12 -23.5 -7.5 -23.5L3.5 -23.5Q7.5 -23.5 12 -17Z") });
+    glass.style.fill = "var(--exa-stock)"; glass.style.opacity = 0.8;
+    attr(post, { x1: f1(x - 2 * s), y1: f1(y - 23.5 * s), x2: f1(x - 2 * s), y2: f1(y - 17 * s) });
+    post.style.stroke = body.style.fill; post.style.strokeWidth = 2 * s;
+    for (const [wheel, across] of [[back, -17], [front, 17]]) {
+      const [tyre, hub, a, b] = kids(wheel, "circle", "circle", "line", "line"), r = 6.5 * s, cx = x + across * s, cy = y - r;
+      attr(tyre, { cx: f1(cx), cy: f1(cy), r: f1(r) });
+      attr(hub, { cx: f1(cx), cy: f1(cy), r: f1(r * 0.55) });
+      tyre.style.fill = paint("black"); hub.style.fill = paint("silver");
+      [a, b].forEach((l, i) => {
+        const turn = x / r + (i * Math.PI) / 2, [c, d] = [Math.cos(turn) * r * 0.5, Math.sin(turn) * r * 0.5];
+        attr(l, { x1: f1(cx - c), y1: f1(cy - d), x2: f1(cx + c), y2: f1(cy + d) });
+        l.style.stroke = paint("black"); l.style.strokeWidth = f1(1.2 * s);
+      });
+    }
   }
   const KINDS = {
     rect: ["rect", (el, p) => { attr(el, { x: num(p, "x"), y: num(p, "y"), width: Math.max(0, num(p, "w", 10)), height: Math.max(0, num(p, "h", 10)), rx: p.r ?? 4 }); shaped(el, p, { fill: outlined(p) ? "none" : "muted" }); }],
@@ -384,6 +521,7 @@
       attr(el, { x: f1(num(p, "x")), y: f1(num(p, "y")), "text-anchor": { center: "middle", middle: "middle", right: "end", end: "end" }[p.align ?? p.anchor] ?? "start", "dominant-baseline": "central" });
       const size = Math.min(30, Math.max(11, p.size ?? 13));
       el.style.fontSize = `calc(${size}px * var(--small, 1))`;
+      sizes.set(el, size);
       el.style.fontWeight = p.bold ? 700 : size > 18 ? 700 : 500;
       el.style.fill = paint(p.tone ?? p.fill ?? "text");
       // A halo in the panel's colour keeps a label readable where it crosses a line.
@@ -425,6 +563,7 @@
       for (const e of [body, head]) shaped(e, p, { fill: "muted", stroke: "none", width: 1.5 });
     }],
     car: ["g", (el, p) => {
+      if (p.side) return sideCar(el, p);
       const [body, front, back] = kids(el, "rect", "rect", "rect");
       const [x, y, s] = [num(p, "x"), num(p, "y"), num(p, "size", 24) / 24];
       attr(body, { x: f1(x - 12 * s), y: f1(y - 6.5 * s), width: 24 * s, height: 13 * s, rx: 4 * s });
@@ -525,14 +664,16 @@
       el.style.cursor = "grab";
       el.style.touchAction = "none";
       grabs.push({ part: this, el, move: safely(move), end: safely((...at) => end?.(...at)) });
-      let held = false;
-      el.addEventListener("pointerdown", (e) => { held = true; hold(true); el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing"; e.preventDefault(); });
-      el.addEventListener("pointermove", safely((e) => { if (held) { const at = point(e); move(at.x, at.y); } }));
+      let held = false, moved = false, from;
+      el.addEventListener("pointerdown", (e) => { held = true; moved = false; from = [e.clientX, e.clientY]; hold(true); el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing"; e.preventDefault(); });
+      el.addEventListener("pointermove", safely((e) => { // A press that doesn't go anywhere is no drag: nothing hops to the pointer, and nothing is taken as their answer.
+        if (held && (moved ||= Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 3)) { const at = point(e); move(at.x, at.y); } }));
       const up = safely((e) => {
         if (!held) return;
         held = false;
         hold(false);
         el.style.cursor = "grab";
+        if (!moved) return;
         const at = point(e);
         end?.(at.x, at.y);
         if (pending.size) for (const [n, v] of pending) post({ type: "set", name: n, value: v, done: true });
@@ -759,8 +900,11 @@
     /** One line of plain words beside the buttons, for what just happened. */
     status(text = "") {
       // A walkthrough has the line to itself: what the scene would say about its settings comes after.
+      const words = tidy(text);
       if (walk?.on) return;
-      const words = tidy(text); if (say.textContent !== words) say.textContent = words;
+      // So have a question and the reason for its answer, until they press on.
+      if (calls?.quiet) { calls.late = words; return; }
+      if (say.textContent !== words) say.textContent = words;
     },
     /** fn("A") for each letter typed on the learner's keyboard, "Backspace" for that. */
     typing(fn) { if (!typists.length) post({ type: "typing" }); typists.push(fn); },
@@ -842,7 +986,7 @@
   const fields = [];
   let step;
   const shots = {};
-  window.__EXA_KIT__ = (install) => install(exa, { kinds: KINDS, NS, f1, num, paint, post, shots, tour: (w) => ((walk = w).step = step), tried: (c) => { calls = c; }, over, fit, fields, values, changed, walking: () => !!walk?.on, checking, safely, row, say, fixes, touched: () => touched, svg, layers, colour: (c) => rgbOf(paint(c)), point });
+  window.__EXA_KIT__ = (install) => install(exa, { kinds: KINDS, NS, f1, num, paint, post, shots, tour: (w) => ((walk = w).step = step), tried: (c) => { calls = c; }, over, fit, fields, values, changed, walking: () => !!walk?.on, checking, safely, redraw: () => { if (Object.keys(values).length) for (const w of watchers) watch(() => safely(w.fn)(values)); }, row, say, fixes, touched: () => touched, svg, layers, colour: (c) => rgbOf(paint(c)), point });
   window.exa = exa;
 
   // ---- checking: run it, move every slider, press every button, and look ----
@@ -931,6 +1075,18 @@
     }
     return [...new Set([...texts.map((t) => t.text), say.textContent].filter((t) => /\d/.test(t)))].slice(0, 14);
   }
+  /** A line's own path, worked out from its ends, through this box. */
+  function runs(l, x1, x2, y1, y2) {
+    const m = l.getScreenCTM();
+    const [p, q] = [1, 2].map((n) => new DOMPoint(l[`x${n}`].baseVal.value, l[`y${n}`].baseVal.value).matrixTransform(m));
+    let [from, to] = [0, 1];
+    for (const [a, d, lo, hi] of [[p.x, q.x - p.x, x1, x2], [p.y, q.y - p.y, y1, y2]]) {
+      if (Math.abs(d) < 1e-6) { if (a < lo || a > hi) return false; continue; }
+      const [u, v] = [(lo - a) / d, (hi - a) / d];
+      from = Math.max(from, Math.min(u, v)); to = Math.min(to, Math.max(u, v));
+    }
+    return from < to;
+  }
   /** Labels with something solid on top of them right now. */
   function covered() {
     const out = [];
@@ -951,18 +1107,29 @@
       const name = cut(t.textContent.trim());
       if (!name || out.includes(name) || !shownIn(t) || behind(t)) continue;
       const b = t.getBoundingClientRect(), [x1, x2, y1, y2] = [b.left + 3, b.right - 3, b.top + b.height * 0.3, b.bottom - b.height * 0.3];
-      if (lines.some((l) => {
-        if (!(t.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
-        const m = l.getScreenCTM();
-        const [p, q] = [1, 2].map((n) => new DOMPoint(l[`x${n}`].baseVal.value, l[`y${n}`].baseVal.value).matrixTransform(m));
-        let [from, to] = [0, 1];
-        for (const [a, d, lo, hi] of [[p.x, q.x - p.x, x1, x2], [p.y, q.y - p.y, y1, y2]]) {
-          if (Math.abs(d) < 1e-6) { if (a < lo || a > hi) return false; continue; }
-          const [u, v] = [(lo - a) / d, (hi - a) / d];
-          from = Math.max(from, Math.min(u, v)); to = Math.min(to, Math.max(u, v));
-        }
-        return from < to;
-      })) out.push(name);
+      if (lines.some((l) => t.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING && runs(l, x1, x2, y1, y2))) out.push(name);
+    }
+    return out;
+  }
+  /** Words with the edge of a solid shape behind them that wasn't there as the step opened. */
+  const settled = new WeakMap();
+  function edged(opening = false) {
+    const out = [];
+    const all = W * H * stageBox().k ** 2;
+    const lines = [...svg.querySelectorAll("line")].slice(0, 160).filter((l) => shownIn(l) && Number(l.style.opacity || 1) > 0.5 && !l.style.strokeDasharray && parseFloat(l.style.strokeWidth || "2") >= 2);
+    for (const t of svg.querySelectorAll("text")) {
+      // A card's number or a key's note goes about with its own thing, and passes over others.
+      if (t.parentNode !== svg || t.textContent.trim().length < 4 || !shownIn(t) || behind(t)) continue;
+      const b = t.getBoundingClientRect(), points = [0.08, 0.3, 0.5, 0.7, 0.92], under = new Map();
+      for (const k of points) for (const e of document.elementsFromPoint(b.left + b.width * k, (b.top + b.bottom) / 2)) {
+        if (!svg.contains(e) || e === svg || !/^(rect|circle|path)$/.test(e.tagName) || e.dataset.glow || e.closest("[data-boxed]") || e.getAttribute("fill") === "transparent" || e.style.fill === "none" || Number(e.style.opacity || 1) < 0.6 || !shownIn(e)) continue;
+        under.set(e, (under.get(e) ?? 0) + 1);
+      }
+      for (const [e, n] of under) if (n === points.length) under.delete(e);
+      else { const r = e.getBoundingClientRect(); if (r.width * r.height > all * 0.3) under.delete(e); }
+      for (const l of lines) { const half = (parseFloat(l.style.strokeWidth || "2") / 2) * stageBox().k; if (runs(l, b.left + 2 - half, b.right - 2 + half, b.top + b.height * 0.2 - half, b.bottom - b.height * 0.2 + half)) under.set(l, 1); }
+      if (opening) settled.set(t, new Set(under.keys()));
+      else if ([...under.keys()].some((e) => !settled.get(t)?.has(e))) out.push(cut(t.textContent.trim()));
     }
     return out;
   }
@@ -1004,6 +1171,16 @@
         await breathe();
       }
     };
+    /** Lets it run, counting each second which words had something over them, or its edge behind them. */
+    const overWords = async (seconds, hidden, crossed) => {
+      for (let i = 0; i < seconds; i++) {
+        await run(1);
+        for (const [found, seen] of [[covered(), hidden], [edged(), crossed]]) for (const t of new Set(found)) seen.set(t, (seen.get(t) ?? 0) + 1);
+      }
+    };
+    /** Once for each word: where it was seen first is enough to go and move it. */
+    const told = new Set();
+    const through = (t, when) => { if (!told.has(t)) notes.add(`Something slides behind "${t}" ${when}, so its edge shows through the words: keep what moves clear of them`); told.add(t); };
     const buttons = () => [...document.querySelectorAll("#row button:not(.sound):not(.key):not(.step):not(.case), #over button")];
     const snap = (when) => shots.take?.(when, say.textContent, buttons().filter((b) => !b.hidden && b.parentNode === row && !row.classList.contains("walking")).map((b) => b.textContent));
     fit();
@@ -1062,7 +1239,8 @@
       snap(when);
       if (i < calls.size - 1) calls.next();
     }
-    if (calls?.on) calls.start();
+    // Over: the picture goes back to what the sliders say.
+    if (calls?.on) calls.next();
     const started = clock();
     // A fluid works itself out in here too: it gets the time for that, and the author isn't told their code is slow.
     const room = layers.length ? 2 : 1;
@@ -1080,10 +1258,12 @@
         const many = buttons().filter((b) => !b.hidden && b.parentNode === row).length;
         if (many > 3) fixes.add(`${many} buttons in a row is a control panel, not a picture. Let the learner tap or drag the thing itself (part.click, part.drag), and keep at most two buttons`);
         fills();
+        edged(true);
         for (const t of covered()) fixes.add(`Something is drawn over "${t}" as the step opens: move one of them`);
       }
       else for (const t of covered()) notes.add(`Something is drawn over "${t}" ${when}: give the label room for that`);
       seen.push({ when, numbers: look(when), out: { ...outs } });
+      if (at !== cases[0].values) for (const t of edged()) through(t, when);
       if (at === cases[0].values || cases.length < 4) snap(walk && at === cases[0].values ? "then it's the learner's" : when);
       drawn.push(visible() + row.textContent + JSON.stringify(outs));
       if (clock() - started > 1800 * room) break;
@@ -1096,13 +1276,24 @@
       const when = `after "${b.textContent}"`;
       b.click();
       // Passing over a label is fine; stopping on it, or coming back to it, isn't.
-      const hidden = new Map();
-      for (let i = 0; i < 6; i++) { await run(1); for (const t of new Set(covered())) hidden.set(t, (hidden.get(t) ?? 0) + 1); }
+      const hidden = new Map(), crossed = new Map();
+      await overWords(6, hidden, crossed);
       for (const [t, times] of hidden) if (times > 1) notes.add(`Something keeps covering "${t}" ${when}: give what moves its own track, clear of the words`);
       frames += 180;
       await null;
       seen.push({ when, numbers: look(when), out: { ...outs } });
       if (b === buttons()[0] || b.classList.contains("primary")) snap(`6 s ${when}`);
+      // And pressed again, as people do: what a second press adds has to have room too.
+      if (b.isConnected && !b.hidden && !b.disabled && !errors.length && clock() - started < 2300 * room) {
+        const before = new Set(hidden.keys());
+        turn = 0;
+        b.click();
+        await overWords(3, hidden, crossed);
+        frames += 90;
+        look(`after "${b.textContent}" twice`);
+        for (const [t, times] of hidden) if (times > 1 && !before.has(t)) notes.add(`Something keeps covering "${t}" after "${b.textContent}" is pressed twice: give what moves its own track, clear of the words`);
+      }
+      for (const [t, times] of crossed) if (times > 1) through(t, when);
     }
     // What they might type: nothing, a little, and as much as fits.
     for (const f of fields) {
@@ -1144,7 +1335,7 @@
     take(cases[0].values);
     // Each button again with the sliders at their ends: words written for the start often aren't true there.
     const elsewhere = [...tapped];
-    for (const { when, values: at } of cases.slice(1)) for (const name of buttons().filter((b) => !b.hidden && !b.disabled).map((b) => b.textContent)) {
+    for (const { when, values: at } of cases.slice(1).filter((c) => !c.all)) for (const name of buttons().filter((b) => !b.hidden && !b.disabled).map((b) => b.textContent)) {
       if (errors.length || clock() - started > 2900 * room) break;
       turn = 0;
       take(at);
@@ -1152,7 +1343,10 @@
       const b = buttons().find((x) => x.textContent === name && !x.hidden && !x.disabled);
       if (!b) continue;
       b.click();
-      await run(4);
+      const hidden = new Map(), crossed = new Map();
+      await overWords(4, hidden, crossed);
+      for (const [t, times] of hidden) if (times > 1) notes.add(`Something keeps covering "${t}" after "${name}" ${when}: give what moves its own track, clear of the words`);
+      for (const [t, times] of crossed) if (times > 1) through(t, `after "${name}" ${when}`);
       frames += 130;
       await null;
       elsewhere.push(`"${name}" ${when}: ${say.textContent || "says nothing"}`);
@@ -1246,8 +1440,9 @@
       fit();
     }
     // A slider that changes nothing, now or on the next press, is left over from another step.
+    const alone = cases.filter((c) => !c.all).length;
     const moved = Object.keys(cases[0].values).filter((n) => cases.some((c) => c.values[n] !== cases[0].values[n]));
-    for (const n of moved) if ((!used.has(n) || !shown.length) && drawn.length === cases.length && cases.every((c, i) => c.values[n] === cases[0].values[n] || drawn[i] === drawn[0])) fixes.add(`Moving "${n}" changes nothing in this step: leave it out with controls (controls:[] for no sliders), or make it matter`);
+    for (const n of moved) if ((!used.has(n) || !shown.length) && drawn.length >= alone && cases.every((c, i) => c.all || c.values[n] === cases[0].values[n] || drawn[i] === drawn[0])) fixes.add(`Moving "${n}" changes nothing in this step: leave it out with controls (controls:[] for no sliders), or make it matter`);
     // The step before left the scene at other settings, or the same ones: this step should show something it didn't.
     let same = false;
     if (was && !errors.length) {

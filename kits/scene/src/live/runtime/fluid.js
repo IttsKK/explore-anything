@@ -392,12 +392,14 @@ __EXA_KIT__((exa, { checking, safely, svg, layers, colour, point }) => {
       if (!(k > 0)) return;
       const crisp = Math.min(2, window.devicePixelRatio || 1);
       scale = k * crisp;
-      const [left, top] = [(svg.clientWidth - exa.W * k) / 2 + X * k, (svg.clientHeight - exa.H * k) / 2 + Y * k];
+      // The picture is centred with its buttons, so it isn't always at the top of its frame.
+      const at = svg.getBoundingClientRect(), frame = document.body.getBoundingClientRect();
+      const [left, top] = [at.left - frame.left + (at.width - exa.W * k) / 2 + X * k, at.top - frame.top + (at.height - exa.H * k) / 2 + Y * k];
       Object.assign(canvas.style, { left: `${left}px`, top: `${top}px`, width: `${w * k}px`, height: `${h * k}px`, borderRadius: `${(opts.round ?? 12) * k}px` });
       canvas.width = Math.round(w * scale);
       canvas.height = Math.round(h * scale);
     }
-    if (!checking) { new ResizeObserver(() => { place(); draw(); }).observe(svg); place(); }
+    if (!checking) { const moved = new ResizeObserver(() => { place(); draw(); }); for (const e of [svg, document.body, document.getElementById("row")]) moved.observe(e); place(); }
     const seen = new Map();
     const rgb = (c) => { const k = String(c?.css ?? c); if (!seen.has(k)) seen.set(k, colour(c).map((v) => Math.round(v * 255))); return seen.get(k); };
     addEventListener("message", (e) => { if (e.source === parent && e.data?.type === "theme") { seen.clear(); draw(); } });

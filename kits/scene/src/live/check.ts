@@ -102,12 +102,16 @@ const SAID = 9;
  */
 export async function checkScene({ state, moved, format, at, text = "", plays = [], question, before, reads }: CheckInput): Promise<CheckReport> {
   const s = state as { code: string; wide?: boolean; params: Record<string, number>; ranges: Record<string, Range> };
-  const cases = [{ when: "at the start", values: { ...s.params } }];
+  const cases: { when: string; values: Record<string, number>; all?: true }[] = [{ when: "at the start", values: { ...s.params } }];
   for (const name of moved) {
     const range = s.ranges[name];
     if (!range || !(name in s.params)) continue;
     for (const v of [range.min, range.max]) if (v !== s.params[name]) cases.push({ when: `at ${name} = ${format(name, v)}`, values: { ...s.params, [name]: v } });
   }
+  // All of them low, and all of them high: things that keep apart one slider at a time can still meet.
+  const several = moved.filter((n) => s.ranges[n] && n in s.params);
+  if (several.length > 1) for (const [end, word] of [["min", "lowest"], ["max", "highest"]] as const)
+    cases.push({ when: `with every slider at its ${word}`, values: { ...s.params, ...Object.fromEntries(several.map((n) => [n, s.ranges[n]![end]])) }, all: true });
   const icons = await iconsIn(s.code);
   /** Runs the scene in a frame of its own: `ask` once it's ready, until the reply of that `type`. */
   const inFrame = async <T>(ask: Record<string, unknown>, type: string, late: (early: string[]) => T | undefined): Promise<T | undefined> => {

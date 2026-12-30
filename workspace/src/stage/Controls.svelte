@@ -88,6 +88,12 @@
   .controls { --label-col: min(var(--label-w, 0px), 38cqw); }
   .slide :global(.label.text) { min-width: var(--label-col); max-width: 38cqw; white-space: normal; line-height: 1.2; overflow-wrap: break-word; }
   .plays .slide :global(.label.text) { min-width: calc(var(--label-col) - 40px); max-width: calc(38cqw - 40px); }
+  /* On a phone, choices get the whole row, and their words get the buttons' whole width. */
+  @container (max-width: 420px) {
+    .slide :global(.seg button) { padding: 0 3px; }
+    .slide :global(.row:has(.seg button:nth-of-type(4))) { flex-wrap: wrap; row-gap: 3px; }
+    .slide :global(.row:has(.seg button:nth-of-type(4)) .label) { flex: 1 0 100%; max-width: none; }
+  }
   .dense { gap: 0; padding-top: 0; --exa-slider-h: 24px; }
   .dense .play { width: 26px; height: 26px; }
   .dense .control { gap: 14px; }

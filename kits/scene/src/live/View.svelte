@@ -39,6 +39,7 @@
     keys = [];
     typing = false;
     ctx.touring?.(false);
+    ctx.calling?.(false);
     broken = false;
     theme = themeOf(host);
     const icons = await iconsIn(s.code);
@@ -80,6 +81,7 @@
     else if (m.type === "typing") typing = true;
     else if (m.type === "acted") ctx.acted?.();
     else if (m.type === "touring") ctx.touring?.(m.on === true);
+    else if (m.type === "calling") ctx.calling?.(m.on === true);
     else if (m.type === "record" && typeof m.text === "string") ctx.record(m.text.slice(0, 120));
     else if (m.type === "pointer" && [m.x, m.y].every(Number.isFinite)) {
       const box = frame.getBoundingClientRect();
@@ -137,6 +139,7 @@
     if (root) watch.observe(root, { attributes: true, attributeFilter: ["data-theme", "class"] });
     return () => {
       ctx.touring?.(false);
+      ctx.calling?.(false);
       removeEventListener("message", hear);
       removeEventListener("keydown", steer);
       removeEventListener("keyup", steer);

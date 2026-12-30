@@ -41,6 +41,7 @@
       step: () => runtime.workspace.at,
       guess: () => answerTapped(runtime),
       touring: (on) => { if (on) runtime.touring = id; else if (runtime.touring === id) runtime.touring = undefined; },
+      calling: (on) => { if (on) runtime.calling = id; else if (runtime.calling === id) runtime.calling = undefined; },
       acted: () => { runtime.acted = true; },
       ...(runtime.host.keepRecording ? { keepRecording: (name: string, data: Blob) => runtime.host.keepRecording!(name, data) } : {}),
       record: (summary, detail) => runtime.learnerRecord(id, summary, detail),

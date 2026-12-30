@@ -2,5 +2,6 @@
   "repo": "IttsKK/explore-anything",
   "site": "https://ittskk.github.io/explore-anything",
   "npm": "explore-anything",
-  "published": false
+  "published": false,
+  "macApp": false
 }

@@ -10,7 +10,7 @@ Setup connects Explore Anything to the AI agents on your computer (untick any yo
 
 [Play some lessons in your browser](https://ittskk.github.io/explore-anything), nothing to install.
 
-On a Mac, lessons open in a small app. Everywhere else, and with `--browser`, they open in your browser. Needs Node 22.20 or later.
+Lessons open in your browser. A small Mac app is on its way. Needs Node 22.20 or later.
 
 - `npx explore-anything status` shows what's connected.
 - `npx explore-anything remove` disconnects your agents (`--purge` also removes the app and saved lessons).

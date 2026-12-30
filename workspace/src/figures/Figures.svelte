@@ -31,5 +31,13 @@
    * only a window too short for a legible figure scrolls.
    */
   .narrow { overflow-y: auto; grid-template-rows: minmax(240px, 1fr) auto; }
+  @container exa-window (max-width: 479.98px) { .figures { padding: 0 6px 10px; } }
   .narrow.tabs { grid-template-rows: auto minmax(240px, 1fr) auto; }
+  /* A phone on its side: the figure keeps the height, with everything else beside it. */
+  @container exa-window (max-height: 440px) and (min-width: 520px) {
+    .figures, .figures.tabs { grid-template-columns: minmax(0, 1fr) clamp(190px, 32%, 280px); grid-template-rows: auto minmax(0, 1fr); gap: 6px 14px; padding: 0 10px 8px; overflow: hidden; }
+    .figures :global(.stage) { grid-area: 1 / 1 / 3 / 2; padding-block: 6px; }
+    .figures :global(.tabs) { grid-area: 1 / 2; flex-direction: column; }
+    .figures :global(.caption) { grid-area: 2 / 2; align-content: flex-start; overflow-y: auto; scrollbar-width: thin; }
+  }
 </style>

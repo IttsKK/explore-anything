@@ -76,6 +76,8 @@ export class WorkspaceRuntime {
   revealHeld = $state(false);
   /** The part playing its own walkthrough: sliders and numbers wait, since they'd contradict what it shows. */
   touring: string | undefined = $state();
+  /** A component asking about cases of its own: the sliders, which say something else, wait. */
+  calling: string | undefined = $state();
   /** The value whose play button is running, if any. */
   playing: string | undefined = $state();
 

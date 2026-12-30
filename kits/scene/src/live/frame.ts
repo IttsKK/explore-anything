@@ -80,6 +80,8 @@ canvas.fluid { position: absolute; pointer-events: none; transition: opacity .35
 #row { flex: none; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 8px; padding: 4px 2px 5px; }
 #row:not(:has(button:not([hidden]))):has(#say:empty) { display: none; }
 #say { flex: 1; min-width: 150px; color: var(--exa-body); line-height: 1.3; font-variant-numeric: tabular-nums; }
+/* With nothing to say it takes no room, so the sound button can sit beside the others. */
+#row:not(.padded, .toured, .wait, .walking) #say:empty { min-width: 0; flex: 0 0 0; margin-left: -8px; }
 button { font: inherit; font-weight: 600; height: 34px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer; background: var(--exa-raised); color: var(--exa-text); box-shadow: 0 1px 2px color-mix(in srgb, var(--exa-ink) 10%, transparent), 0 0 0 1px var(--exa-rule); transition: scale .12s, background .15s, opacity .2s; }
 #row.wait button:not(.step), #row.wait .skip { opacity: .45; pointer-events: none; }
 #row.wait.wait:not(.walking) #say { font-size: 0; }

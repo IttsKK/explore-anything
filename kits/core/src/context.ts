@@ -50,6 +50,8 @@ export interface ComponentContext {
   guess?(): number;
   /** The component began or ended a walkthrough of its own: the step's sliders and numbers wait until it's over. */
   touring?(on: boolean): void;
+  /** The component is asking about cases of its own, which its sliders don't show: they wait until it's over. */
+  calling?(on: boolean): void;
   /** The learner did something in the component's own picture (pressed, tapped, typed), so what it reports next can be theirs. */
   acted?(): void;
   /**

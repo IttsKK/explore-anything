@@ -17,6 +17,7 @@ need(!tag || tag === `v${version}`, `the tag is ${tag}, but installer/package.js
 for (const [file, v] of [["app/src-tauri/tauri.conf.json", json("app/src-tauri/tauri.conf.json").version], ["server.json", json("server.json").version], ["server.json's package", json("server.json").packages[0].version], ["plugin/.claude-plugin/plugin.json", json("plugin/.claude-plugin/plugin.json").version]]) need(v === version, `${file} is ${v}, not ${version}`);
 need(text("CHANGELOG.md").includes(`## ${version}`), `CHANGELOG.md has nothing for ${version}`);
 need(project.published, "protocol/src/project.json: published is false, so share links and the app download stay off");
+for (const f of ["README.md", "installer/README.md"]) need(project.macApp === !/Mac app .*on its way/.test(text(f)), `${f} says the Mac app is ${project.macApp ? "on its way" : "here"}, but macApp is ${project.macApp} in protocol/src/project.json`);
 need(repository.url === `git+https://github.com/${project.repo}.git` && homepage === project.site, "installer/package.json names another repository or site");
 need(mcpName === json("server.json").name && mcpName === `io.github.${project.repo}`, "mcpName, server.json and the repo's name don't match");
 

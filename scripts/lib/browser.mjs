@@ -41,7 +41,7 @@ if (process.platform === "darwin") spawn("caffeinate", ["-dimsu", "-w", String(p
  * selector, on pages that aren't a lesson window, like a kit's concept page).
  * Returns { evaluate(js), screenshot(clip?) → PNG Buffer, film(), mouse(type, x, y), resize(w, h), errors(), close() }.
  */
-export async function openPage(url, { width = 768, height = 608, dark = false, scale = 2, reduced = false, waitFor = ".workspace", flags = [], before = "" } = {}) {
+export async function openPage(url, { width = 768, height = 608, dark = false, scale = 2, reduced = false, waitFor = ".workspace", flags = [], before = "", touch = false } = {}) {
   const binary = BROWSERS.find(existsSync);
   if (!binary) throw new Error("No Chromium-based browser found.");
   // A throwaway profile per run (a few hundred MB once Chrome fills it), removed on close.
@@ -110,8 +110,9 @@ export async function openPage(url, { width = 768, height = 608, dark = false, s
     const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
     const s = (method, params) => send(method, params, sessionId);
     // The browser's own scale (the launch flag), not an emulated one: that never reaches sandboxed frames, so live scenes would draw at half size.
-    const resize = (w, h) => s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 0, mobile: false });
+    const resize = (w, h) => s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 0, mobile: touch });
     await resize(width, height);
+    if (touch) await s("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
     await s("Runtime.enable");
     await s("Debugger.enable");
     await s("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
