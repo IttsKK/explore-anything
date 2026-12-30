@@ -62,7 +62,9 @@ AI agents wrote these. We picked them, and had to correct facts or wording in mo
 | Claude Code | Tested the most |
 | Codex | Tested |
 | Hermes | Tested, [including on another computer](docs/remote-agents.md) |
-| Cursor, Antigravity, VS Code, Devin (was Windsurf), OpenClaw and others | Setup connects them. Nobody has tested them properly yet: [tell us how it goes](https://github.com/IttsKK/explore-anything/issues/new) |
+| Cursor | Tested a little |
+| Antigravity | Tested a little: it makes good lessons, but often answers in chat unless you ask for one |
+| VS Code, Copilot CLI, Devin (was Windsurf), OpenClaw and others | Setup connects them. We haven't tried them ourselves: [tell us how it goes](https://github.com/IttsKK/explore-anything/issues/new) |
 
 ## How it works
 
