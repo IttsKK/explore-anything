@@ -38,13 +38,16 @@ export async function detect(): Promise<Agent[]> {
   const found = await detectGlobalAgents();
   const more = (Object.keys(COMMAND) as AgentType[]).filter((id) => !found.includes(id) && onPath(COMMAND[id]!));
   const detected = [...found, ...more];
-  const skillDirs = new Map(getSupportedAgents().map((a) => [a.id, a.globalSkillsDir]));
   return detected
     .filter((id) => mcpAgents[id].supportedTransports.includes("stdio"))
-    .map((id) => {
-      const skillId = SKILL_ID[id] ?? id;
-      return { id, name: id === "codex" ? "Codex / ChatGPT" : mcpAgents[id].displayName, ...(skillDirs.get(skillId) ? { skill: skillId } : {}) };
-    });
+    .map(agent);
+}
+
+/** One agent by its id, whether or not it's here yet. */
+export function agent(id: AgentType): Agent {
+  const skill = SKILL_ID[id] ?? id;
+  const has = getSupportedAgents().some((a) => a.id === skill && a.globalSkillsDir);
+  return { id, name: id === "codex" ? "Codex / ChatGPT" : mcpAgents[id].displayName, ...(has ? { skill } : {}) };
 }
 
 /** What people call them. The ChatGPT desktop app reads the same settings file as Codex. */

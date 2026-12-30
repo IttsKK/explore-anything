@@ -8,6 +8,7 @@ import { addClaudeSettings } from "../claude.ts";
 import { configureMcp } from "../mcp.ts";
 import { mergeAgents, readRecord, writeRecord, type AgentRecord } from "../record.ts";
 import { checkConnectUrl, hostOf, removeConnect, writeConnect } from "../remote.ts";
+import { getAgent } from "../get-agent.ts";
 import { installServerFile } from "../server-file.ts";
 import { installSkill } from "../skill.ts";
 import { stableNodePath } from "../node-path.ts";
@@ -25,7 +26,11 @@ export async function setup(opts: Options): Promise<void> {
   const saved = connect || opts.only || opts.exclude ? [] : discoverBoxes();
   const boxes = explicit ? [resolveBox(opts.hermes ? "hermes" : "openclaw", explicit, saved)] : distinctBoxes(saved);
   const found = explicit ? [] : filterAgents(await detect(), opts.only, opts.exclude);
-  const selected = explicit ? {chosen:found, targets:boxes} : await choose(found, boxes, opts);
+  // Nothing to connect: offer to get one, rather than send them away.
+  const ask = !explicit && !connect && !found.length && !boxes.length && !opts.only && !opts.exclude && !opts.yes && !opts.dryRun && process.stdin.isTTY;
+  const fresh = ask ? await getAgent() : undefined;
+  if (ask && !fresh && process.exitCode) return outro("Nothing else was changed.");
+  const selected = fresh ? {chosen:[fresh.agent], targets:[] as Box[]} : explicit ? {chosen:found, targets:boxes} : await choose(found, boxes, opts);
   if (!selected) return;
   const {chosen, targets} = selected;
   if (!chosen.length && !targets.length) {
@@ -123,6 +128,7 @@ export async function setup(opts: Options): Promise<void> {
     return;
   }
   const failed = await pairBoxes(targets);
+  if (fresh) return outro(`Open a new terminal and type ${fresh.command}. It asks you to sign in the first time. Then ask it something, like "How does lock picking work?"`);
   if (failed) outro(`${names} is set up here, but not on ${failed}. Fix the above and run this again.`);
   else outro(finishText(records.filter((r) => r.mcp).map((r) => r.name), targets, remoteApp, !targets.length && !remoteApp));
 }

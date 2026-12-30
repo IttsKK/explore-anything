@@ -22,7 +22,7 @@ node installer/dist/cli.mjs setup --browser
 
 That connects Explore Anything to the agents you already use, and lessons open in your browser. Restart your agent, then ask it something: *"How does lock picking work?"*
 
-Setup adds Explore Anything to each agent you pick, and lets Claude Code and Codex use its tools without asking every time. `node installer/dist/cli.mjs remove` undoes it.
+Setup adds Explore Anything to each agent you pick, and lets Claude Code and Codex use its tools without asking every time. No agent yet? Setup offers to install Claude Code (needs a paid Claude plan) or Codex (needs a ChatGPT plan that includes it). `node installer/dist/cli.mjs remove` undoes it.
 
 ## Things people wonder about
 
