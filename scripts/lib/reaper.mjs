@@ -42,7 +42,11 @@ export function removeProfile(profile) {
   } catch {
     // No socket: the browser never got that far.
   }
-  rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  } catch {
+    // The browser is still writing as it closes: its watcher, or the next run's sweep, removes the rest.
+  }
 }
 
 /** Stops a browser's process group now (for `close()` and when the script exits). */
