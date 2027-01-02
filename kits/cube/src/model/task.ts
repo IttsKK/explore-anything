@@ -9,6 +9,8 @@ export interface Part {
   moves: string[];
   /** What this part is a step towards, for someone trying it themselves first. */
   task?: Task;
+  /** There's something to look at and pick before its turns. `in`: which turns put a pair in. */
+  look?: "see" | "in";
 }
 
 /** Something to get done on the cube, told by what it should look like after: how is up to them. */
@@ -38,11 +40,11 @@ export class Session {
       this.now.push(m);
     }
   }
-  part(stage: number | undefined, title: string, why: string, run: () => void): void {
+  part(stage: number | undefined, title: string, why: string, run: () => void, look?: Part["look"]): void {
     this.now = [];
     run();
     const moves = tidy(this.now);
-    if (moves.length) this.parts.push({ ...(stage ? { stage } : {}), title, why, moves, ...(this.task && { task: this.task }) });
+    if (moves.length) this.parts.push({ ...(stage ? { stage } : {}), title, why, moves, ...(this.task && { task: this.task }), ...(look && { look }) });
   }
   at(place: Vec, side: Face): string { return this.cube[spotIndex(place, OUT[side])]!; }
   centre(side: Face): Face { return this.cube[FACES.indexOf(side) * 9 + 4] as Face; }

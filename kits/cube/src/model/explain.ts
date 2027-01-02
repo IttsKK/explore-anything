@@ -77,11 +77,11 @@ function pair(cube: Cube, move: string, task: Task): string {
   const who = cornerMoves && edgeMoves ? "both of them" : cornerMoves ? "the corner" : "the edge";
   const [touchedBefore, touching] = [touch(cube, corner, edge), touch(next, corner, edge)];
   const met = touching && !touchedBefore ? " Now they're side by side with their colours matching." : "";
-  if (isHome(next)) return "This closes the gap with both of them in it, and puts your cross back.";
+  if (isHome(next)) return "Closes the gap, with both of them in it.";
   if (move[0] !== "U") {
-    if (!open(cube) && open(next)) return `This opens the gap.${cornerMoves || edgeMoves ? ` It takes ${who} along.` : " Both of them stay on top."} It moves part of your cross, but that comes back.${met}`;
-    if (open(cube) && !open(next)) return `This closes the gap, and your cross is back.${met || (cornerMoves || edgeMoves ? ` It takes ${who} along.` : "")}`;
-    return `This keeps the gap open.${met}`;
+    if (!open(cube) && open(next)) return `Opens the gap${cornerMoves || edgeMoves ? `, and takes ${who} along` : ""}.${met}`;
+    if (open(cube) && !open(next)) return `Closes the gap${!met && (cornerMoves || edgeMoves) ? `, and takes ${who} along` : ""}.${met}`;
+    return `Keeps the gap open.${met}`;
   }
   if (open(cube)) return cornerMoves || edgeMoves ? `With the gap open, the top moves ${who}${cornerMoves && edgeMoves ? "" : `, and ${cornerMoves ? "the edge" : "the corner"} stays put`}.${met}` : "The top turns, and both of them stay put.";
   if (cornerMoves && edgeMoves) return "The top takes them round to where the next turns need them.";

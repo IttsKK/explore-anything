@@ -49,7 +49,7 @@ function cross(s: Session): void {
       .sort((a, b) => a.path.length - b.path.length)[0]!;
     const mine = ["U", best.colour];
     s.task = { title: `${cap(name(best.colour))} and white edge`, say: `Find the piece with just white and ${name(best.colour)}. Get it to the bottom with white facing down and ${name(best.colour)} touching the ${name(best.colour)} middle.${kept.length ? ` Keep the ${kept.length === 1 ? "one" : kept.length} you have.` : ""}`, find: [mine], home: homes(s.cube, [mine]).filter((h) => h.length === 2 && h.includes("U")) };
-    s.part(1, `${cap(name(best.colour))} and white edge`, `Up to the top with white facing up, round until its ${name(best.colour)} side meets the ${name(best.colour)} middle, then turn that side twice and it swings underneath.`, () => s.go(best.path));
+    s.part(1, `${cap(name(best.colour))} and white edge`, `Up to the top with white facing up, round until its ${name(best.colour)} side meets the ${name(best.colour)} middle, then turn that side twice and it swings underneath.`, () => s.go(best.path), "see");
   }
 }
 const sideOf = (at: number[]) => at.map((i) => SPOTS[i]!.face).find((f) => f !== "D")!;
@@ -124,7 +124,7 @@ function whiteCorners(s: Session): void {
     s.part(2, `White, ${pair} corner`, `Bring it above the gap between the ${pair} middles, front right. Then repeat the same four turns until it drops in the right way up: right up, top left, right down, top right.`, () => {
       s.go(plan);
       for (let i = 0; i < n; i++) s.go(TRIGGER);
-    });
+    }, "see");
   }
 }
 
@@ -154,7 +154,7 @@ function middle(s: Session): void {
     s.part(3, `${cap(name(front))} and ${name(top)} edge`, `Line its ${name(front)} side up with the ${name(front)} middle. Its top is ${name(top)}, so it belongs on the ${right ? "right" : "left"}: turn the top away from there, then bring it round and in.`, () => {
       s.go(plan);
       s.go(right ? RIGHT : LEFT);
-    });
+    }, "see");
   }
 }
 
@@ -175,7 +175,7 @@ function yellowCross(s: Session): void {
       if (line) { if (up().includes("F")) s.go("U"); }
       else if (n === 2) while (!(up().includes("B") && up().includes("L"))) s.go("U");
       s.go(ALG);
-    });
+    }, "see");
   }
 }
 

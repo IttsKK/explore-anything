@@ -1,8 +1,6 @@
 import { applyMoves, CORNERS, EDGES, FACES, holdFor, inverse, parseMoves, SOLVED, SPOTS, type Cube } from "./cube.ts";
-import { lookAt, others, whereIs } from "./explain.ts";
-import { already } from "./legs.ts";
-import { stepsFor, type Steps } from "./steps.ts";
-import { pieceOf, type Task } from "./task.ts";
+import { SHOWN } from "./looks.ts";
+import { already } from "./tally.ts";
 
 /** One thing shown before they try it: a picture, or a few turns, with what's going on. */
 export interface Beat {
@@ -15,12 +13,6 @@ export interface Beat {
   find?: number[];
   /** Seen from below, where the white side is. */
   under?: boolean;
-  /** Quarter turns of the picture that bring another side to the front, when what it's about is round there. */
-  round?: number;
-  /** The stage's steps, listed. */
-  how?: Steps;
-  /** The picture only turns to show where it is, then goes back to how they hold theirs: left turned, they'd turn theirs to match. */
-  peek?: boolean;
 }
 
 /** Held the way every stage is: yellow up, green in front. So white is underneath, orange on the right. */
@@ -57,7 +49,7 @@ const LESSONS: Record<string, () => Beat[]> = {
   "White cross": () => {
     const end = only(whiteEdges);
     return [
-      goal("The goal: a white cross", "Four white edges round the white middle. Each one's other colour has to touch the middle it matches, too. That's the half people miss.", end, true),
+      goal("The goal: a white cross", "Four white edges round the white middle, and each one's other colour touching the middle it matches.", end, true),
       ...shown(end, "UF", { title: "Middles never move", say: "So they tell you where everything goes. This edge is white and green, so its place is underneath, between the white middle and the green one." }, [
         ["Line it up", "Turn the top until its green side meets the green middle.", "U"],
         ["Swing it down", "Two turns of that side, and white lands underneath.", "F2"],
@@ -72,7 +64,7 @@ const LESSONS: Record<string, () => Beat[]> = {
   "White corners": () => {
     const end = only(whiteSide);
     return [
-      goal("The goal: the whole white side", "Four corners join your cross. Each is white and two other colours, and both of those have to match the middles beside it.", end, true),
+      goal("The goal: the whole white side", "Four corners join your cross, each matching the two middles beside it.", end, true),
       ...shown(end, "UFL", { title: "Find its gap", say: "This corner is white, green and orange, so it goes in the gap between the green and orange middles." }, [
         ["Bring it over its gap", "Turn the top until the corner is right above, at the front right.", "U"],
         ["Lift the gap up", "The right side goes up, and brings the gap to the top.", "R"],
@@ -98,7 +90,7 @@ const LESSONS: Record<string, () => Beat[]> = {
   "First two layers": () => {
     const end = only(twoLayers);
     return [
-      goal("The goal: two layers at once", "Each gap takes a white corner and the edge that sits above it. Put in together, they save you a whole stage.", end),
+      goal("The goal: two layers at once", "A white corner and the edge above it go in together, as a pair. Your cross lifts for a moment each time, then comes back.", end),
       ...shown(end, "UFL", { title: "Two pieces, one gap", say: "This corner is white, green and orange. Its partner is the green and orange edge. Both go at the front right." }, [
         ["Get them side by side", "Opening and closing the gap moves them round the top until they touch, colours matching.", "R U' R'"],
         ["Move them out of the way", "They turn as one block now.", "U"],
@@ -157,52 +149,22 @@ const LESSONS: Record<string, () => Beat[]> = {
   },
 };
 
-/** The two ways a corner and its edge can be ready to go in: every pair is brought to one of them. Only those two pieces have their colours. */
-function ready(): Beat[] {
-  const end = only(whiteEdges, (i) => SPOTS[i]!.at[0] === 1 && SPOTS[i]!.at[2] === 1 && level(i) < 1);
-  return [
-    { title: "Ready to go in: apart", say: "Just watch this one. The corner is above its gap with white to the side, and its edge is across the top. Opening the gap makes them meet, and they go down together.", ...from(end, "R U R'") },
-    { title: "Ready to go in: touching", say: "Watch this one too. They're side by side with their colours matching, so they move as one block: open the gap, turn the block over it, close it. Every pair ends one of these two ways.", ...from(end, "R U' R'") },
-  ];
-}
-const from = (end: Cube, turns: string) => { const moves = parseMoves(turns); const cube = applyMoves(end, inverse(moves)); return { cube, moves, find: piece(cube, "UFL") }; };
-
-/** The steps that work for every piece of a stage, over the picture before them. */
-const how = (stage: string, on: Beat): Beat => { const steps = stepsFor(stage)!; return { ...on, title: steps.title, say: "", how: steps }; };
-/** Where a piece goes, by the middles it has to match. */
-const GOES: Record<string, (own: string) => string> = {
-  "White cross": (c) => `White has to face down, with ${c} touching the ${c} middle. Middles never move, so they're your guide.`,
-  "White corners": (c) => `It goes underneath, between the ${c} middles, white facing down.`,
-  "Middle layer": (c) => `No yellow on it, so it goes in the middle layer, between the ${c} middles.`,
-};
 /**
- * What to show before doing the first piece of a stage together, on the very cube they're holding: the goal,
- * then the real piece, where it really is. The turns after it are the plan's own.
+ * What to watch before trying a stage on the cube they're holding: the goal, then one of each thing they'll be
+ * looking for, going in. Pictures with a line each: the rest is said when it comes up on their own cube.
  */
-export function introFor(stage: string, cube: Cube, task: Task): Beat[] {
+export function introFor(stage: string, cube: Cube): Beat[] {
   const goal = LESSONS[stage]?.()[0];
   if (!goal) return [];
   // Part done already, it says so first: otherwise it looks as if the rest was skipped.
   const some = already(cube, stage);
-  const first = some ? { ...goal, say: `${goal.say} ${some}` } : goal;
-  const steps = how(stage, first);
-  if (!task.find.length) return [first, steps];
-  const before = stage === "First two layers" ? [first, ...ready(), steps] : [first, steps];
-  const find = task.find.flatMap((want) => pieceOf(cube, want));
-  // A pair can be on two sides at once, so the corner says where to look from.
-  const { under, round } = lookAt(pieceOf(cube, task.find[0]!));
-  const own = others(task.find[0]!);
-  const kind = task.find[0]!.length === 3 ? "corner" : "edge";
-  const white = !task.find[0]!.includes("U") ? "" : kind === "corner" ? "white, " : "white and ";
-  const say = task.find.length > 1
-    ? `Your ${white}${own} corner is ${whereIs(cube, task.find[0]!)}. Its partner edge is ${whereIs(cube, task.find[1]!)}. They go in together, between the ${own} middles.`
-    : `This is your ${white}${own} ${kind}: ${whereIs(cube, task.find[0]!)}. ${GOES[stage]?.(own) ?? ""}`;
-  const turned = under || round ? ` The picture turns to show ${task.find.length > 1 ? "them" : "it"}, then turns back. Keep yours still.` : "";
-  return [...before, { title: task.find.length > 1 ? "Your first pair" : `Your first ${kind}`, say: say + turned, cube, moves: [], find, ...(under && { under }), ...(round && { round }), ...((under || round) && { peek: true }) }];
+  const end = goal.cube;
+  return [some ? { ...goal, say: `${goal.say} ${some}` } : goal, ...(SHOWN[stage] ?? []).map(({ title, say, turns, about }) => {
+    const moves = parseMoves(turns);
+    const from = applyMoves(end, inverse(moves));
+    return { title, say, cube: from, moves, ...(about.length && { find: about.flatMap((a) => piece(from, a)) }) };
+  })];
 }
 
 /** The same shown on an example, for when their own cube isn't known. */
-export function lessonFor(stage: string): Beat[] {
-  const [first, ...rest] = LESSONS[stage]?.() ?? [];
-  return first ? [first, how(stage, first), ...rest] : [];
-}
+export const lessonFor = (stage: string): Beat[] => LESSONS[stage]?.() ?? [];

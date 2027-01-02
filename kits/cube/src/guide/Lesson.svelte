@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { Method } from "../model/learn.ts";
   import Progress from "./Progress.svelte";
-  import Steps from "./Steps.svelte";
   import type { Teaching } from "./teaching.svelte.ts";
   import Turns from "./Turns.svelte";
 
@@ -11,19 +10,19 @@
 </script>
 
 <div class="words">
-  <Progress learning {method} name={t.stage} over={false} phase={0} {pieces} />
+  <Progress learning {method} name={t.stage} over={false} {pieces} />
   {#if t.example}<p class="example">An example, not your cube</p>{/if}
-  {#key t.i}<h3>{t.beat.title}</h3>{#if t.beat.how}<Steps how={t.beat.how} />{:else}<p>{t.beat.say}</p>{/if}{/key}
+  {#key t.i}<h3>{t.beat.title}</h3><p>{t.beat.say}</p>{/key}
 </div>
 {#if t.beat.moves.length}<Turns moves={t.beat.moves} made={t.made} over={t.made >= t.beat.moves.length} />{/if}
 <div class="ways">
   <div class="ways row go">
     <button class="plain back" disabled={!t.i && !leaves} onclick={onback}>Back</button>
-    <button class="main" onclick={onnext}>{t.last ? (t.example ? "Now on my cube" : "Do this one together") : "Next"}<kbd>space</kbd></button>
+    <button class="main" onclick={onnext}>{t.last ? (t.example || theirs ? "Now on my cube" : "Now you") : "Next"}<kbd>space</kbd></button>
   </div>
   <div class="ways row small">
-    {#if t.beat.moves.length || t.beat.peek}<button class="quiet" onclick={onagain}>Show that again</button>{/if}
-    <button class="quiet" onclick={onskip}>{t.example ? "I know this one" : "I'll try it myself"}</button>
+    {#if t.beat.moves.length}<button class="quiet" onclick={onagain}>Show that again</button>{/if}
+    <button class="quiet" onclick={onskip}>Skip</button>
     {#if t.example && theirs}<button class="quiet" onclick={onmine}>Show me on my cube</button>{/if}
   </div>
   {#if t.last && t.example && then}<p class="tip">First: {then}</p>{/if}

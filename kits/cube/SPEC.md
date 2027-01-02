@@ -31,24 +31,26 @@ fill in, and the cube on screen is theirs. Then it says what to get done, and th
 - **Which way round is never in doubt:** FRONT is written on the ground before the side that faces them, in every cube picture with
   turns to follow. Turning the whole cube names the colour they'll face after. When the picture turns to show a hidden piece it turns
   back by itself (`peek`), or they'd turn theirs to match and the next turn would undo it.
-- **Every stage goes See how, Together, With hints, Your turn**, and a line on screen says which, with a pip for each of
-  the stage's pieces, so nothing seems skipped. Pieces a mix left in place already are counted out loud ("Three of your four white edges are in place already"). See how: the goal, the three
-  steps that work for every piece of it (`model/steps.ts`), then their own first piece, lit up where it really is
-  (`introFor`). Together: that piece's real turns, each with what it does (`model/explain.ts`). With hints: the next
-  piece, one of the three steps at a time (`model/legs.ts`): they try it, then look at how theirs should be, and can ask for a hint or the turns.
-  Your turn: the pieces after that, with the same three steps beside them. Steps for a pair are the F2L idea itself: bring both up, get them
-  ready to go in (joined, or apart), put them in together. The turns shown are the steps listed (`teach.test.ts` holds them to it), so
-  the plan is the way it's taught, not the shortest: about 162 turns on average over 250 mixed cubes. "Solve" is the short one.
-  When their cube isn't known (`own`) the first piece is an example instead (`lessonFor`), labelled "An example, not
+- **Every stage is shown, then theirs to read.** See how comes first and nothing else shows before it: the goal, then one of each
+  way a piece can look, going in (`introFor`, `SHOWN` in `model/looks.ts`). Then each piece asks for what a cuber really has to spot, as small
+  cubes to pick from, never as steps to read: where the white is, which way it faces, what the yellow makes. A pair asks two:
+  how the two pieces look, then which turns put them in, and only one of the patterns offered works (`looks.test.ts` tries them all on 80 mixed cubes).
+  The Match and corner-placing stages have nothing to spot, so they go straight to turns.
+- **A pick is answered by the cube.** A wrong look says what's different; wrong turns are played, seen not to work, and undone. "Help me see it"
+  lights the squares to look at and says what to look for, then "Tell me which". A piece that can't be seen from the front is shown by turning
+  the picture, which turns back. Then the real turns come one at a time, each with what it does (`model/explain.ts`).
+- **Progress** is the stage's name with a pip for each of its pieces, and how many are in. Pieces a mix left in place count already.
+- The plan is the way it's taught, not the shortest: about 162 turns on average over 250 mixed cubes. "Solve" is the short one.
+- When their cube isn't known (`own`) See how uses an example instead (`lessonFor`), labelled "An example, not
   your cube", with a way to show it on theirs. Which stages they've been shown (`led`) is kept with the lesson, not the
-  window, so a new lesson starts at See how again; "I'll try it myself" skips it. `basics: false` leaves See how out; "How it works" brings it back.
+  window, so a new lesson starts at See how again; "Skip" skips it. `basics: false` leaves See how out; "Watch how again" brings it back.
 - **What they know already:** `know: ["White cross"]` has them do that their own way before the scan, and a practice cube comes
   with it done, so the first thing taught is the next stage. A cube shown without it gets one card: scan it again, or be walked through.
 - **A long way to a technique's start:** over 8 turns, they're offered the cube on screen that needs only the technique, with the setup as the other choice.
-- **Your turn:** any turns that get there count. "Done, what's next?" takes their word for it: no scan after each
+- **Doing one their own way:** "I did this one" takes their word for it: no scan after each
   piece. From then on (`own`) their cube isn't known, so the picture shows how each task should end up, turned the way
-  the steps say to hold it. "I'm stuck" looks at the cube again and gives the exact turns. Kept per person (`help`), so
-  someone who wants every turn gets them.
+  to hold it, with "Done, what's next?". "I'm stuck, scan it" looks at the cube again and goes back to picking. Someone who wants only the turns
+  sets "Show the turns" (`help`, kept per person), which leaves the picks out.
 - **With a real cube in their hands, that's the one being turned.** The one on screen is locked but for the turn that's
   waiting: "I've done it", space, or making that turn on screen all mean the same, and none but one is needed. Any other
   turn springs back. While something's being pointed out, or they're working on their own, dragging only looks round it.

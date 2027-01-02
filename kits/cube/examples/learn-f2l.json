@@ -6,7 +6,7 @@
   ],
   "steps": [
     {
-      "text": "Start with a mixed-up cube. Each corner goes in together with its edge: watch, do one together, then the rest are yours.",
+      "text": "Start with a mixed-up cube. Each corner goes in together with its edge. Watch the ways a pair can look, then spot which one yours is.",
       "changes": [
         {
           "do": "add",

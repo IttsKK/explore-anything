@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { scramble } from "../src/guide/goal.ts";
-import { applyMove, applyMoves, COLOUR, holdFor, isSolved, parseMoves, SOLVED, SPOTS, type Cube, type Face } from "../src/model/cube.ts";
+import { applyMove, applyMoves, holdFor, isSolved, parseMoves, SOLVED, SPOTS, type Cube } from "../src/model/cube.ts";
 import { learn, stagesOf } from "../src/model/learn.ts";
 import { joined } from "../src/model/pairs.ts";
 import { explain } from "../src/model/explain.ts";
 import { away, pieceOf, settled } from "../src/model/task.ts";
-import { held } from "../src/model/steps.ts";
 import { introFor, lessonFor } from "../src/model/teach.ts";
 
 const HOME = applyMoves(SOLVED, holdFor(SOLVED, "D", "F"));
@@ -60,30 +59,16 @@ function* walk(cube: Cube, method: "layers" | "pairs") {
   let now = applyMoves(cube, holdFor(cube, "D", "F"));
   for (const p of learn(now, method)) for (const [k, move] of p.moves.entries()) { yield { now, p, k, move }; now = applyMove(now, move); }
 }
-describe("doing the first piece together", () => {
+describe("before and during the first piece", () => {
   const cubes = [USERS, ...Array.from({ length: 60 }, () => applyMoves(SOLVED, scramble()))];
-  it("shows the piece where it really is on their own cube, with every square of it in view", () => {
-    for (const cube of cubes) for (const method of ["layers", "pairs"] as const) {
-      let stage = 0;
-      for (const { now, p } of walk(cube, method)) {
-        if (!p.stage || p.stage === stage) continue;
-        stage = p.stage;
-        const beats = introFor(stagesOf(method)[stage - 1]!, now, p.task!);
-        expect(beats[0]!.moves).toEqual([]);
-        const steps = beats.findIndex((b) => b.how);
-        expect(beats[steps]!.how!.steps).toHaveLength(3);
-        // Both ways a pair can be ready end with the two of them home.
-        for (const b of beats.filter((x) => x.moves.length)) expect(b.find!.every((i) => b.cube[i] !== "?") && [...applyMoves(b.cube, b.moves)].every((c, i) => c === "?" || c === HOME[i])).toBe(true);
-        if (!p.task!.find.length) { expect(beats.length).toBe(2); continue; }
-        const mine = beats[steps + 1]!;
-        expect(mine.cube).toBe(now);
-        expect(mine.find!.map((i) => now[i]).sort()).toEqual(p.task!.find.flat().sort());
-        const corner = mine.find!.slice(0, p.task!.find[0]!.length);
-        const seen = { 0: "FR", [-1]: "RB", 1: "LF", 2: "BL" }[mine.round ?? 0]! + (mine.under ? "D" : "U");
-        for (const i of corner) expect(seen).toContain(SPOTS[i]!.face);
-        // Turned to show it, the picture always comes back, and says so: left turned, they'd turn their own cube to match.
-        expect([Boolean(mine.peek), mine.say.includes("then turns back")]).toEqual([Boolean(mine.under || mine.round), Boolean(mine.under || mine.round)]);
-        for (const c of p.task!.find.flat()) expect(mine.say.toLowerCase()).toContain(COLOUR[c as Face]);
+  it("shows the goal, then turns that really get there from the picture before", () => {
+    for (const cube of cubes.slice(0, 10)) for (const method of ["layers", "pairs"] as const) for (const stage of stagesOf(method)) {
+      const [goal, ...rest] = introFor(stage, cube);
+      expect(goal!.moves).toEqual([]);
+      for (const b of rest) {
+        expect(applyMoves(b.cube, b.moves)).toBe(goal!.cube);
+        if (b.find) expect(b.find.every((i) => b.cube[i] !== "?")).toBe(true);
+        expect(b.say.length).toBeLessThan(90);
       }
     }
   });
@@ -105,7 +90,7 @@ describe("doing the first piece together", () => {
   });
 });
 
-describe("the turns shown are the steps listed", () => {
+describe("the turns shown are the ones taught", () => {
   it("white edges go up to the top, white up, over their middle, then swing down", () => {
     for (let n = 0; n < 40; n++) {
       let now = applyMoves(SOLVED, scramble());
@@ -124,17 +109,6 @@ describe("the turns shown are the steps listed", () => {
     for (let n = 0; n < 40; n++) for (const p of learn(applyMoves(SOLVED, scramble()))) {
       if (p.stage !== 2 || !p.task) continue;
       expect(p.moves.join(" ").replace(/( ?R U R' U')+$/, "").split(" ").filter((m) => m && !"yU".includes(m[0]!))).toEqual([]);
-    }
-  });
-});
-describe("which colour is held in front", () => {
-  it("matches how the plan holds the cube for that corner", () => {
-    for (let n = 0; n < 20; n++) {
-      let now = applyMoves(SOLVED, scramble());
-      for (const p of learn(now)) {
-        now = applyMoves(now, p.moves);
-        if (p.stage === 2 && p.title === p.task?.title) expect(held(p.task.find[0]!.filter((c) => c !== "U"))).toEqual([now[22], now[13]]);
-      }
     }
   });
 });

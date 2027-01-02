@@ -44,7 +44,7 @@
   .again { padding: 5px; margin: -1px 0; border-radius: 13px; box-shadow: inset 0 0 0 1.5px var(--exa-rule); }
   .times { padding: 0 6px 0 2px; font-size: 13px; font-weight: 650; color: var(--exa-accent); }
   /* The letter people write, and what it does. */
-  .tile { --cell: var(--exa-grid); --moves: color-mix(in srgb, var(--exa-accent) 34%, var(--exa-raised)); --arrow: var(--exa-accent); display: grid; justify-items: center; gap: 5px; width: 46px; padding: 8px 0 4px; box-sizing: border-box; border-radius: 10px; background: var(--exa-raised); box-shadow: inset 0 0 0 1px var(--exa-rule); transition: background 0.2s, color 0.2s, opacity 0.2s; }
+  .tile { --cell: var(--exa-grid); --moves: color-mix(in srgb, var(--exa-accent) 34%, var(--exa-raised)); --arrow: var(--exa-accent); display: grid; justify-items: center; gap: 5px; width: 46px; padding: 8px 0 4px; box-sizing: border-box; border-radius: 10px; background: var(--exa-raised); box-shadow: inset 0 0 0 1px var(--exa-rule); transition: opacity 0.2s; }
   .tile i { width: 28px; height: 28px; }
   .tile b { font-size: 14px; line-height: 1.2; font-weight: 700; color: var(--exa-text); }
   :global(.short) .row, :global(.short) .group { gap: 4px; }

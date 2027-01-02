@@ -76,8 +76,8 @@ export function pairs(s: Session): void {
     const [corner, edge] = [slotCorner(), slotEdge()].map((p) => homeOf(ready.cube, p)) as [string[], string[]];
     s.task = { title: `${cap(pair)} pair`, say: `Get the white, ${pair} corner and the ${pair} edge on top, ready to go in. Then open the gap between the ${pair} middles and take them down together.`, find: [corner, edge], home: homes(s.cube, [corner, edge]) };
     const opens = before.some((m) => "RF".includes(m[0]!));
-    s.part(2, `Find the ${pair} pair`, `It's the white corner with ${pair} on it, and the edge with the same two colours. They go in the gap at front right. ${opens ? "Opening and closing that gap moves them on the top until they're ready to go in together, and leaves the rest alone." : "Turn the top until they're ready to go in together."}`, () => s.go(before));
-    s.part(2, `Put the ${pair} pair in`, block ? "The corner and the edge are side by side with their colours matching, so they move as one block. Open the gap, turn the block over it, and close it." : "Watch them meet: opening the gap brings the corner and the edge side by side, the top turns them over it, and closing it takes both down.", () => s.go(last));
+    s.part(2, `Find the ${pair} pair`, `It's the white corner with ${pair} on it, and the edge with the same two colours. They go in the gap at front right. ${opens ? "Opening and closing that gap moves them on the top until they're ready to go in together, and leaves the rest alone." : "Turn the top until they're ready to go in together."}`, () => s.go(before), "see");
+    s.part(2, `Put the ${pair} pair in`, block ? "The corner and the edge are side by side with their colours matching, so they move as one block. Open the gap, turn the block over it, and close it." : "Watch them meet: opening the gap brings the corner and the edge side by side, the top turns them over it, and closing it takes both down.", () => s.go(last), "in");
   }
 }
 

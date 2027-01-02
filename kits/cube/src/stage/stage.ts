@@ -234,7 +234,7 @@ export class Stage {
     const quiet = new THREE.Color(TILE["?"]);
     this.tiles.forEach((t, i) => {
       t.material.color.set(TILE[this.cube[i] as Face]);
-      if (this.finding.size && !this.finding.has(i) && i % 9 !== 4) t.material.color.lerp(quiet, 0.72);
+      if (this.finding.size && !this.finding.has(i) && i % 9 !== 4) t.material.color.lerp(quiet, 0.85);
     });
   }
   private wake(): void {
