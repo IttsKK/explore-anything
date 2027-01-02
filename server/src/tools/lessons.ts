@@ -27,13 +27,13 @@ export const lessonLine = (l: LessonSummary) => ({
 
 /**
  * A new lesson on a subject the learner already has a recent lesson on: the
- * agent hears about it, so it can add a chapter there instead of starting over.
+ * agent hears about it, in case they asked to go on with it. What they ask for now still decides.
  */
 export async function recentNotice(ctx: ToolContext, lesson: { id: string; title: string; topic?: string }): Promise<string | undefined> {
   const all = await listLessons(ctx).catch(() => undefined);
   const recent = all && recentOnTopic(all, lesson);
   if (!recent) return undefined;
-  return `The learner has a recent lesson on this: "${recent.title}" (workspace "${recent.id}", ${progressOf(recent).toLowerCase()}, last opened ${day(recent.lastActive ?? recent.updatedAt)}). If this continues it, open_lesson with workspace: "${recent.id}" and add_chapter there instead of writing this one; otherwise carry on here.`;
+  return `The learner has a recent lesson on this: "${recent.title}" (workspace "${recent.id}", ${progressOf(recent).toLowerCase()}, last opened ${day(recent.lastActive ?? recent.updatedAt)}). Only if they asked to go back to it or go on with it: open_lesson with workspace: "${recent.id}", then add_chapter there. Otherwise carry on with this one, as you planned it: that one was made for an earlier question and may not fit this one.`;
 }
 
 export function registerLessonTools(server: McpServer, ctx: ToolContext): void {

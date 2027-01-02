@@ -47,6 +47,8 @@ export function registerStepTools(server: McpServer, ctx: ToolContext): void {
       },
     },
     async ({ workspace, step, live, scene, recipe, visual, ...raw }) => {
+      // Agents often say {do:"remove", id} for one component, as update does.
+      if (raw.changes) raw.changes = raw.changes.map(({ id, ...c }) => (c.do === "remove" && !c.ids && id ? { ...c, ids: [id] } : id === undefined ? c : { id, ...c }));
       const parsed = StepInput.safeParse(unescaped(raw));
       if (!parsed.success)
         return fail(
@@ -142,16 +144,16 @@ export function registerStepTools(server: McpServer, ctx: ToolContext): void {
     {
       title: "Add a chapter to the lesson",
       description:
-        'Starts a new chapter in this lesson and takes the learner there as soon as its first step is written; the chapter they were in stays in the outline to go back to. Use it instead of a separate page, document or artifact. position: "after" the learner\'s chapter (default: keep going, go deeper, practise, a recap to remember it by), "before" it (they\'re missing the basics: "explain from the ground up" is a basics chapter before this one), or "end". A chapter at the end continues the visual: its steps build on what the last chapter left, by id. One placed before or between others is a side trip: it starts from the visual the chapters before it leave (startsWith in the reply), the chapters after it don\'t see its changes, and finishing it returns the learner to where they were. Give it a short title and plan its steps (like open_lesson), then write each with write_step. Returns the chapter id and the new step ids.',
+        'Starts a new chapter in this lesson and takes the learner there as soon as its first step is written; the chapter they were in stays in the outline to go back to. Use it instead of a separate page, document or artifact. If they want the lesson itself to be different ("use my camera", "skip the basics", "do it with my numbers", "this isn\'t what I meant"), position: "instead" puts it in place of their chapter and every one after it, so plan all they still need: never leave what they turned down ahead of them, or what they asked for behind it. Otherwise position: "after" the learner\'s chapter (default: keep going, go deeper, practise, a recap to remember it by), "before" it (they\'re missing the basics: "explain from the ground up" is a basics chapter before this one), or "end". A chapter at the end continues the visual: its steps build on what the last chapter left, by id. One placed before or between others is a side trip: it starts from the visual the chapters before it leave (startsWith in the reply), the chapters after it don\'t see its changes, and finishing it returns the learner to where they were. Give it a short title and plan its steps (like open_lesson), then write each with write_step. Returns the chapter id and the new step ids.',
       inputSchema: {
         ...workspaceField,
         teaching,
         title: z.string().min(1).max(80).describe("The chapter's title, e.g. 'Handshakes in a ring'"),
         steps: z.array(z.string().min(1).max(60)).min(1).max(8).describe("Step titles, in order"),
         position: z
-          .enum(["before", "after", "end"])
+          .enum(["before", "after", "end", "instead"])
           .optional()
-          .describe("Where it goes, relative to the learner's chapter; default after"),
+          .describe("Where it goes, relative to the learner's chapter; default after. instead: replaces theirs and every one after it"),
       },
     },
     async ({ workspace, title, steps, position, teaching: brief }) => {

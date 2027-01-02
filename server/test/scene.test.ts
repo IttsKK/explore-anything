@@ -106,3 +106,19 @@ it("rejects a round control whose later positions silently repeat the last round
   expect(()=>write(["n","r"])).toThrow(expect.objectContaining({issues:expect.arrayContaining([expect.stringContaining("only 5 rounds")])}));
   expect(write(["r"]).step.changes.at(-1)).toMatchObject({do:"define",values:{r:{step:1}}});
 });
+
+it("takes one component to remove as id or ids", async () => {
+  const {client,bridge} = await connect();
+  await client.callTool({name:"write_step",arguments:{workspace:"ws-1",step:"s1",text:"Gone.",changes:[{do:"remove",id:"a"}]}});
+  const req = bridge.sent[0];
+  expect(req?.op === "write_step" && req.content.changes).toEqual([{do:"remove",ids:["a"]}]);
+});
+
+it("one that fills the picture takes the last one's place, under a new id or the same one", () => {
+  const registry = new Registry(builtInKits);
+  let ws = createWorkspace("Cube",["Solve","Practise","Again"]);
+  const add = (step: string, kind: string, id: string, state: object) => { ws = writeStep(ws,step,expandScene(Scene.parse({kind,id,state}),{text:"Try it."}),registry).workspace; return buildStage(ws,step,registry).items.map((i) => `${i.id} ${i.kind}`); };
+  expect(add("s1","cube.guide","cube",{goal:"learn",method:"pairs"})).toEqual(["cube cube.guide"]);
+  expect(add("s2","cube.drill","practice",{topic:"f2l"})).toEqual(["practice cube.drill"]);
+  expect(add("s3","cube.drill","practice",{topic:"yellowCross"})).toEqual(["practice cube.drill"]);
+});

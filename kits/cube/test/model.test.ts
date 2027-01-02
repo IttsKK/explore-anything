@@ -140,6 +140,14 @@ describe("solving", () => {
     }
     expect(await plan(SOLVED, { kind: "quick" })).toEqual([]);
   }, 30000);
+  it("a cube a few turns away takes only those few", async () => {
+    for (const turns of ["U", "R U", "R U R' F2", "R U F' L D2 B"]) {
+      const moves = parseMoves(turns);
+      const way = await between(applyMoves(SOLVED, inverse(moves)), SOLVED);
+      expect(way.length).toBe(moves.length);
+      expect(isSolved(applyMoves(applyMoves(SOLVED, inverse(moves)), way))).toBe(true);
+    }
+  });
   it("goes from any cube to any other", async () => {
     for (let i = 0; i < 6; i++) {
       const [a, b] = [applyMoves(SOLVED, scramble(ALL)), applyMoves(SOLVED, scramble(ALL))];

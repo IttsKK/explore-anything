@@ -18,7 +18,8 @@
   import { keyed } from "./keys.ts";
   import Tools from "./Tools.svelte";
   import Getting from "./Getting.svelte";
-  import { aimOf, endOf, givenStart, facing, holding, holdOf, placeOf, planOf, scramble } from "./goal.ts";
+  import Before from "./Before.svelte";
+  import { aimOf, endOf, gateOf, givenStart, facing, holding, holdOf, knownAs, placeOf, planOf, practiceCube } from "./goal.ts";
   import { Journey } from "./journey.svelte.ts";
   import Lesson from "./Lesson.svelte";
   import { mountStage } from "./mount.ts";
@@ -36,7 +37,6 @@
   let ch = $state(0);
   const wide = $derived((w >= 600 && w > h * 1.12) || (w >= 420 && w > h * 1.35));
   const short = $derived(h < 400);
-
   const j = new Journey();
   let stage = $state.raw<Stage | undefined>();
   let dead = $state(false);
@@ -52,7 +52,7 @@
   let wanting = false;
   /** What the camera saw, so a square it got wrong can still be put right. */
   let evidence = $state.raw<Evidence | undefined>();
-  const lesson = new Teaching(() => s.led ?? [], (led) => keep({ led }));
+  const lesson = new Teaching(() => [...(s.led ?? []), ...(s.know ?? []).flatMap((k) => [k, `${k}, hints`])], (led) => keep({ led }));
   const a = new Attempt({ j, lesson, stage: () => stage, theirs: () => theirs, speed: () => pref.speed, state: () => s, keep: (patch, summary) => keep(patch, summary) });
   let pref = $state<Prefs>(prefs());
   const settings = (p: Partial<Prefs>) => { pref = { ...pref, ...p }; savePrefs(pref); };
@@ -62,9 +62,12 @@
   /** They've done a piece their own way, so where their cube is now isn't known. Each task still says what to aim for. */
   const own = $derived(s.own && s.of === wanted);
   const trying = $derived(goal === "learn" && (pref.help === "try" || own) && !a.shown && !toHold && !j.planning && !j.done && Boolean(a.task));
-  /** What's left of this piece, a step at a time. The second piece of each stage goes this way. */
+  // What's left of this piece, a step at a time: how the second piece of each stage goes.
   const legs = $derived(trying && !own && a.task && a.stage && lesson.knows(a.stage) && !lesson.hinted(a.stage) ? legsOf(j.now, j.turns.slice(j.at, endOf(j, a.task)), a.task, a.stage) : []);
-  const forget = () => { a.forget(); j.forget(); lesson.leading = false; };
+  let walk = $state(false); // They'd rather go the long way.
+  const gate = $derived(theirs && !walk && !own && !j.planning && !j.done ? gateOf(s, j.parts, j.at, a.stage) : undefined);
+  const passGate = () => { if (gate!.to === "scan") scan(); else { const on = givenStart({ ...s, start: "solved", cube: "", of: "" })!; theirs = false; forget(); toHold = false; evidence = undefined; keep({ cube: on, at: 0 }, "Took the one on screen for it"); } };
+  const forget = () => { walk = false; a.forget(); j.forget(); lesson.leading = false; };
   const begin = $derived(givenStart(s));
   /** Saves the learner's place, with the plan it belongs to. */
   const keep = (patch: Partial<GuideState>, summary?: string) => ctx.change({ ...(s.of === wanted ? {} : { cube: "", at: 0, own: false }), ...patch, of: planOf({ ...s, ...patch }) }, summary);
@@ -77,7 +80,7 @@
       if (was && plan !== was && s.of !== plan) { theirs = false; toHold = false; a.note = ""; evidence = undefined; if (lesson.on) lesson.end(stage, false); forget(); }
       was = plan;
       if (from) { mode = "go"; if (s.own && s.of === plan) theirs = true; void j.follow(s, from, at); return; }
-      if (s.start === "scrambled") { keep({ cube: holding(applyMoves(SOLVED, scramble()), holdOf(s)), at: 0 }); return; }
+      if (s.start === "scrambled") { keep({ cube: practiceCube(s), at: 0 }); return; }
       const last = lastCube();
       // Their cube from the step before, unless there's nothing left to do on it.
       if (last && !problem(last) && !(isSolved(last) && (s.goal === "learn" || s.goal === "solve"))) { theirs = true; toHold = true; keep({ cube: holding(last, holdOf(s)), at: 0 }); return; }
@@ -130,15 +133,14 @@
   });
   const stageName = $derived(goal === "learn" ? (stagesOf(s.method)[(j.parts[j.spot.part]?.stage ?? 0) - 1] ?? "") : "");
   $effect(() => {
-    const [due, on] = [trying && !a.checking && s.basics && mode === "go" && !a.moving ? stageName : "", stage];
+    const [due, on] = [trying && !gate && !a.checking && s.basics && mode === "go" && !a.moving ? stageName : "", stage];
     untrack(() => { if (due && on && !lesson.on && !lesson.knows(due) && lessonFor(due).length) teach(); });
   });
   const teach = () => { a.note = ""; a.ahead = false; lesson.start(stageName, stage, own ? undefined : j.now, a.task!); };
   $effect(() => { if (cw && ch) stage?.size(cw, ch); });
 
   $effect(() => {
-    const go = mode === "go";
-    const part = j.parts[j.spot.part];
+    const [go, part] = [mode === "go", j.parts[j.spot.part]];
     const out = { ready: go ? 1 : 0, scanned: theirs ? 1 : 0, stage: part?.stage ?? (goal === "learn" && j.solved ? stagesOf(s.method).length : null), turns: j.at, left: go && !j.planning ? j.turns.length - j.at : null, solved: j.solved ? 1 : 0, done: j.done ? 1 : 0 };
     untrack(() => ctx.publish(out));
   });
@@ -147,6 +149,7 @@
   /** Makes the next turns of the plan, stopping where a part ends so its reason is read. */
   async function forward() {
     if (lesson.on) { if (lesson.last) { lesson.end(stage, lesson.example); if (!lesson.example) lesson.leading = a.shown = true; } else void lesson.show(lesson.i + 1, stage); return; }
+    if (gate) { passGate(); return; }
     if (toHold) { toHold = false; return; }
     if (a.checking) { if (!a.moving) a.matched(); return; }
     if (legs.length && theirs) { void a.check(legs[0]); return; }
@@ -195,8 +198,7 @@
     if (!a.task) return;
     forgetCube(); a.note = "";
     evidence = undefined; a.ahead = false;
-    const at = endOf(j, a.task);
-    j.at = at;
+    const at = (j.at = endOf(j, a.task));
     lesson.weaned(a.stage);
     keep({ at, own: true, alone: s.alone + 1 }, `Says they did "${a.task.title}" on their own`);
     if (j.done) stage?.celebrate();
@@ -230,23 +232,20 @@
     if (theirs) saveCube(to.cube);
   }
 
-  const tape = new Tape();
-  const mixed = $derived(goal === "learn" || goal === "solve");
+  const tape = new Tape(), mixed = $derived(goal === "learn" || goal === "solve");
   const scan = () => { if (lesson.on) lesson.end(stage, false); a.note = ""; getting?.scan(); };
   function use(cube: Cube, how: string, saw?: Evidence) {
     const held = holding(cube, holdOf(s));
     theirs = true; a.note = ""; a.good = false; evidence = saw;
     toHold = !(mixed && isSolved(held));
     forget();
-    a.shown = wanting; wanting = false; taken++;
-    saveCube(held); tape.note({ used: cube, how });
+    a.shown = wanting; wanting = false; taken++; saveCube(held); tape.note({ used: cube, how });
     mode = "go"; stage?.set(held, true);
     keep({ cube: held, at: 0, own: false, ...(a.shown ? {} : { alone: 0 }) }, `${how}: ${holding(cube, { top: "U", front: "F" })}`);
   }
   function practice() {
     theirs = false; toHold = false; a.note = ""; evidence = undefined;
-    forget(); mode = "go";
-    keep({ cube: holding(applyMoves(SOLVED, goal === "pattern" ? [] : scramble()), holdOf(s)), at: 0, own: false, alone: 0 }, "Took a practice cube");
+    forget(); mode = "go"; keep({ cube: practiceCube(s), at: 0, own: false, alone: 0 }, "Took a practice cube");
   }
 
   onMount(() => mountStage(canvas, { onturn: byHand, ontap: (i) => getting?.tap(i) }, (made) => { made.size(cw, ch); stage = made; }, () => { dead = true; }));
@@ -254,13 +253,12 @@
   function keydown(e: KeyboardEvent) {
     const to = mode === "go" ? keyed(e, root) : undefined;
     if (!to) return;
-    e.preventDefault();
-    if (e.key === " ") e.stopPropagation();
+    e.preventDefault(); if (e.key === " ") e.stopPropagation();
     if (!e.repeat || !a.moving) void (to === "on" ? forward() : back());
   }
 
   const part = $derived(j.parts[Math.min(j.spot.part, j.parts.length - 1)]);
-  const said = $derived(tell({ goal, why: s.why, holding: toHold ? j.cube : undefined, done: j.done, solved: j.solved, part, again: a.shown, own, alone: s.alone, ahead: toHold && goal === "learn" && theirs ? headStart(j.cube) : "", turn: goal === "learn" && !toHold && a.task && j.next ? explain(j.now, j.next, a.task, part?.stage) : undefined }));
+  const said = $derived(tell({ goal, why: s.why, holding: toHold ? j.cube : undefined, done: j.done, solved: j.solved, part, again: a.shown, own, alone: s.alone, ahead: toHold && goal === "learn" && theirs && !s.know?.length ? headStart(j.cube) : "", turn: goal === "learn" && !toHold && a.task && j.next ? explain(j.now, j.next, a.task, part?.stage) : undefined }));
   /** A cube the lesson gave: finished, it runs again from where it began. */
   const demo = $derived(!theirs && s.start !== "mine" && s.start !== "scrambled" && j.parts.length > 0);
   const again = () => { a.note = ""; keep({ at: 0 }, "Started it again"); };
@@ -285,11 +283,13 @@
   <Tools {tape} {ctx} keep={mode !== "go" || toHold} going={mode === "go" && !lesson.on} scan={theirs ? "Scan again" : s.start === "mine" || s.start === "scrambled" ? "Use my cube" : ""} {pref} way={goal === "learn" || goal === "solve" ? goal : undefined} method={s.method} onscan={scan} onpref={settings}
     onway={(goal) => other({ goal }, goal === "solve" ? "Switched to the fewest turns" : "Switched to learning the method")} onmethod={(method) => other({ method }, method === "pairs" ? "Switched to F2L pairs" : "Switched to one piece at a time")} />
 
-  <Getting bind:this={getting} bind:mode {stage} {tape} hold={holdOf(s)} {mixed} begun={Boolean(begin)} onuse={use} onpractice={practice} onleave={() => { wanting = false; mode = "go"; }} />
+  <Getting bind:this={getting} bind:mode {stage} {tape} hold={holdOf(s)} {mixed} first={knownAs(s)} begun={Boolean(begin)} onuse={use} onpractice={practice} onleave={() => { wanting = false; mode = "go"; }} />
   {#if mode === "go"}
     <div class="side">
       {#if lesson.on}
         <Lesson t={lesson} method={s.method} then={a.task ? `${a.task.title[0]!.toLowerCase()}${a.task.title.slice(1)}` : ""} {theirs} leaves={theirs} onnext={forward} onback={back} onskip={() => lesson.end(stage)} onagain={() => lesson.show(lesson.i, stage)} onmine={scan} pieces={!lesson.example && j.now ? tally(j.now, lesson.stage) : undefined} />
+      {:else if gate}
+        <Before {gate} onmain={passGate} onother={() => (walk = true)} />
       {:else}
         <Doing {goal} method={s.method} {j} task={a.task} {trying} {toHold} {theirs} {own} {behindIt} ahead={a.ahead} canTeach={lessonFor(stageName).length > 0} {said} {part} note={a.note} good={a.good} {demo} {legs} checking={a.checking} checked={a.checking && !a.moving ? a.checking.leg.moves.length : a.checking ? j.at - a.checking.at : 0} bind:nudge={a.nudge} pieces={goal === "learn" && j.now ? tally(j.now, a.checking?.stage ?? stageName) : undefined} tryIt={trying && lesson.hinted(a.stage) ? tryThis(a.stage, tally(j.now, a.stage)?.done ?? 0) : ""} oncheck={forward} onreveal={reveal} ondiffers={() => a.differs()} onredo={() => a.redo()} onownway={() => { a.resume(); finished(); }} press={pref.press} again={a.shown} canFix={theirs && Boolean(evidence) && j.at === 0}
           onfix={() => getting?.fix(evidence!)} onscan={scan} ondone={finished} onahead={() => (a.ahead = !a.ahead)} onteach={teach} onnext={forward} onback={back} onround={round} onagain={theirs ? scan : demo ? again : practice} />

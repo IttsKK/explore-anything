@@ -33,6 +33,9 @@ export async function between(from: Cube, to: Cube): Promise<string[]> {
   return moves.map((m) => FACES[middles.indexOf(m[0]!)]! + m.slice(1));
 }
 
+/** The part that gets a cube to where a technique starts. */
+export const GET_READY = "Get your cube ready";
+
 export async function plan(cube: Cube, goal: Goal): Promise<Part[]> {
   if (goal.kind === "learn") return isSolved(cube) ? [] : learn(cube, goal.method);
   if (goal.kind === "quick") {
@@ -58,7 +61,7 @@ export async function plan(cube: Cube, goal: Goal): Promise<Part[]> {
   const settle = holdFor(turned, centres(target)[0] as Face, centres(target)[2] as Face);
   const ready = [...hold, ...setup, ...settle];
   return [
-    ...(ready.length ? [{ title: "Get your cube ready", why: `This sets up a cube where ${goal.name} ${goal.from === "solved" ? "is easy to follow: a solved one" : "is all that's left"}.`, moves: ready }] : []),
+    ...(ready.length ? [{ title: GET_READY, why: `This sets up a cube where ${goal.name} ${goal.from === "solved" ? "is easy to follow: a solved one" : "is all that's left"}.`, moves: ready }] : []),
     ...goal.parts,
   ];
 }

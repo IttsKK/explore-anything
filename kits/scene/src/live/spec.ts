@@ -18,6 +18,7 @@ export const live = defineComponent({
   display: z.object({}),
   size: { cols: 4, rows: 4 },
   minWidth: 300,
+  fills: true,
   aspect: 0.88,
   properties: { "*": { type: "number", description: "A number the code publishes with exa.out({name})" } },
   inputs: { "params.*": { type: "number", description: "A value the code reads" } },

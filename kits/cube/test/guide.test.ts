@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { aimOf, endOf, givenStart, goalOf, holding, planFor, planOf, scramble } from "../src/guide/goal.ts";
-import { guide } from "../src/guide/spec.ts";
+import { aimOf, endOf, gateOf, givenStart, goalOf, holding, holdOf, knownAs, knownFirst, planFor, planOf, practiceCube, scramble } from "../src/guide/goal.ts";
+import { guide, type GuideState } from "../src/guide/spec.ts";
 import { applyMove, applyMoves, isSolved, SOLVED } from "../src/model/cube.ts";
+import { learn } from "../src/model/learn.ts";
 import { TECHNIQUES } from "../src/model/library.ts";
 import { reached } from "../src/model/task.ts";
 import { nameOf } from "../src/stage/hand.ts";
@@ -79,3 +80,42 @@ it("names a turn made by hand the way it's written", () => {
     expect(names.filter((n) => applyMove(SOLVED, n) === made)).toEqual([m]);
   }
 });
+
+describe("starting where they are", () => {
+  const MIXED = "FDDLUUURDLRLLRBLLRRDFBFFRDFBLUDDBBRBRUFFLULBDBFDRBUUFU";
+  const parse = (x: object) => guide.state.parse(x) as GuideState;
+  const held = (s: GuideState) => holding(MIXED, holdOf(s));
+  it("a stage they know is done their own way, then the lesson starts at the next", async () => {
+    const s = parse({ goal: "learn", method: "pairs", know: ["White cross"] });
+    const parts = await planFor(s, held(s));
+    expect(gateOf(s, parts, 0, "White cross")).toMatchObject({ to: "scan", main: "Done, scan it" });
+    expect(gateOf(s, parts, 0, "First two layers")).toBeUndefined();
+    expect(gateOf(parse({ goal: "learn", method: "pairs" }), parts, 0, "White cross")).toBeUndefined();
+    // A practice cube comes with it done: the first thing taught is a pair.
+    for (let n = 0; n < 20; n++) expect(learn(practiceCube(s), "pairs")[0]!.stage).toBeGreaterThan(1);
+  });
+  it("only stages from the first on can be known", () => {
+    expect(knownFirst(parse({ goal: "learn", know: ["White corners"] }))).toEqual([]);
+    expect(knownFirst(parse({ goal: "learn", know: ["White corners", "White cross"] }))).toEqual(["White cross", "White corners"]);
+  });
+  it("says what to have done the way cubers do", () => {
+    const as = (method: string, know: string[]) => knownAs(parse({ goal: "learn", method, know }));
+    expect(as("pairs", ["White cross"])).toBe("the white cross");
+    expect(as("layers", ["White cross", "White corners", "Middle layer"])).toBe("the first two layers");
+    expect(as("layers", ["White cross", "White corners", "Middle layer", "Yellow cross"])).toBe('every step before "Match the edges"');
+  });
+  it("a long way to where a technique starts is asked about, a short one isn't", async () => {
+    const s = parse({ goal: "technique", technique: "sune" });
+    const parts = await planFor(s, held(s));
+    expect(gateOf(s, parts, 0, "")).toMatchObject({ to: "screen", title: `Yours is ${parts[0]!.moves.length} turns away` });
+    expect(gateOf(s, parts, 1, "")).toBeUndefined();
+    // One turn short of where sune starts.
+    const near = await planFor(s, applyMoves(givenStart(parse({ goal: "technique", technique: "sune", from: "ready", start: "solved" }))!, ["U"]));
+    expect(gateOf(s, near, 0, "")).toBeUndefined();
+  });
+  it("lessons saved before this keep their place", () => {
+    const { know, ...old } = parse({ goal: "learn" });
+    expect(planOf(old as GuideState)).toBe(planOf(parse({ goal: "learn" })));
+  });
+});
+

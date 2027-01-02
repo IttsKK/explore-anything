@@ -75,10 +75,14 @@ export function addSteps(ws: Workspace, titles: readonly string[], after = ws.at
  * chapter, right after it (the default), or at the end. One placed before or
  * between others is a side trip (aside): its visual starts from the main
  * chapters before it, the chapters after carry on without it, and finishing it
- * returns the learner to the step they were on. Returns its id and its steps'.
+ * returns the learner to the step they were on. "instead" takes the place of
+ * the learner's chapter and every one after it: what they asked for changes
+ * what's ahead, so nothing they no longer want is left in the way. Returns its
+ * id and its steps'.
  */
 export function addChapter(ws: Workspace, title: string, titles: readonly string[], position: ChapterPosition = "after", practice = false): { workspace: Workspace; chapter: string; ids: string[] } {
   assertNotFigures(ws, "add_chapter");
+  if (position === "instead") return replaceFrom(ws, title, titles, practice);
   const chapters = chaptersOf(ws);
   const chapter = nextId("c", chapters.map((c) => c.id));
   // Lessons from before chapters get theirs written down now, so the old steps stay together.
@@ -94,6 +98,30 @@ export function addChapter(ws: Workspace, title: string, titles: readonly string
   const at = index < 0 ? plan.length : index;
   const entry: Chapter = { id: chapter, title, ...(practice ? { practice } : {}), ...(at < plan.length ? { aside: true, from: ws.at } : {}) };
   const workspace = touch({ ...ws, plan: [...plan.slice(0, at), ...added, ...plan.slice(at)], chapters: [...chapters.slice(0, slot), entry, ...chapters.slice(slot)] });
+  return { workspace, chapter, ids: added.map((a) => a.id) };
+}
+
+/** A chapter in place of the learner's and all after it. In place of every one, it's a new lesson under the same id. */
+function replaceFrom(ws: Workspace, title: string, titles: readonly string[], practice: boolean): { workspace: Workspace; chapter: string; ids: string[] } {
+  const chapters = chaptersOf(ws);
+  const kept = chapters.slice(0, chapters.findIndex((c) => c.id === chapterOf(ws, ws.at).id));
+  const plan = ws.plan.filter((p) => kept.some((c) => c.id === p.chapter));
+  // Ids are never used twice: what the learner did is on record under the old ones.
+  const taken = ws.plan.map((p) => p.id);
+  const chapter = nextId("c", chapters.map((c) => c.id));
+  const added: PlanEntry[] = [];
+  for (const t of titles) added.push({ id: nextId("s", [...taken, ...added.map((a) => a.id)]), title: t, chapter });
+  const keep = <T>(all: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(all).filter(([id]) => plan.some((p) => p.id === id)));
+  const workspace = touch({
+    ...ws,
+    ...(kept.length ? {} : { title }),
+    plan: [...plan, ...added],
+    chapters: [...kept, { id: chapter, title, ...(practice ? { practice } : {}) }],
+    steps: keep(ws.steps),
+    tasks: keep(ws.tasks),
+    ...(ws.viewed ? { viewed: keep(ws.viewed) } : {}),
+    at: added[0]!.id,
+  });
   return { workspace, chapter, ids: added.map((a) => a.id) };
 }
 

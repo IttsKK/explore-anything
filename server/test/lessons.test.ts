@@ -35,6 +35,8 @@ describe("lessons the learner already has", () => {
     expect(notice).toMatch(/recent lesson on this: "Shortages"/);
     expect(notice).toContain(`workspace: "${old.id}"`);
     expect(notice).toMatch(/add_chapter/);
+    // A week-old lesson once took the place of a better plan, made for what they'd just asked.
+    expect(notice).toMatch(/Only if they asked to go back[^]*Otherwise carry on with this one/);
   });
 
   it("says nothing for a new subject, an old lesson, or a reopened one", async () => {

@@ -60,6 +60,8 @@ function add(rt: WorkspaceRuntime, req: RequestOf<"add_steps">) {
 function chapter(rt: WorkspaceRuntime, req: RequestOf<"add_chapter">) {
   requireCurrent(rt, req.workspace);
   const { workspace, chapter, ids } = addChapter(rt.workspace, req.title, req.steps, req.position, req.practice);
+  // The step on screen is gone with its chapter: it opens like a new lesson, on the first one written.
+  if (req.position === "instead") rt.load(workspace);
   rt.commit(workspace);
   rt.lead = ids[0];
   // What its first step builds on: a chapter placed before or between others starts from the main chapters before it.
@@ -207,7 +209,7 @@ function nextAfterWrite(warned: boolean, complete: boolean, figures = false, upd
   if (warned && !updated) return "Fix errors that affect the learner. Batch optional polish into one rewrite with revise:true, text and any other changed fields, then continue.";
   if (warned && updated) return "Continue unless the step is broken or misleading. Avoid further rewrites for minor wording or spacing.";
   if (figures) return complete ? "Every figure is written. Say what to try in one line." : undefined;
-  if (complete) return "Every step is written. While the learner is on this topic, keep it in this lesson: read_activity at the start of each reply, and when they want more (to go further, practise, or something to remember it by) add_chapter here rather than making a separate page, document or artifact.";
+  if (complete) return "Every step is written. While the learner is on this topic, keep it in this lesson: read_activity at the start of each reply, and when they want more (to go further, practise, or something to remember it by) add_chapter here rather than making a separate page, document or artifact. If they want it different instead (on their own cube, their own numbers, another way), add_chapter with position \"instead\", so what they didn't want is gone.";
   return undefined;
 }
 

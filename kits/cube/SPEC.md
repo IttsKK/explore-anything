@@ -42,6 +42,9 @@ fill in, and the cube on screen is theirs. Then it says what to get done, and th
   When their cube isn't known (`own`) the first piece is an example instead (`lessonFor`), labelled "An example, not
   your cube", with a way to show it on theirs. Which stages they've been shown (`led`) is kept with the lesson, not the
   window, so a new lesson starts at See how again; "I'll try it myself" skips it. `basics: false` leaves See how out; "How it works" brings it back.
+- **What they know already:** `know: ["White cross"]` has them do that their own way before the scan, and a practice cube comes
+  with it done, so the first thing taught is the next stage. A cube shown without it gets one card: scan it again, or be walked through.
+- **A long way to a technique's start:** over 8 turns, they're offered the cube on screen that needs only the technique, with the setup as the other choice.
 - **Your turn:** any turns that get there count. "Done, what's next?" takes their word for it: no scan after each
   piece. From then on (`own`) their cube isn't known, so the picture shows how each task should end up, turned the way
   the steps say to hold it. "I'm stuck" looks at the cube again and gives the exact turns. Kept per person (`help`), so

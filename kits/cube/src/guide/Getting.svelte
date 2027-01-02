@@ -23,13 +23,15 @@
     hold: { top: Face; front: Face };
     /** There's something to undo, so it should start mixed up. */
     mixed: boolean;
+    /** A stage they know, to have done before it's shown. */
+    first: string;
     /** There's a cube to go back to. */
     begun: boolean;
     onuse(cube: Cube, how: string, evidence?: Evidence): void;
     onpractice(): void;
     onleave(): void;
   }
-  let { mode = $bindable(), stage, tape, hold, mixed, begun, onuse, onpractice, onleave }: Props = $props();
+  let { mode = $bindable(), stage, tape, hold, mixed, first, begun, onuse, onpractice, onleave }: Props = $props();
   const p = new Painting();
   const q = new Asking();
   let trouble = $state<"none" | "denied" | "busy" | undefined>();
@@ -89,8 +91,8 @@
 <div class="side">
   {#if mode === "ask"}
     <div class="words">
-      <h3>{mixed ? "Start with a mixed-up cube" : "Show it your cube"}</h3>
-      <p>{trouble ? FAIL[trouble] : `${mixed ? "If yours is solved, turn it about 20 times first, any way you like. Then hold" : "Hold"} it up to the camera and turn it when it says. The picture stays on your device.`}</p>
+      <h3>{first ? `First, do ${first}` : mixed ? "Start with a mixed-up cube" : "Show it your cube"}</h3>
+      <p>{trouble ? FAIL[trouble] : `${first ? "You know that part, so do it your own way and leave the rest mixed up. Then hold" : mixed ? "If yours is solved, turn it about 20 times first, any way you like. Then hold" : "Hold"} it up to the camera and turn it when it says. The picture stays on your device.`}</p>
     </div>
     <div class="ways">
       {#if trouble !== "none"}<button class="main" onclick={scan}>{trouble ? "Try the camera again" : "Scan my cube"}</button>{/if}

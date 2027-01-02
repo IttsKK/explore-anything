@@ -33,10 +33,12 @@ export function applyChanges(stage: Stage, changes: readonly (Change | Overlay)[
     try {
       const live: Live = { model, scope: model.evaluate() };
       const leaving = new Set(changes.slice(i + 1).flatMap((c) => (c.do === "remove" ? c.ids : [])));
-      // A live scene fills the picture, so a new one takes the old one's place unless this step still uses both.
-      if (change.do === "add" && change.items.some((item) => item.kind === "scene.live")) {
+      // Some fill the picture (a live scene, a cube to solve), so a new one takes the old one's place unless this step still uses both.
+      const fills = (kind: string) => registry.has(kind) && Boolean(registry.get(kind).spec.fills);
+      if (change.do === "add" && change.items.some((item) => fills(item.kind))) {
         const later = JSON.stringify(changes.slice(i + 1));
-        const old = next.items.filter((item) => item.kind === "scene.live" && !change.items.some((n) => n.id === item.id) && !later.includes(`"${item.id}"`)).map((item) => item.id);
+        const again = (id: string) => change.items.some((n) => n.id === id);
+        const old = next.items.filter((item) => fills(item.kind) && (again(item.id) ? item.kind !== "scene.live" : !later.includes(`"${item.id}"`))).map((item) => item.id);
         if (old.length) next = removeItems(next, old);
       }
       const out = applyChange(next, change, registry, live, leaving);

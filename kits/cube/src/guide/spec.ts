@@ -1,6 +1,7 @@
 import { defineComponent } from "@explore/protocol";
 import { z } from "zod";
 import { parseMoves } from "../model/cube.ts";
+import { stagesOf } from "../model/learn.ts";
 import { PATTERNS, TECHNIQUES } from "../model/library.ts";
 
 const ids = (o: object) => Object.keys(o) as [string, ...string[]];
@@ -11,9 +12,10 @@ const moves = z.string().max(600).superRefine((text, c) => {
 });
 
 const State = z.object({
-  goal: z.enum(["learn", "solve", "pattern", "technique", "moves", "play"]).default("learn").describe("learn: teaches the beginner method on their own cube, piece by piece, saying why. solve: fewest turns. pattern: makes a pattern. technique: sets their cube up so a technique finishes it, then does it. moves: plays your parts from the start as they are. play: a cube to turn, no plan"),
+  goal: z.enum(["learn", "solve", "pattern", "technique", "moves", "play"]).default("learn").describe("learn: teaches the beginner method on their own cube, piece by piece, saying why. solve: fewest turns. pattern: makes a pattern. technique: sets their cube up so a technique finishes it, then does it. From a mixed cube the setting up alone is about 20 turns, so for a step of solving (an F2L pair, a last layer algorithm) use learn, where it comes up by itself. moves: plays your parts from the start as they are. play: a cube to turn, no plan"),
   method: z.enum(["layers", "pairs"]).default("layers").describe("For goal learn. layers: the beginner method. pairs: the beginner method with F2L, each white corner going in together with its edge, for someone who asks for F2L or already knows layers. It teaches F2L on the pairs of their own cube, so one guide does it: no separate example steps"),
-  basics: z.boolean().default(true).describe("For goal learn: does the first piece of each stage with them on their own cube, saying why, then lets them try the rest. false for someone who has solved one before"),
+  basics: z.boolean().default(true).describe("For goal learn: does the first piece of each stage with them on their own cube, saying why, then lets them try the rest. Keep it on for someone relearning. false only if they ask for no teaching"),
+  know: z.array(z.enum([...new Set([...stagesOf("layers"), ...stagesOf("pairs")])] as [string, ...string[]])).max(7).default([]).describe("For goal learn: stages they already know, from the first on, [\"White cross\"]. They do those their own way before showing their cube, and the teaching starts at the next one"),
   start: z.string().max(600).default("mine").describe('mine: their own cube, held up to the camera (or a practice one, or colours tapped in): use it when they have a cube. scrambled: a practice cube. solved: a solved one, or for a technique from ready, one that needs only it. Or the moves that scramble it, "R U R\' U\'"'),
   pattern: z.enum(ids(PATTERNS)).optional().describe("For goal pattern. For one not listed, give moves (from a solved cube) and name"),
   technique: z.enum(ids(TECHNIQUES)).optional().describe("For goal technique. For one not listed, give parts and name"),
@@ -56,6 +58,7 @@ export const guide = defineComponent({
   display: z.object({}),
   size: { cols: 4, rows: 4 },
   minWidth: 300,
+  fills: true,
   aspect: 1,
   properties: {
     ready: { type: "number", description: "1 once there's a cube to work on" },

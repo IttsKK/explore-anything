@@ -62,4 +62,21 @@ describe("adding a chapter where it's needed", () => {
     // Rewriting a main step still checks the steps after it, past the side trip.
     expect(() => writeStep(ws, "s1", dial("c", 1), registry)).toThrow(/would stop working/);
   });
+
+  it("instead: takes the place of the learner's chapter and every one after it", () => {
+    const old = lesson();
+    const { workspace: ws, chapter, ids: added } = addChapter(old, "On your own cube", ["Show it", "Do it"], "instead");
+    // They were in the first chapter, so it's a new lesson under the same id. No step id is used twice.
+    expect([ws.id, ws.title, ws.at]).toEqual([old.id, "On your own cube", "s4"]);
+    expect([chaptersOf(ws).map((c) => c.id), added, ws.steps]).toEqual([[chapter], ["s4", "s5"], {}]);
+    expect(stageBefore(ws, "s4", registry).items).toEqual([]);
+  });
+
+  it("instead: keeps the chapters before theirs, and builds on them", () => {
+    const old: Workspace = { ...lesson(), at: "s3" };
+    const { workspace: ws } = addChapter(old, "Another way", ["New"], "instead");
+    expect([ws.title, ws.plan.map((p) => p.id), Object.keys(ws.steps)]).toEqual(["Main", ["s1", "s2", "s4"], ["s1", "s2"]]);
+    expect(chaptersOf(ws).at(-1)).toEqual({ id: "c3", title: "Another way" });
+    expect(stageBefore(ws, "s4", registry).items.map((i) => i.id)).toEqual(["a", "b"]);
+  });
 });

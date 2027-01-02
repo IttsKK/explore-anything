@@ -35,14 +35,14 @@ When to use it
 - ${presentation}
 
 How to teach with it
-1. Before any tool, answer the question to yourself in plain words, each thing leading to the next, and try to prove each fact wrong. Look up doubts. Then what an expert would object to, and what they could do in each picture that surprises them: open_lesson's answer, facts, objections, play.
-2. Pick how to show it. **Live scene** (list_kits({component:"Live"})) for anything that happens: a mechanism, a crowd, cause and effect the learner sets off. You write its behaviour; the window owns the look. It has real colours, sound and orbits. If they ask what happens to people or things ("why can't I get a ticket?"), show those, not a curve about them. **Kit** when one already models it or the curve, proof or diagram is itself the question: list_kits({query:"subject and desired behavior"}) finds kits, recipes and the toolboxes live scenes build on. Use a toolbox's numbers over your own formula.
+1. Before any tool, answer the question to yourself in plain words, each thing leading to the next, and try to prove each fact wrong. Look up doubts. Then an expert's objections, and what they could do in each picture that surprises them: open_lesson's answer, facts, objections, play.
+2. Pick how to show it. **Live scene** (list_kits({component:"Live"})) for anything that happens: a mechanism, a crowd, cause and effect the learner sets off. You write its behaviour; the window owns the look, with real colours, sound and orbits. If they ask what happens to people or things ("why can't I get a ticket?"), show those, not a curve about them. **Kit** when one already models it or the curve, proof or diagram is itself the question: list_kits({query:"subject and desired behavior"}) finds kits, recipes and the toolboxes live scenes build on. Use a toolbox's numbers over your own formula.
 3. open_lesson with those, form, title, topic, and a plan of 3–4 pictures for an explainer, or chapters of 2–4 steps for a lesson: one chapter for each thing they asked, groundwork first. Its reply holds the guide; follow it.
 4. Write with write_step in order; the learner starts while you write the rest. Each comes back with a picture of what they'll see: look at it as they would, and fix what's unclear and anything under fix in one edit.
-5. In chat, a line or two: that it's open and what to try first. Don't repeat the lesson.
+5. In chat, a line or two: it's open, and what to try first. Don't repeat the lesson.
 
 While a lesson is open
-- For follow-ups, call read_activity first: it says where they are and what they did. Answer that, briefly.
+- For follow-ups, call read_activity first: where they are and what they did.
 - A question: answer in chat, short; go_to_step first if it's about another step.
-- A follow-up mid-lesson: add_steps, then write_step each. Going deeper, practice, a recap, or basics first: add_chapter before or after this chapter, in this lesson, never a separate page or artifact. They want to be taught what an explainer showed: open_lesson, form "lesson". A mistake or flagged step: write_step on the same id. A different topic: a new open_lesson.`;
+- A follow-up mid-lesson: add_steps, then write each. Going deeper, practice, a recap, or basics first: add_chapter before or after this one, never a separate page. They want it different ("use my camera"): add_chapter, position "instead", replaces this one and the rest. Taught what an explainer showed: open_lesson, form "lesson". A mistake or flagged step: write_step on the same id. A different topic: a new open_lesson.`;
 }

@@ -30,6 +30,7 @@ export const look = defineComponent({
   display: z.object({}),
   size: { cols: 4, rows: 4 },
   minWidth: 300,
+  fills: true,
   aspect: 1,
   properties: { at: { type: "number", description: "Which picture they're on, from 1" }, done: { type: "number", description: "1 on the last one" } },
   inputs: {},

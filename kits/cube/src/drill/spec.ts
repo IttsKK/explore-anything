@@ -40,6 +40,7 @@ export const drill = defineComponent({
   display: z.object({}),
   size: { cols: 4, rows: 4 },
   minWidth: 300,
+  fills: true,
   aspect: 1,
   properties: {
     round: { type: "number", description: "Goes finished" },

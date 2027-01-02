@@ -30,7 +30,7 @@ export const OpenWorkspace = z
 export const AddSteps = z.object({ op: z.literal("add_steps"), ...WorkspaceRef, titles: z.array(Title).min(1).max(6), after: z.string().optional() });
 
 /** Where a new chapter goes, relative to the one the learner is in. */
-export const ChapterPosition = z.enum(["before", "after", "end"]);
+export const ChapterPosition = z.enum(["before", "after", "end", "instead"]);
 export type ChapterPosition = z.infer<typeof ChapterPosition>;
 
 /** Starts a new chapter with its own plan (default: right after the learner's chapter); the window takes them there. */

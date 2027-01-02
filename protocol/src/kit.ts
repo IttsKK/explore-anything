@@ -71,6 +71,8 @@ export interface ComponentSpec<S extends z.ZodType = z.ZodType, D extends z.ZodT
   minWidth: number;
   /** Height over width it reads best at. In a narrow, stacked window the stage gives it this when there's room. */
   aspect?: number;
+  /** It fills the picture by itself, so adding one takes the place of any other that does. */
+  fills?: boolean;
   properties: Record<string, PropertySpec>;
   actions?: Record<string, ActionSpec>;
   /** State paths other components can drive through bindings. */

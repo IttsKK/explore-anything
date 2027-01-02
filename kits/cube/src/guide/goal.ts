@@ -2,7 +2,8 @@ import { lookAt } from "../model/explain.ts";
 import { applyMoves, COLOUR, FACES, holdFor, inverse, parseMoves, problem, SOLVED, SPOTS, type Cube, type Face } from "../model/cube.ts";
 import { settled, pieceOf, topEdges, type Part, type Task } from "../model/task.ts";
 import { PATTERNS, TECHNIQUES } from "../model/library.ts";
-import { plan, type Goal } from "../model/plan.ts";
+import { learn, stagesOf } from "../model/learn.ts";
+import { GET_READY, plan, type Goal } from "../model/plan.ts";
 import type { GuideState } from "./spec.ts";
 
 const faceOf = (name: string) => FACES.find((f) => COLOUR[f] === name)!;
@@ -44,8 +45,42 @@ export function scramble(): string[] {
   return out;
 }
 
+/** Stages they know that come first: theirs to do before the lesson starts. */
+export function knownFirst(s: GuideState): string[] {
+  const stages = s.goal === "learn" ? stagesOf(s.method) : [];
+  const n = stages.findIndex((x) => !s.know?.includes(x));
+  return stages.slice(0, n < 0 ? -1 : n); // Knowing every stage still leaves the last to teach.
+}
+/** What those add up to, in a cuber's words: "the first two layers". */
+export function knownAs(s: GuideState): string {
+  const known = knownFirst(s);
+  if (known.length < 2) return known.length ? `the ${known[0]!.toLowerCase()}` : "";
+  if (known.at(-1) === "White corners") return "the first layer";
+  if (["Middle layer", "First two layers"].includes(known.at(-1)!)) return "the first two layers";
+  return `every step before "${stagesOf(s.method)[known.length]}"`;
+}
+/** A practice cube, mixed up, with what they know already done. */
+export function practiceCube(s: GuideState): Cube {
+  const cube = holding(applyMoves(SOLVED, s.goal === "pattern" ? [] : scramble()), holdOf(s));
+  const known = knownFirst(s).length;
+  return known ? holding(applyMoves(cube, learn(cube, s.method).filter((p) => (p.stage ?? 0) <= known).flatMap((p) => p.moves)), holdOf(s)) : cube;
+}
+/** More turns than this to get ready is a chore nobody came for. */
+const CHORE = 8;
+export interface Gate { to: "scan" | "screen"; title: string; say: string; main: string; other: string }
+/** Something to settle before their cube goes on: a stage they know and haven't done, or a long way to where a technique starts. */
+export function gateOf(s: GuideState, parts: readonly Part[], at: number, stage: string): Gate | undefined {
+  const known = knownFirst(s);
+  if (known.includes(stage)) {
+    const what = knownAs(s);
+    return { to: "scan", title: `First, do ${what}`, say: `You know this part, so do it your own way${s.method === "pairs" || known.length > 1 ? "" : ". Leave the rest as it comes"}. Then show it again, and the lesson starts from there.`, main: "Done, scan it", other: `Walk me through ${what}` };
+  }
+  const long = s.goal === "technique" && !at && parts[0]?.title === GET_READY ? parts[0].moves.length : 0;
+  return long > CHORE ? { to: "screen", title: `Yours is ${long} turns away`, say: "That's how many it takes before you could try this on your own cube. Learn it on screen now, then use it when it comes up on yours.", main: "Learn it on screen", other: `Get mine ready, ${long} turns` } : undefined;
+}
+
 /** Names the plan a state asks for. A step that asks for another one starts fresh, whatever was done on the last. */
-export const planOf = (s: GuideState): string => JSON.stringify([s.goal, s.start, s.pattern, s.technique, s.moves, s.name, s.parts, s.from, s.top, s.front, s.method]);
+export const planOf = (s: GuideState): string => JSON.stringify([s.goal, s.start, s.pattern, s.technique, s.moves, s.name, s.parts, s.from, s.top, s.front, s.method, ...(s.know?.length ? [s.know] : [])]);
 /** The learner's own place in this plan, if they have one. */
 export const placeOf = (s: GuideState): { cube: Cube; at: number } => (s.of === planOf(s) ? { cube: s.cube, at: s.at } : { cube: "", at: 0 });
 
