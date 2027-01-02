@@ -3,7 +3,7 @@
 #   curl -fsSL <address>/install.sh | sh
 # EXPLORE_ZIP says where the package is. Changes only ~/.explore-anything and the two apps' own settings.
 set -eu
-zip=${EXPLORE_ZIP:-https://github.com/IttsKK/explore-anything/releases/latest/download/explore-anything-for-chatgpt.zip}
+zip=${EXPLORE_ZIP:-https://github.com/IttsKK/explore-anything/releases/latest/download/explore-anything.zip}
 home=${EXPLORE_HOME:-$HOME/.explore-anything}
 [ "$(uname)" = Darwin ] || { echo "This line is for Macs. On Windows, use the download instead."; exit 1; }
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT

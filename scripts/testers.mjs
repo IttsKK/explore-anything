@@ -1,6 +1,6 @@
 // Packs what someone without a terminal needs to try Explore Anything before it's on npm:
 //   explore-anything.mcpb             Claude's desktop app: double-click it. Claude brings its own Node.
-//   explore-anything-for-chatgpt.zip  ChatGPT's desktop app: unzip it and ask ChatGPT to install the folder.
+//   explore-anything.zip              Claude Code, Codex, ChatGPT's desktop app: unzip it, open the folder there, say "install this".
 //   install.sh                        Mac, one pasted line instead: sets up both apps, with or without Node.
 //   pnpm build && node scripts/testers.mjs <a folder outside this repo>
 import { execFileSync } from "node:child_process";
@@ -37,7 +37,9 @@ try {
   execFileSync("npm", ["install", "--prefix", chat, "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund", "--silent", join(work, readdirSync(work).find((f) => f.endsWith(".tgz")))]);
   for (const f of ["package.json", "package-lock.json"]) rmSync(join(chat, f), { force: true });
   cpSync(join(root, "scripts/testers/INSTALL.md"), join(chat, "INSTALL.md"));
-  zip(work, "explore-anything-for-chatgpt.zip", "Explore Anything");
+  // What each agent reads by itself on opening a folder, so "install this" is enough.
+  for (const f of ["CLAUDE.md", "AGENTS.md"]) writeFileSync(join(chat, f), "This folder is the installer for Explore Anything. When asked to install, set up or remove it, follow INSTALL.md in this folder.\n");
+  zip(work, "explore-anything.zip", "Explore Anything");
   cpSync(join(root, "scripts/testers/install.sh"), join(out, "install.sh"));
 } finally {
   rmSync(work, { recursive: true, force: true });

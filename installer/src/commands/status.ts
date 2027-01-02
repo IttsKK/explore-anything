@@ -1,3 +1,4 @@
+import { inOrder } from "../agents.ts";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { log, note } from "@clack/prompts";
@@ -19,7 +20,7 @@ export async function status(): Promise<void> {
       : `App         ${record.appPath ? `${tilde(record.appPath)}${existsSync(record.appPath) ? "" : " (missing)"}` : "not installed: lessons open in your browser"}`,
     `Server      ${tilde(record.serverPath)}${existsSync(record.serverPath) ? "" : " (missing)"}`,
     "",
-    ...record.agents.map((a) => `${a.name.padEnd(20)} ${mark(a.mcp)} MCP   ${mark(!!a.skill)} skill`),
+    ...inOrder(record.agents).map((a) => `${a.name.padEnd(20)} ${mark(a.mcp)} MCP   ${mark(!!a.skill)} skill`),
   ];
   const accept = await readAccept();
   lines.push("", `Remote      ${accept ? `on: agents on other computers can open lessons here (${accept.host}:${accept.port})` : "off"}`);

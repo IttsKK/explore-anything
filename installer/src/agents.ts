@@ -33,14 +33,19 @@ function onPath(command: string, path = process.env.PATH ?? ""): boolean {
   }));
 }
 
+/** Most people's first, then the rest as they're found (alphabetical). */
+const FIRST: AgentType[] = ["claude-code", "codex", "claude-desktop"];
+export function inOrder<T extends { id: string }>(list: T[]): T[] {
+  const rank = (a: T) => { const i = FIRST.indexOf(a.id as AgentType); return i < 0 ? FIRST.length : i; };
+  return [...list].sort((a, b) => rank(a) - rank(b));
+}
+
 /** Every agent installed on this machine that can run a local MCP server. */
 export async function detect(): Promise<Agent[]> {
   const found = await detectGlobalAgents();
   const more = (Object.keys(COMMAND) as AgentType[]).filter((id) => !found.includes(id) && onPath(COMMAND[id]!));
   const detected = [...found, ...more];
-  return detected
-    .filter((id) => mcpAgents[id].supportedTransports.includes("stdio"))
-    .map(agent);
+  return inOrder(detected.filter((id) => mcpAgents[id].supportedTransports.includes("stdio")).map(agent));
 }
 
 /** One agent by its id, whether or not it's here yet. */
