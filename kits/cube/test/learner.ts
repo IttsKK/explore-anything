@@ -8,11 +8,11 @@ const MOVES = ["U", "R", "F", "D", "L", "B"].flatMap((f) => [f, f + "'", f + "2"
 const LIGHTS = [[1, 0.97, 0.9], [1, 0.82, 0.58], [0.55, 0.53, 0.5]];
 
 /** Someone who holds a cube up and turns it the way the window says, a little late and a little off. */
-export function scan(seed: number, scrambled = 25, frames = 260, seamless = false): { cube: Cube; look: Look; at: number; said: string[]; light: number[]; stickerless: boolean } {
+export function scan(seed: number, scrambled: number | ((random: () => number) => Cube) = 25, frames = 260, seamless = false): { cube: Cube; look: Look; at: number; said: string[]; light: number[]; stickerless: boolean } {
   for (let i = 0; i < 20; i++) seed = (seed * 16807) % 2147483647;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const off = (s: number) => (random() + random() - 1) * s;
-  const cube = applyMoves(SOLVED, Array.from({ length: scrambled }, () => MOVES[Math.floor(random() * 18)]!));
+  const cube = typeof scrambled === "function" ? scrambled(random) : applyMoves(SOLVED, Array.from({ length: scrambled }, () => MOVES[Math.floor(random() * 18)]!));
   const [light, stickerless] = [LIGHTS[Math.floor(random() * 3)]!, random() < 0.5];
   const room = { light, stickerless: stickerless || seamless, seamless, noise: 12, shine: 0.3, scene: 1 + Math.floor(random() * 1e9), random, fingers: Array.from({ length: 3 }, () => [random() < 0.5 ? -1.5 : 1.5, off(1.2), random() < 0.5 ? -1.5 : 1.5, 0.5]) };
   let pose = nudge({ ...guide((26 + random() * 22) / 1.9, 1.8), turn: FLAT }, 0.15 + off(0.2), 0.2 + off(0.2), off(0.3), 0, 0, 1);

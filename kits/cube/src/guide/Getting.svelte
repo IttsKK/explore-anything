@@ -108,7 +108,8 @@
       </div>
       {#if seen?.wish.do === "turn"}<Turning sides={seen.sides} wish={seen.wish} />{/if}
     </div>
-    {#if slow}<div class="ways"><button class="quiet" onclick={paint}>Taking a while? Put the colours in by hand</button></div>{/if}
+    <!-- Its place is kept from the start: the camera's picture mustn't change size while they're lining a cube up in it. -->
+    <div class="ways" class:later={!slow}><button class="quiet" onclick={paint}>Taking a while? Put the colours in by hand</button></div>
   {:else if mode === "square"}
     <Asked {q} {behind} ontell={tell} onflip={() => flip()} onscan={scan} onback={() => { behind = false; if (!q.back(stage)) leave(); }} onuse={() => use(q.evidence!.cube, "Put a square of their scan right", q.evidence!)} />
   {:else}

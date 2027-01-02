@@ -23,6 +23,9 @@ const LENS = 1.8;
 const LOST = 420;
 /** Turned further than this between two looks, it could be any way up. */
 const FAR = 0.62;
+/** And after a blink, this: in that time a quick turn passes the half way where the nearest way up is the wrong one. */
+const FAR_LATER = 0.3;
+const BLINK = 140;
 /** Squares smaller than this, in pixels, are too far off to read. */
 const SMALL = 15;
 
@@ -46,8 +49,9 @@ export class Tracker {
     const lens = { f: LENS * Math.min(pic.width, pic.height), x: pic.width / 2, y: pic.height / 2 };
     const small = { f: lens.f / scale, x: lens.x / scale, y: lens.y / scale };
     const was = this.pose && now - this.when < LOST ? this.pose : undefined;
+    const frame = new Frame(pic, scale);
     const tries: (Try & { old: boolean })[] = [];
-    if (was) { const t = this.fit(was, small, tiles, was); if (t) tries.push({ ...t, score: t.score + 1.5, old: true }); }
+    if (was) { const t = this.fit(was, small, tiles, was, frame); if (t) tries.push({ ...t, score: t.score + 1.5, old: true }); }
     for (const f of flats) {
       if (this.furniture(f.map) || spotOf(f.map).size < SMALL) continue;
       let pose = poseOf(f.map, lens);
@@ -62,13 +66,12 @@ export class Tracker {
     if (!best) return undefined;
     let pose = best.pose;
     let same = best.old;
-    if (was && !same) { const l = like(pose, was); if (l.angle < FAR) { same = true; pose = l.pose; } }
+    if (was && !same) { const l = like(pose, was); if (l.angle < (now - this.when < BLINK ? FAR : FAR_LATER)) { same = true; pose = l.pose; } }
     if (!same) { this.run++; this.looks = 0; }
     this.looks++;
     this.pose = pose;
     this.when = now;
     this.notice(flats, pose, lens);
-    const frame = new Frame(pic, scale);
     const sides: HeldSide[] = [];
     OUTS.forEach((o, out) => {
       if (!toward(pose, o)) return;
@@ -84,7 +87,7 @@ export class Tracker {
   }
 
   /** Slides the cube onto the patches that could be its squares, and says how many are. */
-  private fit(from: Pose, lens: Lens, tiles: Tile[], was: Pose | undefined): Try | undefined {
+  private fit(from: Pose, lens: Lens, tiles: Tile[], was: Pose | undefined, frame?: Frame): Try | undefined {
     let pose = from;
     let cells = new Map<number, Map<number, Tile>>();
     let [score, most] = [0, 0];
@@ -117,6 +120,14 @@ export class Tracker {
       if (points.length < 4) return undefined;
       if (round < 3) pose = settle(pose, lens, points, was, 2);
     }
+    // Squares of one colour can run together into no shape at all. Where the cube was a moment ago, each only has to look like a square.
+    if (frame && !(most > 4 && score > 3.6)) OUTS.forEach((o, out) => {
+      const found = cells.get(out);
+      if (!found || found.size < 3) return;
+      const even = frame.solid(mapOf(pose, lens, o)).filter((ok, i) => ok && !found.has(((i % 3) - 1 + 8) * 32 + Math.floor(i / 3) - 1 + 8)).length;
+      most = Math.max(most, found.size + even);
+      score += even * 0.5;
+    });
     return most > 4 && score > 3.6 ? { pose, score, cells, most } : undefined;
   }
 

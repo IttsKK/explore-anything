@@ -63,7 +63,7 @@ describe("which way to turn it next", () => {
   }, 60_000);
   it("says it the way round the learner has it: the camera's right is their left", () => {
     const say = (edge: 0 | 1 | 2 | 3) => words({ do: "turn", from: "F", way: { edge, twice: false }, left: ["R"], squares: "" }).title;
-    expect([say(1), say(3)]).toEqual(["Turn it to your right", "Turn it to your left"]);
+    expect([say(1), say(3)]).toEqual(["Show the camera the left side", "Show the camera the right side"]);
   });
 });
 

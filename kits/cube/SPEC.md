@@ -83,14 +83,17 @@ The agent's own pictures: pieces named by colour are lit, the rest go quiet or g
   calm, never flicker. Side chips fill in as sides are read.
 - **Which way to turn:** a curved arrow round their own cube, carrying a circle in the colour of the side it
   wants, and the same thing in words. The direction is worked out from how the cube is held right now, so the
-  arrow and the words can't disagree. It goes for one side until that side has been seen (`scan/steer.ts`), carries on the
+  arrow and the words can't disagree. The words name the side to show ("Show the camera the left side"), not a direction to
+  turn: "turn it left" was read both ways. The arrow passes in front of the cube. It goes for one side until that side has been seen (`scan/steer.ts`), carries on the
   way it was going while anything needed lies ahead, even right round the back, and leaves a side with covered squares until the others are done.
+  Someone who goes the other way twice running is followed; once is taken for a slip.
+- **The camera picture stays one size** for the whole scan: room for every line and button below it is kept from the start.
 - **Following the cube:** `scan/track.ts` places the whole cube in the picture (`scan/pose.ts`), not each side
   alone, so a side keeps its name while it moves. Things in the room that stay put while the cube moves are
   learnt and ignored: a poster behind someone once passed for a white side.
 - **How:** `scan/tiles.ts` finds flat patches of one colour and `scan/grid.ts` fits 3 by 3 grids to them.
   Many stickerless cubes have no lines between squares, so neighbours of one colour look like one long patch:
-  `tiles.ts` shares it out into two or three, and `scan/frame.ts` checks a grid against the picture (even
+  `tiles.ts` shares it out into two or three, `scan/shapes.ts` into any joined shape of three to eight (a finished white cross is five), and `scan/frame.ts` checks a grid against the picture (even
   squares, a change of colour at the outside edge) so it can't settle one square over.
   `scan/memory.ts` keeps what every look at a side showed, straighter views counting for more, and how the
   sides were seen to meet. One side remembered twice is joined back into one.
@@ -101,7 +104,8 @@ The agent's own pictures: pieces named by colour are lit, the rest go quiet or g
   can exist, sides turned any way. Then each square is judged again by its own side's light and against the
   others of its colour, until nothing changes. So covered or misread squares are usually worked out from the rest.
 - **When it doesn't fit:** `scan/reader.ts` only says it's sure when no square is far from what was seen, no
-  other real cube is about as likely, and two reads agree. Otherwise it asks for the side that fits worst
+  other real cube is about as likely, and two reads agree. An odd square or two is let by once a side has been shown
+  again and the answer is the same. Otherwise it asks for the side that fits worst
   again, up to three times.
 - **Last resort:** one question at a time, "What colour is this square?", with the likeliest colours to pick
   from. The cube on screen turns that side to face them, rings the square and dims the rest, and the words
@@ -114,20 +118,22 @@ The agent's own pictures: pieces named by colour are lit, the rest go quiet or g
 - **Private:** pictures are read in the window and dropped. Nothing is sent. "Save recording" keeps the last
   part of a scan as a file on their own computer, only when they press it.
 - **Measured** with `test/scan.bench.mts`: a drawn webcam (noise, glare, fingers, tint, a moving cube) and a
-  pretend learner who does what the words say. Seeds 501 to 512, 601 to 612 and 701 to 712: 35 of 36 read right, 0 wrong,
-  1 not finished in 21 seconds (fingers over the same squares).
-  Cubes with no lines between squares, seeds 1 to 12: 11 read right, 0 wrong, 1 not finished in 21 seconds. Lightly
+  pretend learner who does what the words say. Seeds 501 to 512, 601 to 612 and 701 to 712: 33 of 36 read right, 0 wrong,
+  2 asked about a square, 1 not finished in 21 seconds. Solved cubes, seeds 1 to 6: all right.
+  Cubes with no lines between squares, seeds 1 to 12: all read right. With a finished white cross
+  (`test/cross.bench.mts`, seeds 1 to 12): 9 read right, 0 wrong, 3 not finished; the version before read 2. Lightly
   mixed ones (8 turns, seeds 1 to 4) are harder: 1 read, 3 not finished, 0 wrong, since a colour bent round the
   middle hides where the squares are.
   With fingers always over the same squares it asks.
   `test/sway.bench.mts` has someone who stops part way, drifts back and holds it at a slant. Over 30 scans the direction changed before
-  the side asked for had been seen 23 times before the rules above, and once with them. All 30 were read right, about 1.5 seconds slower each.
+  the side asked for had been seen 23 times before the rules above. Now, over 28 scans, once. All 28 were read right.
   `test/real-scan.json` holds the numbers (no pictures) from one real recording, made with an older version, of
   a stickerless cube in poor light: it reads that cube right. `test/dim-scan.json` is the same from a second
   recording, of a cube with no lines, which the version before this never finished: it reads that right too.
   A third recording, of the same cube with a poster behind it, is where the version before this went wrong:
   it named one side three ways and asked for the wrong turn. Played back now, no side is misnamed in either of
   the last two recordings, and dots change colour 5 times instead of 187, and 16 instead of 69. Green and white
-  are never shown in the third, so it can't be finished. Not yet measured on a range of real cubes,
+  are never shown in the third, so it can't be finished. A fourth, of a cube with a finished white cross and no lines,
+  took 41 seconds and sent its owner back and forth 4 times; played back now it's read right at 20 seconds, with no turning back. Not yet measured on a range of real cubes,
   cameras and rooms.
 - **Not handled:** cubes with other colour schemes, picture cubes, other sizes.

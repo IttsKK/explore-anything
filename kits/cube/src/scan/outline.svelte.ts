@@ -79,9 +79,9 @@ export function arc(p: Pose, l: Lens, aim: V3): Arrow | undefined {
   const off = Math.acos(Math.max(-1, Math.min(1, dot(aim, eye))));
   if (off < 0.5) return undefined;
   const side = unit(plus(aim, eye, -dot(aim, eye)));
-  // Bowed upwards for a turn, and to one side for a tip.
+  // Bowed downwards for a turn, so it reads as passing in front: over the top it looks like it goes round behind. To one side for a tip.
   let up = cross(side, eye);
-  if (Math.abs(up[1]) > Math.abs(up[0]) ? up[1] > 0 : up[0] > 0) up = times(up, -1);
+  if (Math.abs(up[1]) > Math.abs(up[0]) ? up[1] < 0 : up[0] > 0) up = times(up, -1);
   const on = (a: number, r = 2.45): V3 => plus(plus(plus(p.mid, eye, Math.cos(a) * r * 0.92), up, Math.cos(a) * r * 0.42), side, Math.sin(a) * r);
   const [from, to] = [Math.min(off + 0.2, 1.8), 0.12];
   const size = l.f / p.mid[2];

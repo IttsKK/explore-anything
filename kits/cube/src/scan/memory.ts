@@ -109,7 +109,7 @@ export class Memory {
       if (slot) {
         const turns = ways.findIndex((w) => dot(w, slot!.across) > 0.5);
         // It can look wrong for a moment, in a blur. For longer, and it was never that side.
-        if (turns < 0 || differ(slot.of, flat, fits, turns, true) === undefined) { if (++slot.odd > 5) this.slots.delete(o); return { flat, fits, turns: 0 }; }
+        if (turns < 0 || differ(slot.of, flat, fits, turns, true) === undefined) { if (++slot.odd > (flat.found > 7 ? 2 : 5)) this.slots.delete(o); return { flat, fits, turns: 0 }; }
         slot.odd = Math.max(0, slot.odd - 1);
         slot.of.add(flat, fits, turns, this.now);
         return { flat, fits, of: slot.of, turns };
@@ -131,7 +131,7 @@ export class Memory {
     }
     if (this.now % 6 === 0) this.join();
     // Nor was something that only ever was where the room has something like it.
-    this.known = this.known.filter((k) => (k.looks > 5 || this.now - k.last < 40) && !(k.spot && held.room.some((r) => alike(r, k.spot!))));
+    this.known = this.known.filter((k) => (k.looks > 5 || this.now - k.last < 40 || this.plain(k)) && !(k.spot && held.room.some((r) => alike(r, k.spot!))));
     // A direction whose side has been forgotten is open again, or later looks at it would go to something no longer kept.
     for (const [o, s] of this.slots) if (!this.known.includes(s.of)) this.slots.delete(o);
     return out;
@@ -196,7 +196,9 @@ export class Memory {
     this.meet(p.of, edgeA, q.of, edgeB);
   }
   /** Sides seen often enough to be real, most seen first. */
-  sides(): Known[] { return this.known.filter((k) => k.looks >= 4 && k.weight[4]).sort((a, b) => strength(b) - strength(a)); }
+  /** Only glimpsed on the way past, but plainly, and joined to another side: nothing in the room is. */
+  private plain(k: Known): boolean { return k.looks > 1 && k.sure > 0.7 && this.links.some((l) => l.a === k || l.b === k); }
+  sides(): Known[] { return this.known.filter((k) => (k.looks >= 4 || this.plain(k)) && k.weight[4]).sort((a, b) => strength(b) - strength(a)); }
   reset(): void { this.known = []; this.links = []; this.slots.clear(); }
 }
 const strength = (k: Known) => Math.min(k.looks, 40) * (0.4 + 0.6 * k.sure);

@@ -51,6 +51,8 @@ const PATIENCE = 12000;
 const STAYED = 14;
 /** Looks another side has to be in front for before it counts as the one in front. */
 const SETTLES = 5;
+/** The same, for the side it asked for. */
+const SOON = 1;
 /** Looks it has to be held another way up before the way to turn it is said differently. */
 const ROLLED = 7;
 /** A side is shown again at most this many times before it asks about single squares instead. */
@@ -73,12 +75,18 @@ export class Reader {
   /** Another side that has come to the front, and for how many looks. */
   private other: { of: Known; looks: number } | undefined;
   private going: Edge = 1;
+  /** Times running the cube has gone another way than that. */
+  private against = 0;
+  /** What was round the side in front at the last look, so when another takes its place it's plain which way the cube went. */
+  private beside: { face: Face; round: Face[] } | undefined;
   private way: { key: string; way: Way; run?: number; /** Along the cube's own directions. */ toward?: V3; /** Looks in which it has been held so that another way would be right. */ off: number } | undefined;
   private last: Reading | undefined;
   /** When every side had been seen. */
   private since = 0;
   private redo: { face: Face; from: number | undefined; when: number } | undefined;
   private agains = 0;
+  /** What it made of the cube before a side was shown again. The same once more, and an odd square or two is only light on it. */
+  private checked: Cube | undefined;
   private most = AGAINS;
   /** When it first had all six. */
   private first = 0;
@@ -121,7 +129,7 @@ const { is, fits: lit } = judge(seen, (names) => 6 * clash(FACES.map((_, f) => f
     // One odd look at another side isn't a turn of the cube: it has to stay for a few.
     if (most && most.of !== this.front?.known) this.other = this.other?.of === most.of ? { of: most.of!, looks: this.other!.looks + 1 } : { of: most.of!, looks: 1 };
     else if (most) this.other = undefined;
-    const big = most && (!this.front || !faceOf(this.front.known) || most.of === this.front.known || this.other!.looks > SETTLES) ? most : undefined;
+    const big = most && (!this.front || !faceOf(this.front.known) || most.of === this.front.known || this.other!.looks > (faceOf(most.of) === this.way?.way.to ? SOON : SETTLES)) ? most : undefined;
     if (big) { if (this.front && this.front.known !== big.of) { const was = faceOf(this.front.known); if (was && !this.done.has(was)) this.passed.add(was); } this.front = { face: faceOf(big.of)!, known: big.of!, turns: big.turns }; this.other = undefined; }
     // A finger that stays put mustn't hold everything up: the rest of the cube usually says what's under it.
     if (big) { const { known } = this.front!; if (this.tried.of !== known || known.sure > this.tried.sure + 0.02) this.tried = { of: known, sure: known.sure, looks: 0 }; else this.tried.looks++; }
@@ -134,7 +142,7 @@ const { is, fits: lit } = judge(seen, (names) => 6 * clash(FACES.map((_, f) => f
     if (this.redo && this.front?.face === this.redo.face && big) {
       // It's back in view: what was read of it before counts for little now.
       if (this.redo.from === undefined) { this.front.known.doubt(); this.done.delete(this.redo.face); this.redo.from = this.front.known.looks; }
-      else if (this.done.has(this.redo.face) && this.front.known.looks - this.redo.from > 7) { this.redo = undefined; this.since = now; this.last = undefined; }
+      else if (this.done.has(this.redo.face) && this.front.known.looks - this.redo.from > 7) { this.redo = undefined; this.since = now; this.checked = this.last?.cube; this.last = undefined; }
     }
     this.settle(out, now);
     if (!out.reading) out.wish = this.wish(big, held);
@@ -154,9 +162,9 @@ const { is, fits: lit } = judge(seen, (names) => 6 * clash(FACES.map((_, f) => f
     this.two = Boolean(put && "ask" in put);
     if (put && "reading" in put) {
       const { reading } = put;
-      const [worst, next] = reading.squares.map((row, i) => row[FACES.indexOf(reading.cube[i] as Face)]!).sort((a, b) => b - a);
+      const [worst, next, third] = reading.squares.map((row, i) => row[FACES.indexOf(reading.cube[i] as Face)]!).sort((a, b) => b - a);
       // One square with a shine or a fingertip on it is no reason to doubt a cube the rest agree on.
-      const fits = worst! < FITS || (worst! < 230 && next! < 80);
+      const fits = worst! < FITS || (worst! < 230 && next! < 80) || (this.checked === reading.cube && third! < FITS);
       const good = fits && !reading.unsure.length;
       // What was seen all fits: only covered squares are left, and those are quicker asked than shown.
       this.most = fits ? 1 : AGAINS;
@@ -195,6 +203,10 @@ const { is, fits: lit } = judge(seen, (names) => 6 * clash(FACES.map((_, f) => f
     if (this.need !== need) { this.need = need; this.tries = 0; }
     const key = `${face} ${need} ${this.redo?.face ?? ""}`;
     const round = around(face, known, turns, this.memory.links, this.named);
+    // Someone who goes the other way twice running has their own way round, and it goes along with that. Once is only a slip.
+    const went = this.beside && this.beside.face !== face ? this.beside.round.indexOf(face) : -1;
+    if (went >= 0) { this.against = went === this.going ? 0 : this.against + 1; if (this.against > 1) [this.going, this.against] = [went as Edge, 0]; }
+    if (round) this.beside = { face, round }; else if (this.beside?.face !== face) this.beside = undefined;
     const was = this.way;
     if (was?.key !== key || (!was.way.to && round)) {
       // Turned twice that way with nothing new to show for it: the other way round, then.
@@ -209,7 +221,7 @@ const { is, fits: lit } = judge(seen, (names) => 6 * clash(FACES.map((_, f) => f
       this.way = { key, way, off: 0 };
     }
     this.steady(big, held, round);
-    this.going = this.way!.way.edge;
+    if (this.going !== this.way!.way.edge) [this.going, this.against] = [this.way!.way.edge, 0];
     const kept = nameOf(known);
     const squares = FACE.map((_, j) => (j === 4 ? face : kept[QUARTERS[turns]!.indexOf(j)]!)).join("");
     return { do: "turn", from: face, way: this.way!.way, left, squares, ...(round && { round }), ...(this.redo && { again: this.redo.face }) };

@@ -1,3 +1,5 @@
+import { squaresIn } from "./shapes.ts";
+
 /** A patch of one colour that could be a square seen at a slant: its middle, and its two sides, in half-size pixels. */
 export interface Tile { x: number; y: number; a: [number, number]; b: [number, number]; /** A share of a longer patch: neighbours of one colour with no line between them. */ part?: true }
 
@@ -7,6 +9,10 @@ export function tiles(small: Float32Array, w: number, h: number): Tile[] {
   const out: Tile[] = [];
   const list = new Int32Array(w * h);
   const largest = w * h * 0.12;
+  /** Up to eight squares in one. */
+  const joined = w * h * 0.3;
+  /** Patches looked at for joined squares already: most come out the same both times. */
+  const tried: number[][] = [];
   // Strict first, for tiles that meet with only a hairline between; then forgiving, for uneven light.
   for (const [step, whole] of [[9, 26], [17, 46]] as const) {
     const taken = new Uint8Array(w * h);
@@ -32,7 +38,7 @@ export function tiles(small: Float32Array, w: number, h: number): Tile[] {
           taken[j] = 1; list[n++] = j; r += jr; g += jg; b += jb;
         }
       }
-      if (edge || n < SMALLEST || n > largest) continue;
+      if (edge || n < SMALLEST || n > joined) continue;
       const [mx, my] = [sx / n, sy / n];
       const [cxx, cxy, cyy] = [sxx / n - mx * mx + 0.08, sxy / n - mx * my, syy / n - my * my + 0.08];
       const root = Math.sqrt(Math.max(1e-6, cxx * cyy - cxy * cxy));
@@ -40,7 +46,9 @@ export function tiles(small: Float32Array, w: number, h: number): Tile[] {
       // The square root of its spread: maps a level square's spread onto this patch's.
       const [p, q, s] = [(cxx + root) / t, cxy / t, (cyy + root) / t];
       // A filled patch covers what its spread says it should; an L, a ring or a ragged one doesn't.
-      if (n / (12 * root) < 0.8) continue;
+      // Long thin ones and specks are never several squares.
+      const odd = () => { if (n < SMALLEST * 7 || cxx + cyy > 9 * root || tried.some(([x, y, m]) => Math.abs(x! - mx) < 1 && Math.abs(y! - my) < 1 && Math.abs(m! / n - 1) < 0.04)) return; tried.push([mx, my, n]); out.push(...squaresIn(list, n, w, [mx, my], [p, q, s])); };
+      if (n / (12 * root) < 0.8 || n > largest) { odd(); continue; }
       let [best, turn] = [9, 0];
       for (let d = 0; d < 12; d++) {
         const [c, z] = [Math.cos((d * Math.PI) / 24), Math.sin((d * Math.PI) / 24)];
@@ -53,6 +61,7 @@ export function tiles(small: Float32Array, w: number, h: number): Tile[] {
         }
         if (far < best) [best, turn] = [far, d];
       }
+      if (best > 1.95) odd();
       // A square reaches 1.73 of its spread; round and three-cornered ones reach further.
       if (best > 2.25) continue;
       const [c, z] = [Math.cos((turn * Math.PI) / 24), Math.sin((turn * Math.PI) / 24)];
