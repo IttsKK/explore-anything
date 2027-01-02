@@ -19,6 +19,8 @@ export interface Beat {
   round?: number;
   /** The stage's steps, listed. */
   how?: Steps;
+  /** The picture only turns to show where it is, then goes back to how they hold theirs: left turned, they'd turn theirs to match. */
+  peek?: boolean;
 }
 
 /** Held the way every stage is: yellow up, green in front. So white is underneath, orange on the right. */
@@ -195,8 +197,8 @@ export function introFor(stage: string, cube: Cube, task: Task): Beat[] {
   const say = task.find.length > 1
     ? `Your ${white}${own} corner is ${whereIs(cube, task.find[0]!)}. Its partner edge is ${whereIs(cube, task.find[1]!)}. They go in together, between the ${own} middles.`
     : `This is your ${white}${own} ${kind}: ${whereIs(cube, task.find[0]!)}. ${GOES[stage]?.(own) ?? ""}`;
-  const turned = under || round ? " Only the picture has turned, to show it." : "";
-  return [...before, { title: task.find.length > 1 ? "Your first pair" : `Your first ${kind}`, say: say + turned, cube, moves: [], find, ...(under && { under }), ...(round && { round }) }];
+  const turned = under || round ? ` The picture turns to show ${task.find.length > 1 ? "them" : "it"}, then turns back. Keep yours still.` : "";
+  return [...before, { title: task.find.length > 1 ? "Your first pair" : `Your first ${kind}`, say: say + turned, cube, moves: [], find, ...(under && { under }), ...(round && { round }), ...((under || round) && { peek: true }) }];
 }
 
 /** The same shown on an example, for when their own cube isn't known. */

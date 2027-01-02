@@ -28,6 +28,9 @@ fill in, and the cube on screen is theirs. Then it says what to get done, and th
   swings back, so "right side" stays true), scan again, and choose turns per press and speed, which
   the window keeps (`localStorage`, `exa:cube`). Their cube is kept there too for three hours, so the
   next step or lesson needn't scan again.
+- **Which way round is never in doubt:** FRONT is written on the ground before the side that faces them, in every cube picture with
+  turns to follow. Turning the whole cube names the colour they'll face after. When the picture turns to show a hidden piece it turns
+  back by itself (`peek`), or they'd turn theirs to match and the next turn would undo it.
 - **Every stage goes See how, Together, With hints, Your turn**, and a line on screen says which, with a pip for each of
   the stage's pieces, so nothing seems skipped. Pieces a mix left in place already are counted out loud ("Three of your four white edges are in place already"). See how: the goal, the three
   steps that work for every piece of it (`model/steps.ts`), then their own first piece, lit up where it really is

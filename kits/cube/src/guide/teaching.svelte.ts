@@ -53,6 +53,15 @@ export class Teaching {
     // On their own cube every square has its colour, so the rest goes quiet round the piece.
     stage.find(this.example || from.cube.includes("?") ? [] : from.find ?? []);
     stage.ask(from.moves.length ? [] : from.find ?? []);
+    if (from.peek) {
+      stage.face("home");
+      await new Promise((r) => setTimeout(r, 900));
+      if (run !== this.run) return;
+      stage.face(from.under ? "under" : "home", from.round);
+      await new Promise((r) => setTimeout(r, 3200));
+      if (run === this.run) stage.face("home");
+      return;
+    }
     stage.face(from.under ? "under" : "home", from.round);
     if (!from.moves.length) return;
     // Long enough to start reading before it moves.

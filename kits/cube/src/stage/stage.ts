@@ -4,7 +4,7 @@ import { arrowFor } from "./arrow.ts";
 import { click, smooth } from "./ease.ts";
 import { layerFor, nameOf, touch, type Layer, type Touch } from "./hand.ts";
 import { TILE } from "./palette.ts";
-import { AXES, lights, mark, pieces, QUARTER, ring, shadow } from "./pieces.ts";
+import { AXES, frontSign, lights, mark, pieces, QUARTER, ring, shadow } from "./pieces.ts";
 import { HOME, viewFrom, viewOf } from "./views.ts";
 
 export interface StageEvents {
@@ -47,6 +47,9 @@ export class Stage {
   turnable = true;
   /** True: it stays the way the learner leaves it. */
   loose = false;
+  private sign = frontSign();
+  /** Says which side is the front: turns are named from there. */
+  set front(on: boolean) { this.sign.visible = on; this.wake(); }
   private hold: { x: number; y: number; spot?: Touch; layer?: Layer; look: boolean; moved: boolean; arrow?: string } | undefined;
 
   constructor(readonly canvas: HTMLCanvasElement, private events: StageEvents, reduced = false) {
@@ -59,7 +62,7 @@ export class Stage {
     this.scene.add(...lights());
     this.shadow = shadow();
     this.scene.add(this.shadow, this.view);
-    this.view.add(this.body);
+    this.view.add(this.body, this.sign);
     this.body.add(this.pivot);
     this.view.quaternion.copy(HOME);
 

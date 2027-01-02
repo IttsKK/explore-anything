@@ -1,11 +1,12 @@
 <script lang="ts">
   import { groups } from "../model/groups.ts";
-  import { isWhole, say } from "../model/words.ts";
+  import type { Cube } from "../model/cube.ts";
+  import { isWhole, say, sayOn } from "../model/words.ts";
   import Move from "./Move.svelte";
 
   /** Turns as a row of pictures with their letters, and the next one in words. Without `made`, just the pattern to follow. */
-  interface Props { moves: string[]; made?: number; next?: string | undefined; over?: boolean }
-  let { moves, made, next, over = false }: Props = $props();
+  interface Props { moves: string[]; made?: number; next?: string | undefined; over?: boolean; /** The cube the next one is made on. */ cube?: Cube }
+  let { moves, made, next, over = false, cube }: Props = $props();
   const parts = $derived(groups(moves));
   let row = $state<HTMLDivElement>();
   $effect(() => {
@@ -16,7 +17,7 @@
 </script>
 
 <div class="turn" class:over>
-  {#if next && !over}<strong>{say(next)}{#if isWhole(next)}<em>keep hold of all of it</em>{/if}</strong>{/if}
+  {#if next && !over}<strong>{cube ? sayOn(next, cube) : say(next)}{#if isWhole(next)}<em>keep hold of all of it</em>{/if}</strong>{/if}
   <div class="row" bind:this={row}>
     {#each parts as g (g.start)}
       {@const size = g.moves.length}

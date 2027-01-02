@@ -81,6 +81,8 @@ describe("doing the first piece together", () => {
         const corner = mine.find!.slice(0, p.task!.find[0]!.length);
         const seen = { 0: "FR", [-1]: "RB", 1: "LF", 2: "BL" }[mine.round ?? 0]! + (mine.under ? "D" : "U");
         for (const i of corner) expect(seen).toContain(SPOTS[i]!.face);
+        // Turned to show it, the picture always comes back, and says so: left turned, they'd turn their own cube to match.
+        expect([Boolean(mine.peek), mine.say.includes("then turns back")]).toEqual([Boolean(mine.under || mine.round), Boolean(mine.under || mine.round)]);
         for (const c of p.task!.find.flat()) expect(mine.say.toLowerCase()).toContain(COLOUR[c as Face]);
       }
     }

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { SPOTS, type Vec } from "../model/cube.ts";
-import { ARROW, LIGHT, PLASTIC, SHADOW, TILE } from "./palette.ts";
+import { ARROW, GROUND, LIGHT, PLASTIC, SHADOW, TILE } from "./palette.ts";
 
 export const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 export const QUARTER = Math.PI / 2;
@@ -63,6 +63,26 @@ export function shadow(): THREE.Mesh {
   mesh.renderOrder = -1;
   mesh.position.set(0, -2.06, -0.4);
   mesh.rotation.x = -QUARTER + 0.36;
+  return mesh;
+}
+
+/** "FRONT" on the ground before the side that faces them. It stays when the cube turns, and goes round with the picture. */
+export function frontSign(): THREE.Mesh {
+  const c = document.createElement("canvas");
+  [c.width, c.height] = [512, 128];
+  const g = c.getContext("2d")!;
+  g.fillStyle = GROUND;
+  g.font = "700 92px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("FRONT", 256, 68);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  // One-sided: from below there's nothing to read backwards.
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  mesh.position.set(0, -1.62, 1.86);
+  mesh.rotation.x = -QUARTER + 0.45;
+  mesh.visible = false;
   return mesh;
 }
 

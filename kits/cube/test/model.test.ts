@@ -5,7 +5,7 @@ import { joined } from "../src/model/pairs.ts";
 import { reached, spotsOf } from "../src/model/task.ts";
 import { PATTERNS, TECHNIQUES } from "../src/model/library.ts";
 import { between, plan } from "../src/model/plan.ts";
-import { say } from "../src/model/words.ts";
+import { say, sayOn } from "../src/model/words.ts";
 import Reference from "cubejs";
 
 let seed = 7;
@@ -184,5 +184,11 @@ describe("solving", () => {
     for (const f of [1, 2, 4, 5]) expect(c.slice(f * 9 + 3, f * 9 + 9)).toBe(SOLVED.slice(f * 9 + 3, f * 9 + 9));
     expect(applyMove(SOLVED, "R")).not.toBe(SOLVED);
     expect(say("U'")).toBe("Top to the right");
+    // Turning all of it says what they'll see after. Solved, held white up, green in front.
+    expect(sayOn("y2", SOLVED)).toBe("Turn the whole cube halfway round, so blue faces you");
+    expect(sayOn("y", SOLVED)).toBe("Turn the whole cube to the left, so red faces you");
+    expect(sayOn("x", SOLVED)).toBe("Tip the whole cube back, so yellow faces you");
+    expect(sayOn("z", SOLVED)).toBe("Roll the whole cube to the right, so orange is on top");
+    expect(sayOn("R", SOLVED)).toBe("Right side up");
   });
 });

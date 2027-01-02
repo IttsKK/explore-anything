@@ -1,7 +1,7 @@
 <script lang="ts">
   import { parseMoves, SPOTS } from "../model/cube.ts";
   import { stepsFor } from "../model/steps.ts";
-  import { isWhole, say } from "../model/words.ts";
+  import { isWhole, sayOn } from "../model/words.ts";
   import { stagesOf, type Method } from "../model/learn.ts";
   import type { Leg } from "../model/legs.ts";
   import { spotsOf, type Part, type Task } from "../model/task.ts";
@@ -97,7 +97,7 @@
 {:else}
 <div class="words">
   {#if !toHold && (goal === "learn" || !j.done)}<Progress learning={goal === "learn"} {method} stage={part?.stage} over={j.done || j.solved} at={j.spot.part + 1} of={j.parts.length} phase={trying ? (legs.length ? 2 : 3) : 1} {pieces} />{/if}
-  {#key turn ? j.at : now.title}<h3>{turn ? say(turn) : now.title}</h3>{/key}
+  {#key turn ? j.at : now.title}<h3>{turn ? sayOn(turn, j.now) : now.title}</h3>{/key}
   {#if note && !j.solved && !(own && good)}<p class="note" class:good>{note}</p>{/if}
   {#if steps}<Steps how={steps} on={leg?.step} />{#if leg}{#if nudge || leg.ask}<p class="ask">{nudge ? leg.hint : leg.ask}</p>{/if}{:else if tryIt && (plain || !task?.pattern)}<p class="tip try">Try this: {tryIt[0]!.toLowerCase()}{tryIt.slice(1)}</p>{/if}{:else}<p>{#if turn}<b>{isWhole(turn) ? "Keep hold of all of it." : `${now.title}.`}</b>{" "}{/if}{j.planning ? "Working it out…" : now.why}</p>{/if}
 </div>
@@ -130,7 +130,7 @@
     {#if !own && !ahead && (behindIt || !theirs)}<p class="tip">{behindIt ? `It's round the back: drag ${theirs ? "" : "beside "}the cube to look.` : "Drag a side of the cube to turn it."}</p>{/if}
   </div>
 {:else}
-  {#if part && !toHold && !j.solved}<Turns moves={part.moves} made={j.done ? part.moves.length : j.spot.made} next={turn ? undefined : j.next} over={j.done} />{/if}
+  {#if part && !toHold && !j.solved}<Turns moves={part.moves} made={j.done ? part.moves.length : j.spot.made} next={turn ? undefined : j.next} cube={j.now} over={j.done} />{/if}
   {#if goal !== "play"}
     <div class="ways">
       <div class="ways row go">

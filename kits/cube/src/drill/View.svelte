@@ -5,7 +5,7 @@
   import { caseFor, dice, F2L, finished, HOME, matters, pairName, SHAPES, spotting, type Ask, type Got } from "../model/drill.ts";
   import { lookAt } from "../model/explain.ts";
   import { pieceOf } from "../model/task.ts";
-  import { say } from "../model/words.ts";
+  import { notThat, sayOn } from "../model/words.ts";
   import "../guide/guide.css";
   import { keyed } from "../guide/keys.ts";
   import { mountStage } from "../guide/mount.ts";
@@ -76,6 +76,7 @@
       if (stage!.shown !== shown) stage!.set(shown, true);
       stage!.turnable = s.ask === "do" && !mine && phase !== "won" && !over;
       const side = go?.spot ? lookAt(pieceOf(cube, phase === "won" ? go.spot.edge : go.spot.corner)) : { under: false, round: 0 };
+      stage!.front = !go?.spot;
       stage!.loose = Boolean(go?.spot) && phase !== "won";
       stage!.face(side.under || (s.topic === "cross" && phase === "won") ? "under" : "home", side.round);
       stage!.point(pointed);
@@ -123,7 +124,7 @@
     if (move === next) { note = ""; after(move); return; }
     moving = true;
     good = false;
-    if (!half) note = `Not that one. Next: ${say(next).toLowerCase()}.`;
+    if (!half) note = notThat(next, cube);
     void stage!.turn(half ? move : inverse([move])[0]!, 240).then(() => { if (half) after(next); moving = false; });
   }
   async function round_(move: string) { if (!stage || moving) return; moving = true; await stage.turn(move, 320); cube = applyMove(cube, move); moving = false; }
@@ -159,7 +160,7 @@
 
   const heading = $derived(!c ? "" : go?.spot ? (phase === "won" ? `The ${pairName(go.spot.corner)} pair` : "Where's this corner's partner?")
     : s.ask === "name" ? (phase === "won" ? c.name : s.topic === "yellowCross" ? "What shape is the yellow cross in?" : "Which one is this?")
-    : phase === "setup" ? "Set yours up" : phase === "won" ? c.name : phase === "turns" && c.solve[made] ? say(c.solve[made]!) : c.name);
+    : phase === "setup" ? "Set yours up" : phase === "won" ? c.name : phase === "turns" && c.solve[made] ? sayOn(c.solve[made]!, cube) : c.name);
   const body = $derived(!c || go?.spot && phase === "won" ? "" : go?.spot ? "Tap the edge that goes in with it. Drag to look round the cube."
     : phase === "setup" ? (round ? "From where the last one left it, yellow up and green facing you." : `Start with ${/^(f2l|yellowCross)$/.test(s.topic) && !s.moves ? "the first two layers done" : s.topic === "cross" && !s.moves ? "the white cross done" : "a solved cube"}, yellow up and green facing you.`)
     : s.ask === "name" && phase !== "won" ? "Look before you pick. No need to solve it."

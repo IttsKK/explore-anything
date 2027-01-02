@@ -33,7 +33,8 @@
   .on { border-color: var(--exa-accent); color: var(--exa-text); font-weight: 650; }
   /* Little height: one line, with only the name of where they are. */
   :global(.short) .top { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-  :global(.short) .stage { margin: 0; flex: none; }
+  :global(.short) .stage { margin: 0; flex: none; gap: 10px; }
+  :global(.short) .stage em { margin-left: -4px; }
   :global(.short) ol { display: flex; }
   :global(.short) li { border: 0; padding: 0; }
   :global(.short) li:not(.on) { display: none; }

@@ -54,7 +54,7 @@
   $effect(() => { if (cw && ch) stage?.size(cw, ch); });
   $effect(() => { const out = { at: at + 1, done: at === s.beats.length - 1 ? 1 : 0 }; untrack(() => ctx.publish(out)); });
   const go = (to: number) => { if (to >= 0 && to < s.beats.length) ctx.change({ at: to }, `Went to "${s.beats[to]!.title}"`); };
-  onMount(() => mountStage(canvas, { onturn: () => {}, ontap: () => {} }, (x) => { x.turnable = false; x.size(cw, ch); stage = x; }, () => (dead = true)));
+  onMount(() => mountStage(canvas, { onturn: () => {}, ontap: () => {} }, (x) => { x.turnable = false; x.front = true; x.size(cw, ch); stage = x; }, () => (dead = true)));
   function keydown(e: KeyboardEvent) { const to = keyed(e, root); if (!to) return; e.preventDefault(); if (e.key === " ") e.stopPropagation(); go(at + (to === "on" ? 1 : -1)); }
 </script>
 

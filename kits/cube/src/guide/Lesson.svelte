@@ -22,7 +22,7 @@
     <button class="main" onclick={onnext}>{t.last ? (t.example ? "Now on my cube" : "Do this one together") : "Next"}<kbd>space</kbd></button>
   </div>
   <div class="ways row small">
-    {#if t.beat.moves.length}<button class="quiet" onclick={onagain}>Show that again</button>{/if}
+    {#if t.beat.moves.length || t.beat.peek}<button class="quiet" onclick={onagain}>Show that again</button>{/if}
     <button class="quiet" onclick={onskip}>{t.example ? "I know this one" : "I'll try it myself"}</button>
     {#if t.example && theirs}<button class="quiet" onclick={onmine}>Show me on my cube</button>{/if}
   </div>

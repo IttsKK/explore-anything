@@ -7,7 +7,7 @@
   import { legsOf, tally, tryThis } from "../model/legs.ts";
   import { reached, spotsOf } from "../model/task.ts";
   import { lessonFor } from "../model/teach.ts";
-  import { say } from "../model/words.ts";
+  import { notThat } from "../model/words.ts";
   import type { Evidence } from "../scan/evidence.ts";
   import { forgetCube, lastCube, prefs, saveCube, savePrefs, type Prefs } from "../stage/look.ts";
   import { Tape } from "../scan/tape.svelte.ts";
@@ -96,6 +96,7 @@
   $effect(() => {
     if (!stage) return; // With a real cube in hand, the one here only takes the turn that's waiting.
     stage.turnable = mode === "go" && !lesson.on && !own && !a.ahead && !a.checking && (!theirs || goal === "play" || Boolean(j.next && !toHold && !trying && !j.planning));
+    stage.front = mode === "go" && !(trying && (own || a.ahead));
     stage.loose = mode === "paint" || mode === "square";
     if (lesson.on) return;
     stage.point(mode === "go" && !a.moving && !toHold && !trying && !j.planning && !a.checking ? j.next : undefined);
@@ -217,7 +218,7 @@
     if (j.next === `${move[0]}2`) { /* Half of a half turn: the rest follows. */ a.note = ""; a.moving = true; void stage!.turn(move, 240).then(() => { a.settle(j.at + 1); a.moving = false; }); return; }
     const planned = j.parts.length > 0;
     if (goal !== "play" && planned && (theirs || (goal !== "learn" && goal !== "solve"))) {
-      a.good = false; a.note = j.next ? `Not that one. Next: ${say(j.next).toLowerCase()}, ${j.next.replace("'", "′")}.` : "That was the last turn.";
+      a.good = false; a.note = j.next ? notThat(j.next, j.now) : "That was the last turn.";
       a.moving = true;
       void stage!.turn(inverse([move])[0]!, 240).then(() => { a.moving = false; });
       return;
