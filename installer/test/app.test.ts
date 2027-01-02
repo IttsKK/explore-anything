@@ -1,9 +1,9 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { assetName, downloadApp } from "../src/app.ts";
+import { assetName, closeApp, downloadApp } from "../src/app.ts";
 import { scratch } from "../../test/scratch.ts";
 
 const mac = process.platform === "darwin";
@@ -46,5 +46,26 @@ describe.runIf(mac)("downloading the app", () => {
   it("explains a missing release clearly", async () => {
     process.env.EXPLORE_RELEASE_BASE = process.env.EXPLORE_RELEASE_BASE!.replace("/releases/", "/nothing-here/");
     await expect(downloadApp()).rejects.toThrow(/Couldn't download the Explore Anything app \(404/);
+  });
+});
+
+describe.runIf(mac)("an app that's open", () => {
+  it("is closed, and only that copy of it", async () => {
+    const start = (name: string) => {
+      const app = join(scratch(name), "Explore Anything.app");
+      mkdirSync(join(app, "Contents/MacOS"), { recursive: true });
+      copyFileSync(process.execPath, join(app, "Contents/MacOS/explore-anything"));
+      execFileSync("chmod", ["+x", join(app, "Contents/MacOS/explore-anything")]);
+      const child = spawn(join(app, "Contents/MacOS/explore-anything"), ["-e", "setTimeout(()=>{},60000)"], { stdio: "ignore", env: { ...process.env, DYLD_LIBRARY_PATH: join(process.execPath, "../../lib") } });
+      return { app, child, over: new Promise((r) => child.once("exit", r)) };
+    };
+    const [mine, other] = [start("open-mine"), start("open-other")];
+    await new Promise((r) => setTimeout(r, 500));
+    expect(other.child.exitCode).toBeNull();
+    expect(await closeApp(mine.app)).toBe(true);
+    await mine.over;
+    expect(other.child.exitCode ?? other.child.signalCode).toBeNull();
+    other.child.kill();
+    expect(await closeApp(mine.app)).toBe(false);
   });
 });

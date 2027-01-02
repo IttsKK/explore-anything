@@ -31,14 +31,34 @@ export function appDestination(source: string): string {
   return join(paths.home(), "app", basename(source));
 }
 
+/** Processes running from this copy of the app. */
+function running(app: string): number[] {
+  if (process.platform !== "darwin" || !app.endsWith(".app")) return [];
+  return execFileSync("ps", ["-axo", "pid=,command="], { encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").flatMap((line) => {
+    const at = /^\s*(\d+) (.*)$/.exec(line);
+    return at?.[2]!.startsWith(join(app, "Contents/MacOS") + "/") ? [Number(at[1])] : [];
+  });
+}
+/** Closes the app if it's open, so an update isn't waiting behind the old one. Lessons are saved as they go. */
+export async function closeApp(app: string): Promise<boolean> {
+  const open = running(app);
+  const tell = (pids: number[], signal: NodeJS.Signals) => { for (const pid of pids) try { process.kill(pid, signal); } catch { /* it's gone */ } };
+  tell(open, "SIGTERM");
+  for (let n = 0; n < 30 && running(app).length; n++) await new Promise((r) => setTimeout(r, 100));
+  tell(running(app), "SIGKILL");
+  return open.length > 0;
+}
+
 /** Copies a locally built app into place and returns its installed path. */
 export async function installLocalApp(source: string): Promise<string> {
   const from = resolve(source);
   if (!existsSync(from)) throw new Error(`No app at ${from}`);
   const to = appDestination(from);
   await mkdir(join(to, ".."), { recursive: true });
+  const wasOpen = await closeApp(to);
   await rm(to, { recursive: true, force: true });
   await cp(from, to, { recursive: true, verbatimSymlinks: true });
+  if (wasOpen) execFileSync("/usr/bin/open", ["-g", "-a", to, "--args", "--background"], { timeout: 10000, stdio: "ignore" });
   return to;
 }
 
@@ -65,5 +85,6 @@ export async function downloadApp(): Promise<string> {
 }
 
 export async function uninstallApp(appPath: string | undefined): Promise<void> {
+  if (appPath) await closeApp(appPath);
   if (appPath && existsSync(appPath)) await rm(appPath, { recursive: true, force: true });
 }
